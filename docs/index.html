@@ -1762,8 +1762,9 @@
       .hero-spacer { height: 75px; }
     }
   </style>
+  <link rel="stylesheet" href="cupertinoui.css" />
 </head>
-<body class="mode-hub">
+<body class="mode-hub ive-hub">
   <div id="canvas-container"></div>
   <div id="warp-flash"></div>
 
@@ -1774,92 +1775,103 @@
     <div class="hud-corner br"></div>
   </div>
 
-  <!-- Persistent Top HUD Bar -->
+  <!-- VisionOS Liquid-Glass Floating Top Bar -->
   <div class="top-bar">
     <div class="brand-group">
-      <div class="brand" id="brand-home" title="Return to Main Theory Hub">
-        <div class="brand-title">Cosmic Runtime // Atlas</div>
-        <div class="brand-sub">Unified Simulation Architecture • 20 Interactive 3D Modules</div>
+      <div class="brand" id="brand-home" title="Return to Atlas Hub">
+        <div class="brand-title">Cosmic Runtime</div>
+        <div class="brand-sub">Simulation Observatory</div>
       </div>
     </div>
+
+    <nav class="ive-nav-pill" aria-label="Primary Workspace">
+      <button class="ive-seg active" id="btn-seg-atlas">Atlas</button>
+      <button class="ive-seg" id="btn-open-lab" title="10 Real NASA, ESA & LIGO Datasets + 100k Monte Carlo">Real-Data Lab</button>
+      <button class="ive-seg" id="btn-open-game" title="60-FPS Rust WASM Cosmic Architect Simulator">Architect</button>
+    </nav>
+
     <div class="top-actions">
-      <button class="icon-btn hub-return scene-only" id="btn-back-hub">⌂ Hub &amp; 20 Clues</button>
+      <button class="icon-btn hub-return scene-only" id="btn-back-hub">‹ Atlas</button>
       <div class="scene-counter scene-only" id="scene-counter">01 / 20</div>
-      <button class="icon-btn hub-only" id="btn-constellation">🌌 3D Constellation</button>
-      <button class="icon-btn" id="btn-open-game" style="border-color:rgba(251,191,36,0.7);color:#fde68a;background:linear-gradient(135deg,rgba(251,191,36,0.2),rgba(244,114,182,0.18));" title="Play the 60-FPS Rust WASM Cosmic Architect Universe Simulator">🎮 Play Game</button>
-      <button class="icon-btn" id="btn-open-lab" style="border-color:rgba(16,185,129,0.6);color:#6ee7b7;background:rgba(16,185,129,0.14);" title="Switch to Live 7-Dataset Real-Science Rust WASM Lab">⚡ Real-Data Lab</button>
-      <button class="icon-btn scene-only" id="btn-scene-real" style="border-color:rgba(251,191,36,0.55);color:#fde68a;background:rgba(251,191,36,0.12);" title="Test this 3D concept against real physics data">🔬 Test Real Data</button>
-      <button class="icon-btn" id="btn-audio" title="Toggle Procedural Web Audio Synth">SFX: OFF</button>
-      <button class="icon-btn" id="btn-tour" title="Start Cinematic Documentary Autopilot">▶ Tour</button>
-      <button class="icon-btn" id="btn-profiler" title="Toggle Global Runtime Debugger">⌘ Profiler</button>
-      <button class="icon-btn active" id="btn-gfx" title="Cycle Post-Processing Quality">GFX: ULTRA</button>
-      <button class="icon-btn active" id="btn-orbit" title="Toggle Auto-Orbit">Orbit</button>
+      <button class="icon-btn scene-only" id="btn-scene-real" title="Test this 3D concept against real physics data">Real Data</button>
+      <button class="icon-btn hub-only" id="btn-constellation">3D View</button>
+      <button class="icon-btn" id="btn-tour" title="Start Cinematic Guided Tour">Tour</button>
       <button class="icon-btn scene-only" id="btn-toggle-ui" title="Hide or Show Panels">Hide UI</button>
+      <div class="ive-more-wrap">
+        <button class="icon-btn" id="btn-more-menu" title="Audio, Profiler & Graphics Settings" aria-expanded="false">⋯</button>
+        <div class="ive-popover" id="ive-settings-popover">
+          <button class="icon-btn" id="btn-audio" title="Toggle Procedural Web Audio Synth">Audio: Off</button>
+          <button class="icon-btn" id="btn-profiler" title="Toggle Global Runtime Debugger">Runtime Profiler</button>
+          <button class="icon-btn active" id="btn-gfx" title="Cycle Post-Processing Quality">Graphics: Ultra</button>
+          <button class="icon-btn active" id="btn-orbit" title="Toggle Auto-Orbit">Auto-Orbit: On</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- =========================================================================
-       LANDING PAGE: UNIFIED THEORY OF SIMULATION & 15-MODULE ATLAS
+       LANDING PAGE: CUPERTINO SCULPTURAL HUB & 20-MODULE ATLAS
        ========================================================================= -->
   <div id="landing-overlay" class="hub-only">
     <div class="landing-inner">
       <div class="hero-spacer"></div>
 
       <section class="hero-card">
-        <div class="hero-eyebrow"><span class="pulse-dot"></span> Interactive Simulation Investigation Hub • 20 3D Clues + 10 Real NASA/ESA/LIGO Datasets + Playable Simulator</div>
-        <h1 class="hero-title">Are We Living in a Cosmic Video Game?</h1>
+        <div class="hero-eyebrow"><span class="pulse-dot"></span> 20 Interactive 3D Modules · 10 Real NASA, ESA &amp; LIGO Datasets · Rust WebAssembly</div>
+        <h1 class="hero-title">Are we living in a simulation?</h1>
         <p class="hero-lead">
-          Don’t just debate the Simulation Hypothesis—<strong>investigate reality yourself</strong>. Play our <strong>60-FPS Rust WASM Universe Simulator</strong> (with Daily Seeds, Boss Waves &amp; Friend Duels), explore <strong>20 interactive 3D clues</strong>, and run live compiled Rust directly on <strong>10 official space &amp; quantum datasets</strong>: NASA’s WMAP 9yr CMB “Axis of Evil” (2.9°!), NASA Fermi-LAT GRB 090510 across 7.3 billion light-years, a 3-Black-Hole LIGO Stack, ESA Planck, 2,707 cosmic rays, 10,000 galaxies, and live NIST quantum bits.
+          Don’t just debate the hypothesis—<strong>investigate reality yourself</strong>. Command a finite-compute universe in <strong>Cosmic Architect</strong>, explore <strong>20 interactive 3D worlds</strong>, and run live compiled Rust directly on <strong>10 official space and quantum datasets</strong>.
         </p>
 
-        <!-- LIVE RUST WASM PROBABILITY SCOREBOARD RIGHT ON THE HOMEPAGE -->
+        <!-- SCULPTURAL RUST WASM PROBABILITY INSTRUMENT -->
         <div class="hero-sim-meter">
           <div class="meter-left">
-            <div class="meter-kicker">Live Rust WASM • 100k Worlds</div>
+            <div class="meter-kicker">100k-World Posterior</div>
             <div class="meter-num" id="home-prob-num">14.1%</div>
-            <div class="meter-ci" id="home-prob-ci">95% CI: [0.6% – 45.9%]</div>
+            <div class="meter-ci" id="home-prob-ci">95% CI · 0.6%–45.9%</div>
           </div>
           <div class="meter-right">
             <div class="meter-explain" id="home-prob-explain">
-              <strong>Current real-data estimate:</strong> Real cosmic-ray, LIGO, Planck, and quantum-RNG tests rule out cheap “pixel-grid” simulations (pulling odds down <strong>−9.5 pp</strong>), leaving smarter holographic/lazy architectures open.
+              <strong>Today’s real-data consensus:</strong> Cosmic-ray, LIGO, Planck, and quantum-RNG measurements disfavor naive pixel-grid models (<strong>−9.5 pp</strong>), leaving stealth holographic and lazy-rendered architectures viable.
             </div>
             <div class="meter-whatif">
-              <button class="whatif-btn" id="btn-home-whatif">🤖 What if humans build a conscious universe sim in 2045?</button>
-              <button class="m-btn" style="flex:0 1 auto;border-color:rgba(167,139,250,0.6);background:rgba(167,139,250,0.16);color:#ddd6fe;" id="btn-meter-future">🔮 Augment Odds (8 Future Breakthroughs) →</button>
-              <button class="m-btn real" style="flex:0 1 auto;" id="btn-meter-open-lab">⚡ 100k Monte Carlo &amp; 10 Real Datasets →</button>
+              <button class="whatif-btn" id="btn-home-whatif">What if humans build a conscious sim in 2045?</button>
+              <button class="ive-link-btn" id="btn-meter-future">Augment Odds ›</button>
+              <button class="ive-link-btn" id="btn-meter-open-lab">Inspect 10 Datasets ›</button>
             </div>
             <div class="meter-chips">
-              <button class="meter-chip" style="border-color:rgba(251,191,36,0.65);color:#fde68a;" data-lab-anchor="real-axis">🧭 WMAP Axis of Evil (2.9°!)</button>
-              <button class="meter-chip" style="border-color:rgba(56,189,248,0.6);color:#7dd3fc;" data-lab-anchor="real-fermi">⚡ Fermi GRB 090510 (7.3 Gly)</button>
-              <button class="meter-chip" style="border-color:rgba(167,139,250,0.6);color:#ddd6fe;" data-lab-anchor="real-ligostack">🌊 3-BH LIGO Echo Stack</button>
-              <button class="meter-chip" data-lab-anchor="real-ligo">🌊 GW150914 (13.7σ)</button>
-              <button class="meter-chip" data-lab-anchor="real-cmb">🌌 Planck CMB (D₂ −78%)</button>
-              <button class="meter-chip" data-lab-anchor="real-uhecr">☄️ 4π Sky (2,707 UHECRs)</button>
-              <button class="meter-chip" data-lab-anchor="real-qrng">⚛️ NIST / IBM Qubit Bits</button>
-              <button class="meter-chip" data-lab-anchor="real-alpha">✨ 295 Quasars (Δα/α)</button>
-              <button class="meter-chip" data-lab-anchor="real-web">🕸️ 10,000 Galaxies 3D FFT</button>
+              <button class="meter-chip" data-lab-anchor="real-axis">WMAP Axis of Evil · 2.9°</button>
+              <button class="meter-chip" data-lab-anchor="real-fermi">Fermi GRB 090510 · 7.3 Gly</button>
+              <button class="meter-chip" data-lab-anchor="real-ligostack">3-BH LIGO Stack</button>
+              <button class="meter-chip" data-lab-anchor="real-ligo">GW150914 · 13.7σ</button>
+              <button class="meter-chip" data-lab-anchor="real-cmb">Planck CMB · D₂ −78%</button>
+              <button class="meter-chip" data-lab-anchor="real-uhecr">4π Sky · 2,707 UHECRs</button>
+              <button class="meter-chip" data-lab-anchor="real-qrng">NIST / IBM Qubits</button>
+              <button class="meter-chip" data-lab-anchor="real-alpha">295 Quasars · Δα/α</button>
+              <button class="meter-chip" data-lab-anchor="real-web">10,000 Galaxies · 3D FFT</button>
             </div>
           </div>
         </div>
 
         <div class="hero-actions">
-          <button class="cta-game" id="btn-hero-play-game">🎮 Play: Cosmic Architect Simulator →</button>
-          <button class="cta-primary" id="btn-start-tour">Launch Guided 3D Tour (20 Modules) →</button>
-          <button class="cta-secondary" id="btn-enter-3d-hub">🌌 Fly 3D Constellation</button>
-          <button class="cta-secondary" id="btn-hero-open-lab" style="border-color:rgba(16,185,129,0.6);color:#6ee7b7;background:rgba(16,185,129,0.14);">⚡ Real-Data Proof Lab</button>
+          <button class="cta-game" id="btn-hero-play-game">Play Cosmic Architect</button>
+          <button class="cta-primary" id="btn-hero-open-lab">Open Real-Data Lab</button>
+          <button class="cta-secondary" id="btn-start-tour">Guided 3D Tour</button>
+          <button class="ive-link-btn" id="btn-enter-3d-hub">Fly 3D Constellation ›</button>
         </div>
 
-        <!-- V5.0 RPG INVESTIGATOR RANK & 12 ACHIEVEMENTS BAR -->
-        <div class="rpg-card">
+        <!-- QUIET COLLAPSIBLE INVESTIGATOR PROGRESS BAR -->
+        <div class="rpg-card" id="rpg-card">
           <div class="rpg-top">
             <div class="rpg-rank-wrap">
-              <span class="rpg-lvl-pill" id="rpg-lvl-pill">LVL 1 • GLITCH CURIOUS</span>
-              <span class="rpg-title" id="rpg-count-lbl">0 / 12 Reality Achievements Unlocked</span>
+              <span class="rpg-lvl-pill" id="rpg-lvl-pill">LVL 1 · Glitch Curious</span>
+              <span class="rpg-title" id="rpg-count-lbl">0 / 14 Reality Achievements</span>
               <div class="rpg-xp-bar"><div class="rpg-xp-fill" id="rpg-xp-fill"></div></div>
             </div>
-            <div style="display:flex;gap:7px;flex-wrap:wrap;">
-              <button class="m-btn" style="flex:0 0 auto;min-width:auto;padding:6px 12px;border-color:rgba(251,191,36,0.65);background:rgba(251,191,36,0.14);color:#fde68a;" id="btn-hub-duel">⚔️ Challenge a Friend</button>
-              <button class="m-btn real" style="flex:0 0 auto;min-width:auto;padding:6px 12px;" id="btn-copy-report">📋 Copy My Reality Report Card</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <button class="ive-link-btn" style="font-size:12.5px;padding:4px 8px;" id="btn-toggle-badges">View Badges ›</button>
+              <button class="m-btn" style="flex:0 0 auto;min-width:auto;padding:6px 13px;" id="btn-hub-duel">Challenge Friend</button>
+              <button class="m-btn real" style="flex:0 0 auto;min-width:auto;padding:6px 13px;" id="btn-copy-report">Share Report</button>
             </div>
           </div>
           <div class="rpg-badges" id="rpg-badges"></div>
@@ -7279,13 +7291,43 @@
         }
       });
 
+      const btnSegAtlas = document.getElementById("btn-seg-atlas");
+      function syncNavSegments() {
+        btnSegAtlas?.classList.toggle("active", !labOverlayOpen && !gameOverlayOpen);
+        btnOpenLab?.classList.toggle("active", labOverlayOpen);
+        btnOpenGame?.classList.toggle("active", gameOverlayOpen);
+      }
+
+      // Apple Settings Popover ("⋯") & Collapsible Badges Drawer
+      const moreBtn = document.getElementById("btn-more-menu");
+      const morePop = document.getElementById("ive-settings-popover");
+      moreBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = morePop.classList.toggle("open");
+        moreBtn.setAttribute("aria-expanded", String(open));
+      });
+      document.addEventListener("click", (e) => {
+        if (morePop?.classList.contains("open") && !e.target.closest(".ive-more-wrap")) {
+          morePop.classList.remove("open");
+          moreBtn?.setAttribute("aria-expanded", "false");
+        }
+      });
+      document.getElementById("btn-toggle-badges")?.addEventListener("click", (e) => {
+        const card = document.getElementById("rpg-card");
+        const expanded = card.classList.toggle("expanded");
+        e.currentTarget.textContent = expanded ? "Hide Badges ⌃" : "View Badges ›";
+      });
+      btnSegAtlas?.addEventListener("click", () => {
+        closeLabOverlay();
+        closeGameOverlay();
+      });
+
       function closeGameOverlay(resumeAnim = true) {
         if (!gameOverlayOpen) return;
         gameOverlayOpen = false;
         document.body.classList.remove("game-open");
         gameOverlayEl.setAttribute("aria-hidden", "true");
-        btnOpenGame.classList.remove("active");
-        btnOpenGame.textContent = "🎮 Play Game";
+        syncNavSegments();
         if (gameIframe.contentWindow) {
           gameIframe.contentWindow.postMessage({ type: "setPaused", paused: true }, "*");
         }
@@ -7310,8 +7352,7 @@
         syncOverlayTop();
         requestAnimationFrame(syncOverlayTop);
         gameOverlayEl.setAttribute("aria-hidden", "false");
-        btnOpenGame.classList.add("active");
-        btnOpenGame.textContent = "✕ Close Game";
+        syncNavSegments();
         history.replaceState(null, "", querySuffix ? `#game:${querySuffix}` : "#game");
         unlockAchievement("booted_simulator");
       }
@@ -7332,8 +7373,7 @@
         syncOverlayTop();
         requestAnimationFrame(syncOverlayTop);
         labOverlayEl.setAttribute("aria-hidden", "false");
-        btnOpenLab.classList.add("active");
-        btnOpenLab.textContent = "✕ Close Lab";
+        syncNavSegments();
         if (anchor) history.replaceState(null, "", `#lab:${anchor}`);
         else history.replaceState(null, "", "#lab");
       }
@@ -7343,8 +7383,7 @@
         labOverlayOpen = false;
         document.body.classList.remove("lab-open");
         labOverlayEl.setAttribute("aria-hidden", "true");
-        btnOpenLab.classList.remove("active");
-        btnOpenLab.textContent = "⚡ Real-Data Lab";
+        syncNavSegments();
         if (resumeAnim && !gameOverlayOpen) {
           history.replaceState(null, "", viewMode === "scene" ? `#module-${String(activeSceneIdx + 1).padStart(2, "0")}` : "#hub");
           requestAnimationFrame(animate);

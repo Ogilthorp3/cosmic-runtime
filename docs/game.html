@@ -453,8 +453,9 @@
       #sim-canvas { min-height: 330px; }
     }
   </style>
+  <link rel="stylesheet" href="cupertinoui.css" />
 </head>
-<body>
+<body class="ive-game">
   <div class="app-shell">
     <div class="standalone-bar">
       <div>
@@ -474,9 +475,9 @@
 
     <div class="hud-strip">
       <div class="mode-switch">
-        <button class="seg-btn active" id="btn-mode-survival">🎮 Survival</button>
-        <button class="seg-btn" id="btn-mode-daily">📅 Daily Seed</button>
-        <button class="seg-btn" id="btn-mode-sandbox">🛠️ God-Mode</button>
+        <button class="seg-btn active" id="btn-mode-survival">Survival</button>
+        <button class="seg-btn" id="btn-mode-daily">Daily Seed</button>
+        <button class="seg-btn" id="btn-mode-sandbox">Sandbox</button>
       </div>
 
       <div class="hud-stats">
@@ -484,15 +485,15 @@
         <div class="stat-pill"><span class="stat-k">Best</span><span class="stat-v" id="st-best">0</span></div>
         <div class="stat-pill"><span class="stat-k">Centuries</span><span class="stat-v cyan" id="st-cent">0.0</span></div>
         <div class="stat-pill"><span class="stat-k">Combo</span><span class="stat-v green" id="st-combo">1×</span></div>
-        <div class="stat-pill"><span class="stat-k">Lazy Ratio</span><span class="stat-v" id="st-comp">8.0×</span></div>
+        <div class="stat-pill"><span class="stat-k">Compression</span><span class="stat-v" id="st-comp">8.0×</span></div>
       </div>
 
       <div class="hud-right">
-        <button class="chip-btn" id="btn-challenge-friend" style="border-color:rgba(251,191,36,0.65);color:#fde68a;">⚔️ Challenge Friend</button>
-        <button class="chip-btn matrix" id="btn-matrix">🕶️ Matrix X-Ray</button>
-        <button class="chip-btn active" id="btn-sfx">🔊 SFX: ON</button>
-        <button class="chip-btn" id="btn-pause">⏸ Pause</button>
-        <button class="chip-btn" id="btn-reset">🔄 Restart</button>
+        <button class="chip-btn" id="btn-challenge-friend">Challenge</button>
+        <button class="chip-btn matrix" id="btn-matrix">Matrix X-Ray</button>
+        <button class="chip-btn active" id="btn-sfx">Audio: On</button>
+        <button class="chip-btn" id="btn-pause">Pause</button>
+        <button class="chip-btn" id="btn-reset">Reset</button>
       </div>
     </div>
 
@@ -513,13 +514,13 @@
 
         <div class="tool-dock">
           <div class="tool-group" id="tool-group">
-            <button class="tool-btn active" data-tool="0">⚡ Auto / Harvest</button>
-            <button class="tool-btn" data-tool="1">👁️ Observer</button>
-            <button class="tool-btn" data-tool="2">🕳️ Black Hole</button>
-            <button class="tool-btn" data-tool="3">☄️ Cosmic Rays</button>
-            <button class="tool-btn" data-tool="4">⚛️ Entangle EPR</button>
+            <button class="tool-btn active" data-tool="0">Auto</button>
+            <button class="tool-btn" data-tool="1">Observer</button>
+            <button class="tool-btn" data-tool="2">Black Hole</button>
+            <button class="tool-btn" data-tool="3">Cosmic Rays</button>
+            <button class="tool-btn" data-tool="4">Entangle</button>
           </div>
-          <button class="gc-btn" id="btn-gc">🧹 GC SWEEP [Space]</button>
+          <button class="gc-btn" id="btn-gc">GC Sweep</button>
         </div>
 
         <div class="gameover-veil" id="gameover-veil">
@@ -821,10 +822,10 @@
       const gcBtn = document.getElementById("btn-gc");
       if (snap.gc_cooldown > 0 && mode === 0) {
         gcBtn.disabled = true;
-        gcBtn.textContent = `🧹 GC (${Math.ceil(snap.gc_cooldown / 20)}s)`;
+        gcBtn.textContent = `GC Sweep (${Math.ceil(snap.gc_cooldown / 20)}s)`;
       } else {
         gcBtn.disabled = false;
-        gcBtn.textContent = "🧹 GC SWEEP [Space]";
+        gcBtn.textContent = "GC Sweep";
       }
 
       if (snap.last_sfx && snap.last_sfx !== "none") playSfx(snap.last_sfx, snap.combo);
@@ -1126,12 +1127,12 @@
 
     document.getElementById("btn-pause").addEventListener("click", (e) => {
       paused = !paused;
-      e.currentTarget.textContent = paused ? "▶ Resume" : "⏸ Pause";
+      e.currentTarget.textContent = paused ? "Resume" : "Pause";
     });
     document.getElementById("btn-sfx").addEventListener("click", (e) => {
       sfxEnabled = !sfxEnabled;
       e.currentTarget.classList.toggle("active", sfxEnabled);
-      e.currentTarget.textContent = sfxEnabled ? "🔊 SFX: ON" : "🔇 SFX: OFF";
+      e.currentTarget.textContent = sfxEnabled ? "Audio: On" : "Audio: Off";
     });
     document.getElementById("btn-matrix").addEventListener("click", (e) => {
       matrixMode = !matrixMode;

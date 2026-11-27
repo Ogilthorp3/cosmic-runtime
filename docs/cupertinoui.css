@@ -1,0 +1,990 @@
+/* =============================================================================
+   COSMIC RUNTIME — CUPERTINO / JONY IVE LIQUID-GLASS DESIGN SYSTEM
+   Unified materials, typography, motion, switches & sliders across:
+   index.html (Atlas), lab.html (10-Dataset Rust Lab), game.html (Architect)
+   ============================================================================= */
+
+:root {
+  --ive-bg: #000000;
+  --ive-bg-elevated: #0c0c0e;
+  --ive-glass: rgba(28, 28, 30, 0.72);
+  --ive-glass-strong: rgba(20, 20, 22, 0.86);
+  --ive-glass-soft: rgba(255, 255, 255, 0.045);
+  --ive-glass-hover: rgba(255, 255, 255, 0.085);
+  --ive-hairline: rgba(255, 255, 255, 0.11);
+  --ive-hairline-hi: rgba(255, 255, 255, 0.22);
+  --ive-specular: inset 0 1px 0 rgba(255, 255, 255, 0.11);
+  --ive-ink: #f5f5f7;
+  --ive-ink-2: #a1a1a6;
+  --ive-ink-3: #6e6e73;
+  --ive-blue: #0a84ff;
+  --ive-blue-soft: rgba(10, 132, 255, 0.18);
+  --ive-green: #30d158;
+  --ive-amber: #ff9f0a;
+  --ive-red: #ff453a;
+  --ive-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ive-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+  --ive-mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+/* Global Typography & Anti-Aliasing */
+html, body {
+  font-family: var(--ive-sans) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Remove decorative sci-fi corner brackets */
+.hud-frame { display: none !important; }
+
+/* Tabular numerals for zero horizontal jitter on live readouts */
+.meter-num, .big-prob, .stat-v, .kpi-val, .metric .v, .scene-counter, .mono, .rs-chip .rv {
+  font-variant-numeric: tabular-nums;
+}
+
+/* =============================================================================
+   PRECISION APPLE RANGE SLIDERS (Ultra-fine 3px track + crisp white thumb)
+   ============================================================================= */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6.5px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 0.5px solid rgba(0, 0, 0, 0.18);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55), 0 0 0 0.5px rgba(255, 255, 255, 0.4);
+  transition: transform 0.16s var(--ive-spring);
+}
+input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.16);
+}
+input[type="range"]::-moz-range-track {
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+/* =============================================================================
+   TRUE iOS / macOS PILL TOGGLE SWITCHES
+   ============================================================================= */
+.toggle-box input[type="checkbox"],
+.toggle-pill input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 40px !important;
+  height: 24px !important;
+  min-width: 40px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  position: relative;
+  transition: background 0.24s var(--ive-spring);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.toggle-box input[type="checkbox"]::after,
+.toggle-pill input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+  transition: transform 0.24s var(--ive-spring);
+}
+.toggle-box input[type="checkbox"]:checked,
+.toggle-pill input[type="checkbox"]:checked {
+  background: var(--ive-green);
+}
+.toggle-box input[type="checkbox"]:checked::after,
+.toggle-pill input[type="checkbox"]:checked::after {
+  transform: translateX(16px);
+}
+
+/* =============================================================================
+   UNIFIED VISIONOS LIQUID-GLASS TOP BAR & MODE SEGMENT (index.html)
+   ============================================================================= */
+body.ive-hub .top-bar {
+  top: max(12px, env(safe-area-inset-top));
+  left: max(18px, env(safe-area-inset-left));
+  right: max(18px, env(safe-area-inset-right));
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+body.ive-hub .brand-group { justify-self: start; }
+body.ive-hub .brand {
+  background: var(--ive-glass);
+  border: 1px solid var(--ive-hairline);
+  backdrop-filter: saturate(180%) blur(28px);
+  -webkit-backdrop-filter: saturate(180%) blur(28px);
+  padding: 8px 16px;
+  border-radius: 999px;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.42), var(--ive-specular);
+  transition: background 0.2s var(--ive-spring), transform 0.2s var(--ive-spring);
+}
+body.ive-hub .brand:hover { background: rgba(42, 42, 46, 0.82); }
+body.ive-hub .brand:active { transform: scale(0.98); }
+body.ive-hub .brand-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  background: none;
+  -webkit-background-clip: initial;
+  -webkit-text-fill-color: var(--ive-ink);
+  color: var(--ive-ink);
+}
+body.ive-hub .brand-sub {
+  font-size: 11.5px;
+  color: var(--ive-ink-3);
+  letter-spacing: -0.01em;
+  padding-left: 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Center Floating 3-Segment VisionOS Mode Pill */
+.ive-nav-pill {
+  pointer-events: auto;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--ive-glass);
+  border: 1px solid var(--ive-hairline);
+  backdrop-filter: saturate(180%) blur(28px);
+  -webkit-backdrop-filter: saturate(180%) blur(28px);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.48), var(--ive-specular);
+}
+.ive-seg {
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--ive-ink-2);
+  font-family: var(--ive-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  padding: 7px 16px;
+  border-radius: 999px;
+  transition: all 0.22s var(--ive-spring);
+  white-space: nowrap;
+}
+.ive-seg:hover { color: var(--ive-ink); }
+.ive-seg.active {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+body.ive-hub .top-actions {
+  justify-self: end;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+body.ive-hub .icon-btn {
+  background: var(--ive-glass);
+  border: 1px solid var(--ive-hairline);
+  color: var(--ive-ink);
+  backdrop-filter: saturate(180%) blur(28px);
+  -webkit-backdrop-filter: saturate(180%) blur(28px);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), var(--ive-specular);
+  transition: all 0.2s var(--ive-spring);
+}
+body.ive-hub .icon-btn:hover {
+  background: rgba(44, 44, 48, 0.85);
+  border-color: var(--ive-hairline-hi);
+}
+body.ive-hub .icon-btn:active { transform: scale(0.97); }
+body.ive-hub .icon-btn.active {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  box-shadow: var(--ive-specular);
+}
+body.ive-hub .icon-btn.hub-return {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--ive-hairline-hi);
+  color: var(--ive-ink);
+}
+body.ive-hub .scene-counter {
+  background: var(--ive-glass);
+  border: 1px solid var(--ive-hairline);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-family: var(--ive-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ive-ink-2);
+}
+
+/* Compact Apple Settings Popover (tucks Audio/Profiler/GFX/Orbit cleanly off toolbar!) */
+.ive-more-wrap { position: relative; pointer-events: auto; }
+.ive-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 210px;
+  padding: 8px;
+  border-radius: 18px;
+  background: rgba(26, 26, 30, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: saturate(190%) blur(32px);
+  -webkit-backdrop-filter: saturate(190%) blur(32px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), var(--ive-specular);
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 95;
+}
+.ive-popover.open { display: flex; }
+.ive-popover .icon-btn {
+  width: 100%;
+  text-align: left;
+  border-radius: 11px;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  padding: 9px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ive-popover .icon-btn:hover { background: rgba(255, 255, 255, 0.08); }
+.ive-popover .icon-btn.active { background: var(--ive-blue-soft); color: #ffffff; border-color: rgba(10, 132, 255, 0.35); }
+
+/* Clean solid obsidian bar when Lab or Architect drawer is open */
+body.ive-hub.lab-open .top-bar,
+body.ive-hub.game-open .top-bar {
+  background: rgba(10, 10, 12, 0.92);
+  border-bottom: 1px solid var(--ive-hairline);
+  padding: max(10px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 10px max(18px, env(safe-area-inset-left));
+}
+body.ive-hub.lab-open #lab-overlay,
+body.ive-hub.game-open #game-overlay {
+  border-top: none;
+  background: #000000;
+}
+body.ive-hub.lab-open .ive-more-wrap,
+body.ive-hub.game-open .ive-more-wrap { display: none !important; }
+body.ive-hub.lab-open #btn-back-hub,
+body.ive-hub.game-open #btn-back-hub { display: none !important; }
+
+/* =============================================================================
+   SCULPTURAL APPLE KEYNOTE HERO & CARDS (index.html)
+   ============================================================================= */
+body.ive-hub #landing-overlay {
+  background: linear-gradient(180deg,
+    rgba(0, 0, 0, 0.06) 0%,
+    rgba(0, 0, 0, 0.32) 26%,
+    rgba(0, 0, 0, 0.80) 54%,
+    rgba(0, 0, 0, 0.94) 100%);
+}
+body.ive-hub .landing-inner {
+  max-width: 1120px;
+  gap: 36px;
+}
+body.ive-hub .hero-spacer { height: clamp(64px, 12vh, 130px); }
+body.ive-hub .hero-card {
+  background: rgba(18, 18, 22, 0.74);
+  border: 1px solid var(--ive-hairline);
+  backdrop-filter: saturate(180%) blur(32px);
+  -webkit-backdrop-filter: saturate(180%) blur(32px);
+  border-radius: 30px;
+  padding: clamp(28px, 4.4vw, 48px);
+  box-shadow: 0 36px 90px rgba(0, 0, 0, 0.68), var(--ive-specular);
+}
+body.ive-hub .hero-eyebrow {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  color: var(--ive-ink-2);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--ive-hairline);
+  padding: 6px 14px;
+  margin-bottom: 18px;
+}
+body.ive-hub .pulse-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--ive-green);
+  box-shadow: none;
+  animation: none;
+}
+body.ive-hub .hero-title {
+  font-size: clamp(36px, 5.2vw, 62px);
+  font-weight: 600;
+  letter-spacing: -0.036em;
+  line-height: 1.04;
+  margin: 0 0 16px 0;
+  background: linear-gradient(180deg, #ffffff 15%, #b8b8bf 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+body.ive-hub .hero-lead {
+  font-size: clamp(16px, 1.7vw, 19px);
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: -0.014em;
+  color: var(--ive-ink-2);
+  max-width: 720px;
+  margin-bottom: 28px;
+}
+body.ive-hub .hero-lead strong { color: var(--ive-ink); font-weight: 500; }
+
+/* Sculptural Probability Instrument */
+body.ive-hub .hero-sim-meter {
+  margin: 0 0 28px 0;
+  padding: 24px 26px;
+  border-radius: 22px;
+  background: rgba(0, 0, 0, 0.44);
+  border: 1px solid var(--ive-hairline);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  gap: 26px;
+}
+body.ive-hub .meter-left {
+  padding-right: 26px;
+  border-right: 1px solid var(--ive-hairline);
+  min-width: 196px;
+}
+body.ive-hub .meter-kicker {
+  font-family: var(--ive-sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ive-ink-3);
+}
+body.ive-hub .meter-num {
+  font-family: var(--ive-sans);
+  font-size: clamp(48px, 5vw, 60px);
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  margin: 6px 0;
+  background: none;
+  -webkit-background-clip: initial;
+  -webkit-text-fill-color: var(--ive-ink);
+  color: var(--ive-ink);
+}
+body.ive-hub .meter-ci {
+  font-family: var(--ive-mono);
+  font-size: 11px;
+  color: var(--ive-ink-3);
+}
+body.ive-hub .meter-explain {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ive-ink-2);
+}
+body.ive-hub .meter-explain strong { color: var(--ive-ink); font-weight: 600; }
+
+/* Apple Segmented 2026 / 2045 Scenario Switch */
+.ive-whatif-seg {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--ive-hairline);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+body.ive-hub .whatif-btn {
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ive-ink);
+  font-family: var(--ive-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--ive-hairline);
+  transition: all 0.2s var(--ive-spring);
+}
+body.ive-hub .whatif-btn:hover { background: rgba(255, 255, 255, 0.14); }
+body.ive-hub .whatif-btn.active {
+  background: var(--ive-blue);
+  border-color: var(--ive-blue);
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(10, 132, 255, 0.35);
+}
+
+body.ive-hub .meter-chip {
+  border: 1px solid var(--ive-hairline) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: var(--ive-ink-2) !important;
+  font-family: var(--ive-sans);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 999px;
+  transition: all 0.2s var(--ive-spring);
+}
+body.ive-hub .meter-chip:hover {
+  background: rgba(255, 255, 255, 0.11) !important;
+  border-color: var(--ive-hairline-hi) !important;
+  color: var(--ive-ink) !important;
+  transform: none;
+}
+
+/* Iconic Apple Keynote Primary (Pure White Pill) & Secondary Actions */
+body.ive-hub .hero-actions {
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+body.ive-hub .cta-game {
+  background: #f5f5f7 !important;
+  border: none !important;
+  color: #000000 !important;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  padding: 13px 26px;
+  border-radius: 999px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  transition: all 0.2s var(--ive-spring);
+}
+body.ive-hub .cta-game:hover {
+  background: #ffffff !important;
+  transform: scale(1.02);
+  box-shadow: 0 12px 34px rgba(255, 255, 255, 0.14);
+}
+body.ive-hub .cta-game:active { transform: scale(0.98); }
+
+body.ive-hub .cta-primary {
+  background: var(--ive-blue) !important;
+  border: none !important;
+  color: #ffffff !important;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  padding: 13px 24px;
+  border-radius: 999px;
+  box-shadow: none;
+  transition: all 0.2s var(--ive-spring);
+}
+body.ive-hub .cta-primary:hover { filter: brightness(1.08); transform: scale(1.015); }
+
+body.ive-hub .cta-secondary {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid var(--ive-hairline) !important;
+  color: var(--ive-ink) !important;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  padding: 12px 20px;
+  border-radius: 999px;
+  transition: all 0.2s var(--ive-spring);
+}
+body.ive-hub .cta-secondary:hover { background: rgba(255, 255, 255, 0.14) !important; }
+
+.ive-link-btn {
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--ive-blue);
+  font-family: var(--ive-sans);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 10px;
+  transition: opacity 0.18s;
+}
+.ive-link-btn:hover { opacity: 0.78; text-decoration: underline; }
+
+/* Refined Quiet RPG Progress Drawer */
+body.ive-hub .rpg-card {
+  margin-top: 0;
+  margin-bottom: 28px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--ive-hairline);
+}
+body.ive-hub .rpg-lvl-pill {
+  font-family: var(--ive-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--ive-hairline);
+  color: var(--ive-ink);
+}
+body.ive-hub .rpg-title { font-size: 13.5px; font-weight: 500; color: var(--ive-ink-2); }
+body.ive-hub .rpg-xp-bar { height: 5px; background: rgba(255, 255, 255, 0.1); }
+body.ive-hub .rpg-xp-fill { background: var(--ive-ink); }
+body.ive-hub .rpg-badges { display: none; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--ive-hairline); }
+body.ive-hub .rpg-card.expanded .rpg-badges { display: flex; }
+body.ive-hub .rpg-badge {
+  font-family: var(--ive-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.03);
+  border-color: var(--ive-hairline);
+  color: var(--ive-ink-3);
+}
+body.ive-hub .rpg-badge.unlocked {
+  background: rgba(48, 209, 88, 0.14);
+  border-color: rgba(48, 209, 88, 0.42);
+  color: #d1fae5;
+  box-shadow: none;
+}
+
+/* Stack, Law Bar, Missions & 20-Module Atlas Cards — Quiet Titanium Glass */
+body.ive-hub .stack-header {
+  font-family: var(--ive-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ive-ink-3);
+  margin-bottom: 12px;
+}
+body.ive-hub .stack-layer,
+body.ive-hub .law-pill,
+body.ive-hub .mission-card,
+body.ive-hub .module-card {
+  background: rgba(28, 28, 30, 0.56);
+  border: 1px solid var(--ive-hairline);
+  border-radius: 18px;
+  box-shadow: var(--ive-specular);
+  transition: background 0.22s var(--ive-spring), border-color 0.22s var(--ive-spring), transform 0.22s var(--ive-spring);
+}
+body.ive-hub .stack-layer::before { height: 2px; opacity: 0.65; }
+body.ive-hub .stack-layer:hover,
+body.ive-hub .mission-card:hover,
+body.ive-hub .module-card:hover {
+  background: rgba(40, 40, 44, 0.72);
+  border-color: var(--ive-hairline-hi);
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), var(--ive-specular);
+}
+body.ive-hub .missions-section,
+body.ive-hub .pillar-section,
+body.ive-hub .master-law-bar {
+  background: rgba(18, 18, 22, 0.72);
+  border: 1px solid var(--ive-hairline);
+  border-radius: 26px;
+  backdrop-filter: saturate(180%) blur(28px);
+  -webkit-backdrop-filter: saturate(180%) blur(28px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), var(--ive-specular);
+}
+body.ive-hub .master-law-bar { padding: 20px 22px; margin-top: 22px; border-radius: 20px; background: rgba(255, 255, 255, 0.03); box-shadow: none; }
+body.ive-hub .mission-card.done { border-color: rgba(48, 209, 88, 0.42); background: rgba(48, 209, 88, 0.07); }
+body.ive-hub .mission-tag { font-family: var(--ive-sans); font-size: 11px; color: var(--ive-ink-3); letter-spacing: 0.02em; }
+body.ive-hub .mission-title { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; color: var(--ive-ink); }
+body.ive-hub .mission-desc { font-size: 13px; color: var(--ive-ink-2); line-height: 1.5; }
+body.ive-hub .m-btn {
+  border: 1px solid var(--ive-hairline) !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: var(--ive-ink) !important;
+  font-weight: 500;
+  border-radius: 999px;
+  padding: 7px 12px;
+}
+body.ive-hub .m-btn:hover { background: rgba(255, 255, 255, 0.14) !important; }
+body.ive-hub .m-btn.real {
+  background: var(--ive-blue-soft) !important;
+  border-color: rgba(10, 132, 255, 0.4) !important;
+  color: #64d2ff !important;
+}
+body.ive-hub .m-btn.real:hover { background: rgba(10, 132, 255, 0.28) !important; }
+
+/* Refined 3D Scene Panels (Info Drawer, Nav Dock, Telemetry) */
+body.ive-hub .drawer,
+body.ive-hub .nav-dock,
+body.ive-hub .telemetry,
+body.ive-hub #runtime-profiler,
+body.ive-hub #hub-node-inspector,
+body.ive-hub #tour-caption-bar {
+  background: rgba(20, 20, 24, 0.78) !important;
+  border: 1px solid var(--ive-hairline) !important;
+  backdrop-filter: saturate(180%) blur(28px) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(28px) !important;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.6), var(--ive-specular) !important;
+}
+body.ive-hub .ach-toast {
+  background: rgba(28, 28, 32, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), var(--ive-specular);
+}
+body.ive-hub .ach-toast-kicker { color: var(--ive-ink-2); font-family: var(--ive-sans); font-weight: 600; }
+
+/* =============================================================================
+   CUPERTINO LAB STYLING (lab.html)
+   ============================================================================= */
+body.ive-lab {
+  background: radial-gradient(ellipse 90% 45% at 50% -15%, rgba(10, 132, 255, 0.10), transparent 65%), #000000 !important;
+  color: var(--ive-ink);
+}
+body.ive-lab .topbar,
+body.ive-lab .embed-subbar {
+  background: rgba(12, 12, 14, 0.84);
+  backdrop-filter: saturate(180%) blur(28px);
+  -webkit-backdrop-filter: saturate(180%) blur(28px);
+  border-bottom: 1px solid var(--ive-hairline);
+}
+body.ive-lab .brand-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  background: none;
+  -webkit-background-clip: initial;
+  -webkit-text-fill-color: var(--ive-ink);
+}
+body.ive-lab .section-block,
+body.ive-lab .real-card,
+body.ive-lab .card {
+  background: rgba(20, 20, 24, 0.76) !important;
+  border: 1px solid var(--ive-hairline) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), var(--ive-specular) !important;
+}
+body.ive-lab .section-block { padding: clamp(22px, 3vw, 34px); margin-bottom: 28px; }
+body.ive-lab .real-card { border-radius: 22px !important; padding: 24px; margin-top: 22px; }
+body.ive-lab h1 { font-size: clamp(28px, 3.6vw, 42px); font-weight: 600; letter-spacing: -0.032em; color: var(--ive-ink); }
+body.ive-lab h2 { font-size: clamp(22px, 2.4vw, 28px); font-weight: 600; letter-spacing: -0.025em; color: var(--ive-ink); }
+body.ive-lab h3 { font-size: 19px; font-weight: 600; letter-spacing: -0.02em; color: var(--ive-ink); }
+body.ive-lab .eyebrow {
+  font-family: var(--ive-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ive-ink-3) !important;
+}
+body.ive-lab .lead, body.ive-lab .card-desc { color: var(--ive-ink-2); font-size: 14.5px; line-height: 1.58; }
+
+body.ive-lab .prob-dial-card,
+body.ive-lab .future-dial {
+  background: rgba(0, 0, 0, 0.45) !important;
+  border: 1px solid var(--ive-hairline) !important;
+  border-radius: 22px;
+  padding: 24px 20px;
+}
+body.ive-lab .big-prob {
+  font-family: var(--ive-sans);
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  background: none;
+  -webkit-background-clip: initial;
+  -webkit-text-fill-color: var(--ive-ink);
+  color: var(--ive-ink);
+}
+body.ive-lab .ci-badge, body.ive-lab .shift-pill {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: var(--ive-hairline);
+  color: var(--ive-ink-2);
+  border-radius: 12px;
+}
+
+/* Quiet Editorial Curious Explorer Notes (No harsh neon yellow boxes!) */
+body.ive-lab .explorer-box {
+  background: rgba(255, 255, 255, 0.038);
+  border: 1px solid var(--ive-hairline);
+  border-left: 3px solid rgba(255, 255, 255, 0.36);
+  border-radius: 16px;
+  padding: 16px 18px;
+  color: var(--ive-ink-2);
+}
+body.ive-lab .explorer-head {
+  font-family: var(--ive-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--ive-ink);
+  margin-bottom: 8px;
+}
+body.ive-lab .explorer-item strong { color: var(--ive-ink) !important; font-weight: 600; }
+
+/* Unified Apple Pills & Buttons inside Lab */
+body.ive-lab .pill {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--ive-hairline) !important;
+  color: var(--ive-ink-2) !important;
+  font-weight: 500;
+  transition: all 0.18s var(--ive-spring);
+}
+body.ive-lab .pill:hover { background: rgba(255, 255, 255, 0.12); color: var(--ive-ink) !important; }
+body.ive-lab .pill.status-ok { color: var(--ive-ink) !important; }
+body.ive-lab .dot { background: var(--ive-green); box-shadow: none; }
+
+body.ive-lab .preset-btn,
+body.ive-lab .mode-btn,
+body.ive-lab .whatif-pill,
+body.ive-lab .btn-action,
+body.ive-lab .btn-3d-mini {
+  border-radius: 999px;
+  font-family: var(--ive-sans);
+  font-weight: 500;
+  border: 1px solid var(--ive-hairline);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ive-ink);
+  box-shadow: none;
+  transition: all 0.2s var(--ive-spring);
+}
+body.ive-lab .preset-btn:hover,
+body.ive-lab .mode-btn:hover,
+body.ive-lab .whatif-pill:hover,
+body.ive-lab .btn-action:hover,
+body.ive-lab .btn-3d-mini:hover {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: var(--ive-hairline-hi);
+  transform: none;
+  box-shadow: none;
+}
+body.ive-lab .preset-btn.active,
+body.ive-lab .mode-btn.active,
+body.ive-lab .whatif-pill.active {
+  background: #f5f5f7;
+  border-color: #f5f5f7;
+  color: #000000;
+  font-weight: 600;
+  box-shadow: none;
+}
+body.ive-lab .btn-action { background: var(--ive-blue); border-color: var(--ive-blue); color: #ffffff; font-weight: 600; }
+body.ive-lab .mode-pill-toggle {
+  border-radius: 999px;
+  border: 1px solid var(--ive-hairline);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ive-ink);
+  font-weight: 500;
+}
+body.ive-lab.physicist-mode .mode-pill-toggle {
+  background: var(--ive-blue-soft);
+  border-color: rgba(10, 132, 255, 0.45);
+  color: #ffffff;
+}
+
+body.ive-lab .controls-grid,
+body.ive-lab .card-controls {
+  background: rgba(0, 0, 0, 0.38);
+  border: 1px solid var(--ive-hairline);
+  border-radius: 16px;
+}
+body.ive-lab .metric,
+body.ive-lab .kpi,
+body.ive-lab .con-card,
+body.ive-lab .rs-chip,
+body.ive-lab .sw-card,
+body.ive-lab .clue20-card {
+  background: rgba(255, 255, 255, 0.035) !important;
+  border: 1px solid var(--ive-hairline) !important;
+  border-radius: 16px;
+  box-shadow: none;
+}
+body.ive-lab .rs-chip:hover,
+body.ive-lab .sw-card:hover,
+body.ive-lab .clue20-card:hover {
+  background: rgba(255, 255, 255, 0.075) !important;
+  border-color: var(--ive-hairline-hi) !important;
+}
+body.ive-lab .sw-card.on {
+  background: rgba(10, 132, 255, 0.15) !important;
+  border-color: rgba(10, 132, 255, 0.65) !important;
+}
+body.ive-lab .sw-card.on .sw-pill { background: var(--ive-blue); color: #ffffff; }
+body.ive-lab canvas.plot {
+  background: #060608;
+  border: 1px solid var(--ive-hairline);
+  border-radius: 16px;
+}
+body.ive-lab .verdict-banner {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--ive-hairline);
+  border-radius: 14px;
+  color: var(--ive-ink);
+}
+body.ive-lab .verdict-banner.strong { border-color: rgba(255, 159, 10, 0.5); background: rgba(255, 159, 10, 0.1); color: #ffd60a; }
+body.ive-lab .tag { background: rgba(255, 255, 255, 0.07) !important; border: 1px solid var(--ive-hairline) !important; color: var(--ive-ink-2) !important; }
+
+/* =============================================================================
+   CUPERTINO ARCHITECT INSTRUMENT STYLING (game.html)
+   ============================================================================= */
+body.ive-game {
+  background: #000000 !important;
+  color: var(--ive-ink);
+}
+body.ive-game .hud-strip,
+body.ive-game .deck-card,
+body.ive-game .standalone-bar {
+  background: rgba(22, 22, 26, 0.80);
+  border: 1px solid var(--ive-hairline);
+  border-radius: 20px;
+  backdrop-filter: saturate(180%) blur(28px);
+  -webkit-backdrop-filter: saturate(180%) blur(28px);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5), var(--ive-specular);
+}
+body.ive-game .mode-switch {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--ive-hairline);
+  border-radius: 999px;
+  padding: 3px;
+}
+body.ive-game .seg-btn {
+  border-radius: 999px;
+  font-weight: 500;
+  color: var(--ive-ink-2);
+  padding: 6px 13px;
+}
+body.ive-game .seg-btn.active {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: none;
+}
+body.ive-game .stage-wrap {
+  border: 1px solid var(--ive-hairline);
+  border-radius: 24px;
+  background: #050507;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), var(--ive-specular);
+}
+body.ive-game .event-ticker {
+  background: rgba(20, 20, 24, 0.78);
+  border: 1px solid var(--ive-hairline);
+  border-radius: 999px;
+  padding: 7px 14px;
+  color: var(--ive-ink);
+}
+body.ive-game .era-badge {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--ive-hairline);
+  color: var(--ive-ink);
+  font-family: var(--ive-sans);
+  font-weight: 600;
+}
+body.ive-game .tool-dock {
+  background: rgba(16, 16, 18, 0.92);
+  border-top: 1px solid var(--ive-hairline);
+  padding: 10px 12px;
+}
+body.ive-game .tool-btn,
+body.ive-game .chip-btn {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--ive-hairline) !important;
+  color: var(--ive-ink-2) !important;
+  font-weight: 500;
+}
+body.ive-game .tool-btn:hover,
+body.ive-game .chip-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--ive-ink) !important;
+  transform: none;
+}
+body.ive-game .tool-btn.active {
+  background: #f5f5f7;
+  border-color: #f5f5f7 !important;
+  color: #000000 !important;
+  font-weight: 600;
+  box-shadow: none;
+}
+body.ive-game .chip-btn.active {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff !important;
+}
+body.ive-game .gc-btn {
+  border-radius: 999px;
+  background: var(--ive-blue);
+  border: none;
+  color: #ffffff;
+  font-weight: 600;
+  padding: 8px 16px;
+}
+body.ive-game .gc-btn:hover { filter: brightness(1.1); box-shadow: none; transform: none; }
+body.ive-game .toggle-pill {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--ive-hairline);
+  border-radius: 14px;
+  font-weight: 500;
+}
+body.ive-game .gauge-track { height: 6px; background: rgba(255, 255, 255, 0.1); border: none; }
+body.ive-game .deck-title { font-family: var(--ive-sans); font-size: 11.5px; color: var(--ive-ink-3); letter-spacing: 0.03em; }
+body.ive-game .breach-btn {
+  border-radius: 999px;
+  background: rgba(255, 69, 58, 0.16);
+  border: 1px solid rgba(255, 69, 58, 0.42);
+  color: #ff6961;
+  font-weight: 600;
+}
+body.ive-game .breach-btn:hover { background: rgba(255, 69, 58, 0.25); box-shadow: none; transform: none; }
+body.ive-game .tip-box {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--ive-hairline);
+  border-radius: 16px;
+  color: var(--ive-ink-2);
+}
+body.ive-game .go-card {
+  background: rgba(24, 24, 28, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 26px;
+  box-shadow: 0 36px 90px rgba(0, 0, 0, 0.85), var(--ive-specular);
+}
+body.ive-game .duel-banner {
+  background: rgba(255, 159, 10, 0.14);
+  border: 1px solid rgba(255, 159, 10, 0.45);
+  border-radius: 16px;
+  color: #ffd60a;
+  font-weight: 600;
+}
+body.ive-game .duel-banner.won {
+  background: rgba(48, 209, 88, 0.16);
+  border-color: rgba(48, 209, 88, 0.5);
+  color: #86efac;
+}
+
+@media (max-width: 900px) {
+  body.ive-hub .top-bar {
+    grid-template-columns: auto 1fr auto;
+    gap: 8px;
+  }
+  body.ive-hub .brand-sub { display: none; }
+  .ive-seg { padding: 6px 11px; font-size: 12px; }
+}
+@media (max-width: 640px) {
+  body.ive-hub .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  body.ive-hub .brand { padding: 7px 12px; }
+  .ive-nav-pill { order: 3; width: 100%; justify-content: center; }
+}

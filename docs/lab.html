@@ -661,8 +661,9 @@
     .sw-title { font-size: 13.5px; font-weight: 800; color: #f8fafc; line-height: 1.3; }
     .sw-desc { font-size: 11.5px; color: var(--muted); line-height: 1.42; }
   </style>
+  <link rel="stylesheet" href="cupertinoui.css" />
 </head>
-<body>
+<body class="ive-lab">
   <header class="topbar">
     <div class="brand">
       <div class="brand-title">Cosmic Runtime v6.0 // 10-Dataset Real-Science Rust WASM Lab</div>
@@ -684,15 +685,15 @@
   <div class="embed-subbar">
     <div class="top-links">
       <span id="embed-wasm-status" class="pill status-ok"><span class="dot"></span>Loading Rust WASM…</span>
-      <button id="btn-mode-toggle-embed" class="mode-pill-toggle" title="Switch between Plain-English Curious Explorer explanations and dense Physicist Mode">🎓 Curious Explorer: ON</button>
+      <button id="btn-mode-toggle-embed" class="mode-pill-toggle" title="Switch between plain-English Explorer notes and compact Physicist view">Explorer Mode</button>
     </div>
     <div class="top-links">
-      <a class="pill" href="#sec-prob">🎲 100k P(Sim)</a>
-      <a class="pill" href="#sec-future" style="border-color:rgba(167,139,250,0.55);color:#ddd6fe;">🔮 Augment Odds</a>
-      <a class="pill" href="#sec-real">🔭 10 Real Datasets</a>
-      <a class="pill" href="#sec-20clues">🌀 20 3D Clues</a>
-      <a class="pill" href="#sec-diy">🏠 DIY Lab</a>
-      <a class="pill" href="#sec-bench">🧪 Workbenches</a>
+      <a class="pill" href="#sec-prob">Probability</a>
+      <a class="pill" href="#sec-future">Augment Odds</a>
+      <a class="pill" href="#sec-real">10 Datasets</a>
+      <a class="pill" href="#sec-20clues">20 Clues</a>
+      <a class="pill" href="#sec-diy">DIY Lab</a>
+      <a class="pill" href="#sec-bench">Workbenches</a>
     </div>
   </div>
 
@@ -704,15 +705,15 @@
       <div class="eyebrow"><span class="dot"></span> LIVE 100,000-WORLD MULTI-MESSENGER MONTE CARLO • COMPILED RUST WASM</div>
       <h1>What Is the Real Probability We Live in a Simulation?</h1>
       <p class="lead">
-        Computed live across <strong>100,000 sampled cosmic histories</strong> inside your browser by compiled <strong>Rust WebAssembly</strong> (<code>cosmic-core v4.0</code>, zero external crates). Fuses <strong>Bostrom (2003)</strong>, <strong>Kipping (2020)</strong> Bayesian non-spawner conditioning, <strong>Lazy/Holographic Thermodynamic Bounds</strong>, and live empirical likelihoods from <strong>all 7 real scientific datasets analyzed below</strong>.
+        Computed live across <strong>100,000 sampled cosmic histories</strong> inside your browser by compiled <strong>Rust WebAssembly</strong> (<code>cosmic-core v6.0</code>, zero external crates). Fuses <strong>Bostrom (2003)</strong>, <strong>Kipping (2020)</strong> Bayesian non-spawner conditioning, <strong>Lazy/Holographic Thermodynamic Bounds</strong>, and live empirical likelihoods from <strong>all 10 real NASA, ESA, LIGO &amp; NIST datasets analyzed below</strong>.
       </p>
 
       <div class="explorer-box">
-        <div class="explorer-head">🎓 Curious Explorer Guide — How Do You Calculate the Odds of Living in a Simulation?</div>
+        <div class="explorer-head">Explorer Guide — How Do You Calculate the Odds of Living in a Simulation?</div>
         <div class="explorer-grid">
-          <div class="explorer-item"><strong>🎮 The Analogy:</strong> Think of rolling <strong>100,000 possible futures</strong> of the universe. In some, civilizations go extinct before inventing supercomputers. In others, they boot up billions of realistic virtual worlds—which would mean simulated people wildly outnumber “base-reality” people.</div>
-          <div class="explorer-item"><strong>👀 What You’re Seeing:</strong> The gold dashed curve is pure philosophy before checking space telescopes. The glowing filled curve updates those odds with <strong>all 7 real physics datasets below</strong>. Notice how real data pushes cheap “pixel-grid” worlds down, leaving stealthy/lazy simulations as the main contenders!</div>
-          <div class="explorer-item try"><strong>🧪 Try This!</strong> Tap the yellow <strong>“🤖 What if humans build a conscious universe sim in 2045?”</strong> button below! Right now we haven’t built one yet, which lowers the odds (Kipping’s rule). Watch what happens the instant we prove it’s possible!</div>
+          <div class="explorer-item"><strong>The Analogy:</strong> Think of rolling <strong>100,000 possible futures</strong> of the universe. In some, civilizations go extinct before inventing supercomputers. In others, they boot up billions of realistic virtual worlds—which would mean simulated people wildly outnumber “base-reality” people.</div>
+          <div class="explorer-item"><strong>What You’re Seeing:</strong> The gold dashed curve is pure philosophy before checking space telescopes. The filled curve updates those odds with <strong>our real physics datasets below</strong>. Real data pushes cheap “pixel-grid” worlds down, leaving stealthy/lazy simulations as the main contenders.</div>
+          <div class="explorer-item try"><strong>Try This:</strong> Tap <strong>“What if humans build a conscious universe sim in 2045?”</strong> below. Because we haven’t built one yet, Kipping’s rule keeps the odds low—watch what happens the instant humanity proves it’s possible.</div>
         </div>
       </div>
 
@@ -2591,7 +2592,7 @@
     const MODE_STORAGE_KEY = "cosmic_runtime_lab_mode_v4";
     function setPhysicistMode(isPhysicist) {
       document.body.classList.toggle("physicist-mode", isPhysicist);
-      const label = isPhysicist ? "🔬 Physicist Mode: ON" : "🎓 Curious Explorer: ON";
+      const label = isPhysicist ? "Physicist Mode" : "Explorer Mode";
       for (const id of ["btn-mode-toggle", "btn-mode-toggle-embed"]) {
         const el = document.getElementById(id);
         if (el) el.textContent = label;
