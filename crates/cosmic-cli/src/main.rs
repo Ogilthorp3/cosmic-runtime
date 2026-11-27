@@ -11,6 +11,8 @@ use cosmic_core::experiments::gzk_lattice::run_gzk_lattice_test;
 use cosmic_core::experiments::holometer::run_holometer_test;
 use cosmic_core::experiments::infodynamics::run_infodynamics_test;
 use cosmic_core::experiments::qecc_adinkra::run_qecc_adinkra_test;
+use cosmic_core::experiments::real_auger::analyze_real_auger;
+use cosmic_core::experiments::sim_probability::{run_simulation_probability_mc, SimProbParams};
 use cosmic_core::null_cone::{
     analyze_null_cone, er_epr_null_residual, graviton_pair_amplitude, CausalDiamond,
     SEN_ONE_LOOP_COEFF,
@@ -20,17 +22,124 @@ use cosmic_core::CosmicRuntime;
 
 fn print_help() {
     println!(
-        "crun — Cosmic Runtime v1.0.0 (Simulation-Hypothesis Falsification Engine & 3D Atlas Server)\n\
+        "crun — Cosmic Runtime v2.0.0 (Real-Data Simulation Falsification & Monte Carlo Probability Engine)\n\
          \n\
          USAGE:\n\
+         \x20 crun auger [--emin 32] [--scrambles 400] [--csv FILE] [--json]\n\
+         \x20                   Run exposure-corrected O_h lattice test on REAL Pierre Auger 2022 data (2,635 UHECRs)\n\
+         \x20 crun prob  [--preset consensus|kipping|skeptic|bostrom] [--worlds 100000] [--json]\n\
+         \x20                   Run 100,000-world Hierarchical Monte Carlo P(Simulation | Real Data)\n\
          \x20 crun prove [--mode baseline|lattice|holo] [--samples N] [--prior P] [--seed S] [--json]\n\
-         \x20                   Run the full 7-experiment falsification & Bayesian evidence suite\n\
+         \x20                   Run the full falsification & Bayesian evidence suite\n\
          \x20 crun exp <name>   Run one experiment: gzk | bell | holo | diamond | qecc | infodynamics\n\
          \x20 crun bench        Run high-throughput native Rust physics benchmark\n\
          \x20 crun demo         Run end-to-end showcase (thunks, EPR, GC, horizons, null-cone diamond)\n\
          \x20 crun repl         Launch interactive runtime console\n\
          \x20 crun serve [PORT] Serve docs/ (3D Atlas + live Rust WASM Proof Lab) over local Wi-Fi\n"
     );
+}
+
+fn run_auger_cmd(args: &[String]) {
+    let mut emin = 32.0_f64;
+    let mut scrambles = 400usize;
+    let mut csv_path: Option<String> = None;
+    let mut as_json = false;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--emin" if i + 1 < args.len() => {
+                if let Ok(v) = args[i + 1].parse() { emin = v; }
+                i += 2;
+            }
+            "--scrambles" if i + 1 < args.len() => {
+                if let Ok(v) = args[i + 1].parse() { scrambles = v; }
+                i += 2;
+            }
+            "--csv" if i + 1 < args.len() => {
+                csv_path = Some(args[i + 1].clone());
+                i += 2;
+            }
+            "--json" => { as_json = true; i += 1; }
+            _ => i += 1,
+        }
+    }
+    let custom = csv_path.as_ref().map(|p| fs::read_to_string(p).expect("failed to read CSV"));
+    let t0 = Instant::now();
+    let res = analyze_real_auger(custom.as_deref(), emin, scrambles, 2026_1126);
+    let dt = t0.elapsed().as_secs_f64() * 1000.0;
+    if as_json {
+        println!("{}", res.to_json());
+        return;
+    }
+    println!("================================================================================");
+    println!("  REAL OPEN-DATA TEST: {} ({:.1} ms)", res.dataset_name, dt);
+    println!("  DOI: {} | Events: {}/{} (E >= {:.1} EeV, max {:.1} EeV)",
+        res.doi, res.events_used, res.total_catalog_events, res.e_min_eev, res.e_max_eev);
+    println!("  Declination Exposure Range: [{:.1}°, {:+.1}°] | RA Scrambles: {} | SO(3) Orientations: {}",
+        res.dec_min_deg, res.dec_max_deg, res.scrambles, res.orientations_scanned);
+    println!("--------------------------------------------------------------------------------");
+    println!("  Equatorial K_4   : {:.5} vs exposure-matched null {:.5} ± {:.5} (Z = {:+.2}σ)",
+        res.observed_k4_equatorial, res.null_k4_equatorial_mean, res.null_k4_equatorial_std, res.z_equatorial);
+    println!("  Galactic K_4     : {:.5} (Z = {:+.2}σ)", res.observed_k4_galactic, res.z_galactic);
+    println!("  64-Orient Max|Z| : {:+.2}σ (orient #{}) -> Post-Trial p = {:.4}",
+        res.best_orientation_z_pre_trial, res.best_orientation_idx, res.post_trial_p_value);
+    println!("  Orientation-Avg ln(B_10) : {:+.3} | 95% CL Lattice Bound a < {:.2e} m",
+        res.log_bayes_factor, res.lattice_upper_bound_m);
+    println!("  VERDICT          : {}", res.verdict);
+    println!("================================================================================");
+}
+
+fn run_prob_cmd(args: &[String]) {
+    let mut preset_code = 0u32;
+    let mut worlds = 100_000usize;
+    let mut as_json = false;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--preset" if i + 1 < args.len() => {
+                preset_code = match args[i + 1].to_ascii_lowercase().as_str() {
+                    "kipping" | "1" => 1,
+                    "skeptic" | "2" => 2,
+                    "bostrom" | "virk" | "3" => 3,
+                    _ => 0,
+                };
+                i += 2;
+            }
+            "--worlds" if i + 1 < args.len() => {
+                if let Ok(v) = args[i + 1].parse() { worlds = v; }
+                i += 2;
+            }
+            "--json" => { as_json = true; i += 1; }
+            _ => i += 1,
+        }
+    }
+    let auger = analyze_real_auger(None, 32.0, 250, 2026_1126);
+    let mut params = SimProbParams::preset(preset_code, auger.log_bayes_factor);
+    params.worlds = worlds;
+    let t0 = Instant::now();
+    let rep = run_simulation_probability_mc(params, 2026_1126);
+    let dt = t0.elapsed().as_secs_f64() * 1000.0;
+    if as_json {
+        println!("{}", rep.to_json());
+        return;
+    }
+    println!("================================================================================");
+    println!("  MONTE CARLO P(WE ARE IN A SIMULATION | REAL DATA) — {} WORLDS ({:.1} ms)",
+        rep.worlds_simulated, dt);
+    println!("  Preset: {} | Real Auger ln(B_10)={:+.2} | Combined Naive-Grid ln(B_10)={:+.2}",
+        rep.preset_name, auger.log_bayes_factor, rep.real_naive_log_bf);
+    println!("--------------------------------------------------------------------------------");
+    println!("  POSTERIOR MEDIAN : {:.1}%   (Mean: {:.1}%)", rep.posterior_median * 100.0, rep.posterior_mean * 100.0);
+    println!("  95% CREDIBLE INT : [{:.1}% – {:.1}%]   (IQR: [{:.1}% – {:.1}%])",
+        rep.ci95_low * 100.0, rep.ci95_high * 100.0, rep.iqr_low * 100.0, rep.iqr_high * 100.0);
+    println!("  REAL-DATA SHIFT  : {:+.2} pp (Prior median {:.1}% -> Posterior {:.1}%)",
+        rep.real_data_shift_pp, rep.prior_median * 100.0, rep.posterior_median * 100.0);
+    println!("  WORLDS WITH P>50%: {:.1}%", rep.prob_above_50pct * 100.0);
+    println!("  TOP DRIVERS OF UNCERTAINTY:");
+    for d in &rep.drivers {
+        println!("    • {:<46} {:5.1}% variance (r = {:+.2})", d.factor, d.variance_share_pct, d.correlation_r);
+    }
+    println!("================================================================================");
 }
 
 fn print_status(rt: &CosmicRuntime) {
@@ -515,6 +624,8 @@ fn run_serve(port: u16) {
 fn main() {
     let args: Vec<String> = env::args().collect();
     match args.get(1).map(String::as_str) {
+        Some("auger") => run_auger_cmd(&args[2..]),
+        Some("prob") => run_prob_cmd(&args[2..]),
         Some("prove") => run_prove(&args[2..]),
         Some("exp") => run_single_exp(&args[2..]),
         Some("bench") => run_bench(),

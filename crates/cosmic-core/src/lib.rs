@@ -337,4 +337,30 @@ mod tests {
         assert!(holo.total_empirical_log_bf > 10.0);
         assert!(base.to_json().starts_with('{'));
     }
+
+    #[test]
+    fn real_pierre_auger_2022_catalog_ingests_and_runs_exposure_corrected_scan() {
+        use crate::experiments::real_auger::analyze_real_auger;
+        let res = analyze_real_auger(None, 32.0, 200, 2026);
+        assert_eq!(res.total_catalog_events, 2635);
+        assert_eq!(res.events_used, 2635);
+        assert!(res.e_max_eev > 160.0);
+        assert!(res.post_trial_p_value > 0.0 && res.post_trial_p_value <= 1.0);
+        assert!(res.lattice_upper_bound_m > 0.0 && res.lattice_upper_bound_m < 1e-24);
+        assert!(res.to_json().starts_with('{'));
+    }
+
+    #[test]
+    fn monte_carlo_simulation_probability_responds_to_presets_and_real_data() {
+        use crate::experiments::sim_probability::{run_simulation_probability_mc, SimProbParams};
+        let skeptic = run_simulation_probability_mc(SimProbParams::preset(2, -1.5), 42);
+        let consensus = run_simulation_probability_mc(SimProbParams::preset(0, -1.5), 42);
+        let bostrom = run_simulation_probability_mc(SimProbParams::preset(3, -1.5), 42);
+        assert!(skeptic.posterior_median < consensus.posterior_median);
+        assert!(consensus.posterior_median < bostrom.posterior_median);
+        assert!(consensus.ci95_low < consensus.posterior_median);
+        assert!(consensus.posterior_median < consensus.ci95_high);
+        assert!(consensus.real_data_shift_pp < 0.0, "Real null data should pull down naive-grid odds");
+        assert!(consensus.to_json().starts_with('{'));
+    }
 }
