@@ -87,6 +87,7 @@
     .container { max-width: 1460px; margin: 0 auto; padding: 20px 18px 80px; }
 
     .section-block {
+      scroll-margin-top: 76px;
       background: linear-gradient(150deg, rgba(14, 22, 48, 0.92), rgba(7, 11, 24, 0.95));
       border: 1px solid var(--border);
       border-radius: 22px;
@@ -294,6 +295,7 @@
 
     /* Real Dataset Cards */
     .real-card {
+      scroll-margin-top: 76px;
       background: rgba(9, 15, 34, 0.9);
       border: 1px solid rgba(16, 185, 129, 0.24);
       border-radius: 18px;
@@ -460,7 +462,7 @@
       <div class="eyebrow"><span class="dot"></span> LIVE 100,000-WORLD MULTI-MESSENGER MONTE CARLO • COMPILED RUST WASM</div>
       <h1>What Is the Real Probability We Live in a Simulation?</h1>
       <p class="lead">
-        Computed live across <strong>100,000 sampled cosmic histories</strong> inside your browser by compiled <strong>Rust WebAssembly</strong> (`cosmic-core v3.0`, zero external crates). Fuses <strong>Bostrom (2003)</strong>, <strong>Kipping (2020)</strong> Bayesian non-spawner conditioning, <strong>Lazy/Holographic Thermodynamic Bounds</strong>, and live empirical likelihoods from <strong>all 7 real scientific datasets analyzed below</strong>.
+        Computed live across <strong>100,000 sampled cosmic histories</strong> inside your browser by compiled <strong>Rust WebAssembly</strong> (<code>cosmic-core v3.0</code>, zero external crates). Fuses <strong>Bostrom (2003)</strong>, <strong>Kipping (2020)</strong> Bayesian non-spawner conditioning, <strong>Lazy/Holographic Thermodynamic Bounds</strong>, and live empirical likelihoods from <strong>all 7 real scientific datasets analyzed below</strong>.
       </p>
 
       <div class="btn-row">
@@ -584,7 +586,7 @@
             <div class="eyebrow emerald">REAL DATASET 02 // ESA PLANCK PR3 (2018) CMB TT POWER SPECTRUM (NASA/IPAC IRSA)</div>
             <h3>Universe Boot-Frame: Low-ℓ Quadrupole Deficit &amp; Periodic 3-Torus Box Test</h3>
             <p class="card-desc">
-              A universe running inside a finite periodic 3-torus box cuts off modes larger than the box size, suppressing low-ℓ CMB power. Real Planck PR3 data famously shows a <strong>78% quadrupole deficit</strong> (D₂ = 225.9 vs. 1016.7 μK² ΛCDM). Our Rust engine evaluates exact non-Gaussian χ²_{2ℓ+1} cosmic-variance Monte Carlo p-values and fits the compact-box IR cutoff ℓ_c across all 7 acoustic peaks.
+              A universe running inside a finite periodic 3-torus box cuts off modes larger than the box size, suppressing low-ℓ CMB power. Real Planck PR3 data famously shows a <strong>78% quadrupole deficit</strong> (D₂ = 225.9 vs. 1016.7 μK² ΛCDM). Our Rust engine evaluates exact non-Gaussian χ²<sub>2ℓ+1</sub> cosmic-variance Monte Carlo p-values and fits the compact-box IR cutoff ℓ_c across all 7 acoustic peaks.
             </p>
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
@@ -616,7 +618,7 @@
             <div class="eyebrow emerald">REAL DATASETS 03 &amp; 04 // PIERRE AUGER (2,635 SOUTH) + TELESCOPE ARRAY (72 NORTH)</div>
             <h3>True 4π Full-Sky UHECR Cubic-Lattice Scan (99.3% Celestial Coverage)</h3>
             <p class="card-desc">
-              Fuses <strong>2,635 real Pierre Auger Southern events</strong> (ApJ 935 170, Zenodo 6504276) with <strong>72 real Telescope Array Northern events</strong> (&gt;57 EeV, ApJL 790 L21) to eliminate the Northern blind spot from Dec −89.3° to +81.5°. Performs hemisphere-stratified RA scrambling + 64-orientation SO(3) cubic-lattice scan — or upload any custom `(ra,dec,E)` CSV!
+              Fuses <strong>2,635 real Pierre Auger Southern events</strong> (ApJ 935 170, Zenodo 6504276) with <strong>72 real Telescope Array Northern events</strong> (&gt;57 EeV, ApJL 790 L21) to eliminate the Northern blind spot from Dec −89.3° to +81.5°. Performs hemisphere-stratified RA scrambling + 64-orientation SO(3) cubic-lattice scan — or upload any custom <code>(ra,dec,E)</code> CSV!
             </p>
           </div>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -1026,7 +1028,7 @@
     function drawProbCharts(rep) {
       {
         const { ctx, w, h } = setupCanvas("cv-prob-hist");
-        const pad = { l: 42, r: 16, t: 24, b: 28 };
+        const pad = { l: 42, r: 16, t: 24, b: 36 };
         drawAxes(ctx, pad, w, h, "P(We Are in a Simulation) %", "Density");
         const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
         const bins = rep.histogram_bins;
@@ -1053,7 +1055,7 @@
         ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(xMed, pad.t); ctx.lineTo(xMed, h - pad.b); ctx.stroke();
         ctx.fillStyle = "#94a3b8"; ctx.font = "10px ui-monospace, Menlo, monospace";
-        for (const t of [0, 25, 50, 75, 100]) ctx.fillText(`${t}%`, pad.l + (t / 100) * pw - 10, h - 15);
+        for (const t of [0, 25, 50, 75, 100]) ctx.fillText(`${t}%`, pad.l + (t / 100) * pw - 10, h - 22);
         ctx.fillStyle = "#e2e8f0";
         ctx.fillText("Filled = Posterior (7 Real Datasets) • Gold Dashed = Prior • White = Median", pad.l, 15);
       }
@@ -1365,7 +1367,7 @@
       // Right: Equatorial vs Galactic vs 64-Orient Z Summary Bar Chart
       {
         const { ctx, w, h } = setupCanvas("cv-fs-k4");
-        const pad = { l: 48, r: 16, t: 24, b: 32 };
+        const pad = { l: 48, r: 16, t: 24, b: 38 };
         drawAxes(ctx, pad, w, h, "Cubic-Lattice Orientation Tests (5σ Discovery Line)", "|Z| Score (σ)");
         const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
         const maxZ = 6.0;
@@ -1392,7 +1394,7 @@
           ctx.fillStyle = "#f1f5f9"; ctx.font = "11px ui-monospace, Menlo, monospace";
           ctx.fillText(`${val.toFixed(2)}σ`, x + 4, y - 5);
           ctx.fillStyle = "#94a3b8"; ctx.font = "10px ui-monospace, Menlo, monospace";
-          ctx.fillText(lbl, x - 4, h - 16);
+          ctx.fillText(lbl, x - 4, h - 22);
         });
         ctx.fillStyle = "#6ee7b7";
         ctx.fillText(`Post-Trial p = ${d.post_trial_p_value.toFixed(3)} • Zero O_h Lattice Signal`, pad.l, 15);
@@ -1625,8 +1627,11 @@
         const pad = 26;
         const size = Math.min(w - pad * 2, h - pad * 2);
         const cx = w / 2, cy = h / 2 + 4;
-        const halfL = d.box_size_mpch * 0.5;
-
+        const halfL = d.box_size_mpch * 0.36;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(cx - size / 2, cy - size / 2, size, size);
+        ctx.clip();
         ctx.strokeStyle = "rgba(56,189,248,0.22)";
         ctx.strokeRect(cx - size / 2, cy - size / 2, size, size);
         ctx.strokeStyle = "rgba(148,163,184,0.14)";
@@ -1637,12 +1642,15 @@
           const px = cx + (x / halfL) * (size * 0.49);
           const py = cy - (y / halfL) * (size * 0.49);
           const t = (z + 35) / 70;
-          ctx.fillStyle = `rgba(${Math.round(56 + t * 180)},${Math.round(200 - t * 60)},248,0.75)`;
-          ctx.fillRect(px, py, 2.2, 2.2);
+          ctx.fillStyle = `rgba(${Math.round(56 + t * 180)},${Math.round(200 - t * 60)},248,0.78)`;
+          ctx.fillRect(px, py, 2.3, 2.3);
         }
         // Milky Way center dot
         ctx.fillStyle = "#fbbf24";
         ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = "rgba(56,189,248,0.32)";
+        ctx.strokeRect(cx - size / 2, cy - size / 2, size, size);
         ctx.fillStyle = "#e2e8f0"; ctx.font = "10.5px ui-monospace, Menlo, monospace";
         ctx.fillText(`Real 2MRS Local Cosmic Web Slice (|z|<35 Mpc/h, Gold=Milky Way)`, 12, 15);
       }

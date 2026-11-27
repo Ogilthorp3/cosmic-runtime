@@ -44,7 +44,7 @@ pub struct CosmicWebFftResult {
 
 fn load_2mrs() -> Vec<[f64; 3]> {
     let mut out = Vec::with_capacity(EMBEDDED_2MRS_3D_BIN.len() / 12);
-    for ch in EMBEDDED_2MRS_3D_BIN.chunks_exact(12) {
+    for ch in EMBEDDED_2MRS_3D_BIN.as_chunks::<12>().0 {
         let x = f32::from_le_bytes([ch[0], ch[1], ch[2], ch[3]]) as f64;
         let y = f32::from_le_bytes([ch[4], ch[5], ch[6], ch[7]]) as f64;
         let z = f32::from_le_bytes([ch[8], ch[9], ch[10], ch[11]]) as f64;

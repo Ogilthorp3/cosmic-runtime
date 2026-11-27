@@ -49,7 +49,7 @@ pub struct LigoEchoResult {
 fn load_h1_l1() -> (Vec<f64>, Vec<f64>) {
     let mut h1 = Vec::with_capacity(N_SAMPLES);
     let mut l1 = Vec::with_capacity(N_SAMPLES);
-    for chunk in EMBEDDED_GW150914_BIN.chunks_exact(8).take(N_SAMPLES) {
+    for chunk in EMBEDDED_GW150914_BIN.as_chunks::<8>().0.iter().take(N_SAMPLES) {
         let a = f32::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]) as f64;
         let b = f32::from_le_bytes([chunk[4], chunk[5], chunk[6], chunk[7]]) as f64;
         h1.push(a);
