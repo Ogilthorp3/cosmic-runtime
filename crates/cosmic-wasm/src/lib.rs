@@ -4,11 +4,14 @@
 //! a UTF-8 JSON string in WASM linear memory. JavaScript decodes it with `TextDecoder` and
 //! releases the buffer via `wasm_free(ptr, len)`.
 
+use std::sync::Mutex;
+
 use cosmic_core::experiments::alpha_drift::run_alpha_drift_test;
 use cosmic_core::experiments::bayesian::{run_full_proof_suite, SimulationMode};
 use cosmic_core::experiments::bell_chsh::run_bell_chsh_test;
 use cosmic_core::experiments::cosmic_web_fft::run_cosmic_web_fft_test;
 use cosmic_core::experiments::fullsky_uhecr::run_fullsky_uhecr_test;
+use cosmic_core::experiments::future_breakthroughs::run_future_breakthroughs;
 use cosmic_core::experiments::gzk_lattice::run_gzk_lattice_test;
 use cosmic_core::experiments::holometer::run_holometer_test;
 use cosmic_core::experiments::infodynamics::run_infodynamics_test;
@@ -17,8 +20,11 @@ use cosmic_core::experiments::planck_cmb::run_planck_cmb_test;
 use cosmic_core::experiments::qecc_adinkra::run_qecc_adinkra_test;
 use cosmic_core::experiments::quantum_rng::run_quantum_rng_test;
 use cosmic_core::experiments::real_auger::analyze_real_auger;
+use cosmic_core::experiments::reality_sandbox::SandboxEngine;
 use cosmic_core::experiments::sim_probability::{run_simulation_probability_mc, SimProbParams};
 use cosmic_core::null_cone::analyze_null_cone;
+
+static SANDBOX: Mutex<Option<SandboxEngine>> = Mutex::new(None);
 
 fn leak_json(s: String) -> u64 {
     let bytes = s.into_bytes().into_boxed_slice();
@@ -189,4 +195,87 @@ pub extern "C" fn run_qecc(tree_depth: u32, trials: u32, seed: u32) -> u64 {
 #[no_mangle]
 pub extern "C" fn run_infodynamics(grid_dim: u32, steps: u32, seed: u32) -> u64 {
     leak_json(run_infodynamics_test(grid_dim, steps as usize, seed as u64).to_json())
+}
+
+/// 10. Future Scientific & Tech Breakthrough Switchboard (50k-World Rust Monte Carlo).
+#[no_mangle]
+pub extern "C" fn run_future_switchboard(
+    mask: u32,
+    worlds: u32,
+    base_real_naive_log_bf: f64,
+    seed: u32,
+) -> u64 {
+    leak_json(
+        run_future_breakthroughs(mask, worlds as usize, base_real_naive_log_bf, seed as u64)
+            .to_json(),
+    )
+}
+
+/// 11. Playable 60-FPS Cosmic Architect / God-Mode Universe Simulator Engine.
+#[no_mangle]
+pub extern "C" fn sandbox_init(mode: u32, seed: u32) -> u64 {
+    let eng = SandboxEngine::new(mode as u8, seed as u64);
+    let out = eng.to_json();
+    if let Ok(mut guard) = SANDBOX.lock() {
+        *guard = Some(eng);
+    }
+    leak_json(out)
+}
+
+#[no_mangle]
+pub extern "C" fn sandbox_step() -> u64 {
+    let out = if let Ok(mut guard) = SANDBOX.lock() {
+        let eng = guard.get_or_insert_with(|| SandboxEngine::new(0, 20261127));
+        eng.step();
+        eng.to_json()
+    } else {
+        "{}".to_string()
+    };
+    leak_json(out)
+}
+
+#[no_mangle]
+pub extern "C" fn sandbox_config(
+    lazy: u32,
+    grid_bits: u32,
+    rng_bits: u32,
+    time_throttle: f64,
+) -> u64 {
+    let out = if let Ok(mut guard) = SANDBOX.lock() {
+        let eng = guard.get_or_insert_with(|| SandboxEngine::new(0, 20261127));
+        eng.set_config(lazy != 0, grid_bits as u8, rng_bits as u8, time_throttle);
+        eng.to_json()
+    } else {
+        "{}".to_string()
+    };
+    leak_json(out)
+}
+
+/// Action codes:
+/// 0 = click/collect orb or measure nearest EPR (or spawn observer if nothing nearby)
+/// 1 = spawn Observer, 2 = drop Black Hole, 3 = fire UHECR burst, 4 = spawn EPR Pair,
+/// 5 = Infodynamics GC Sweep, 6 = Force 5σ Glitch Breach!
+#[no_mangle]
+pub extern "C" fn sandbox_action(action: u32, x: f64, y: f64) -> u64 {
+    let out = if let Ok(mut guard) = SANDBOX.lock() {
+        let eng = guard.get_or_insert_with(|| SandboxEngine::new(0, 20261127));
+        match action {
+            0 => {
+                if !eng.collect_orb_at(x, y) && !eng.measure_nearest_epr(x, y) {
+                    eng.spawn_observer(x, y, eng.era.min(4));
+                }
+            }
+            1 => eng.spawn_observer(x, y, eng.era.min(4)),
+            2 => eng.spawn_black_hole(x, y),
+            3 => eng.fire_cosmic_rays(x, y, 8),
+            4 => eng.spawn_epr_pair(x, y),
+            5 => eng.trigger_gc_sweep(),
+            6 => eng.trigger_forced_breach(),
+            _ => {}
+        }
+        eng.to_json()
+    } else {
+        "{}".to_string()
+    };
+    leak_json(out)
 }

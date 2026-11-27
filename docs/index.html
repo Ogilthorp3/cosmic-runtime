@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>COSMIC RUNTIME v4.0 — Simulation Investigation Hub (20 3D Clues + 7 Real-Data Rust Lab)</title>
+  <title>COSMIC RUNTIME v5.0 — Playable Universe Simulator, 20 3D Clues &amp; 7-Dataset Rust Lab</title>
   <style>
     :root {
       --bg: #03060d;
@@ -1538,13 +1538,196 @@
     body.lab-open #runtime-profiler,
     body.lab-open #tour-caption-bar,
     body.lab-open #hub-node-inspector { pointer-events: none; visibility: hidden; }
-    #lab-iframe {
+    #lab-iframe, #game-iframe {
       width: 100%;
       height: 100%;
       border: none;
       background: #040712;
       flex: 1;
     }
+
+    /* =========================================================================
+       V5.0 PLAYABLE GAME OVERLAY, RPG ACHIEVEMENTS, TOASTS & MATRIX EASTER EGG
+       ========================================================================= */
+    #game-overlay {
+      position: fixed;
+      top: var(--lab-top, 68px);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 66;
+      background: #030611;
+      display: none;
+      flex-direction: column;
+      border-top: 1px solid rgba(251, 191, 36, 0.45);
+    }
+    body.game-open #game-overlay { display: flex; }
+    body.game-open .top-bar {
+      z-index: 80;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+      background: rgba(4, 7, 18, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.35);
+      pointer-events: auto;
+    }
+    body.game-open #btn-constellation,
+    body.game-open #btn-scene-real,
+    body.game-open #btn-audio,
+    body.game-open #btn-tour,
+    body.game-open #btn-profiler,
+    body.game-open #btn-gfx,
+    body.game-open #btn-orbit,
+    body.game-open #btn-toggle-ui,
+    body.game-open #scene-counter { display: none !important; }
+    body.game-open #btn-back-hub { display: inline-flex !important; }
+    body.game-open #landing-overlay,
+    body.game-open #info-drawer,
+    body.game-open .nav-dock,
+    body.game-open .telemetry,
+    body.game-open .gesture-hint,
+    body.game-open #runtime-profiler,
+    body.game-open #tour-caption-bar,
+    body.game-open #hub-node-inspector { pointer-events: none; visibility: hidden; }
+
+    .cta-game {
+      cursor: pointer;
+      border: 1px solid rgba(251, 191, 36, 0.78);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(244, 114, 182, 0.24) 55%, rgba(56, 189, 248, 0.22));
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 13px 20px;
+      border-radius: 14px;
+      box-shadow: 0 0 28px rgba(251, 191, 36, 0.24);
+      transition: all 0.18s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cta-game:hover { transform: translateY(-2px); box-shadow: 0 0 36px rgba(251, 191, 36, 0.42); }
+
+    /* Apple-Grade RPG Investigator Rank & 12-Badge Bar */
+    .rpg-card {
+      margin-top: 18px;
+      padding: 16px 20px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(14, 22, 48, 0.88), rgba(8, 13, 30, 0.92));
+      border: 1px solid rgba(251, 191, 36, 0.34);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .rpg-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .rpg-rank-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .rpg-lvl-pill {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(168, 85, 247, 0.26));
+      border: 1px solid rgba(251, 191, 36, 0.6);
+      color: #fde68a;
+      letter-spacing: 0.06em;
+    }
+    .rpg-title { font-size: 15px; font-weight: 800; color: #f8fafc; }
+    .rpg-xp-bar {
+      width: 150px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+    .rpg-xp-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #fbbf24, #f472b6, #38bdf8);
+      transition: width 0.35s ease;
+    }
+    .rpg-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+    }
+    .rpg-badge {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(5, 9, 22, 0.62);
+      color: #64748b;
+      transition: all 0.22s;
+    }
+    .rpg-badge.unlocked {
+      border-color: rgba(52, 211, 153, 0.65);
+      background: rgba(16, 185, 129, 0.16);
+      color: #a7f3d0;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.18);
+    }
+
+    /* Apple-Style Floating Achievement Toasts (Bottom-Right so Top HUD & Gauges stay clear!) */
+    #ach-toast-stack {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .ach-toast {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 15px;
+      border-radius: 16px;
+      background: rgba(10, 17, 36, 0.94);
+      border: 1px solid rgba(251, 191, 36, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 24px rgba(251, 191, 36, 0.22);
+      color: #f8fafc;
+      min-width: 250px;
+      max-width: 340px;
+      animation: toastSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ach-toast-kicker { font-family: ui-monospace, Menlo, monospace; font-size: 9.5px; color: #fde68a; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 800; }
+    .ach-toast-name { font-size: 13.5px; font-weight: 800; color: #fff; margin-top: 2px; }
+    @keyframes toastSlideIn { from { opacity: 0; transform: translateX(40px) scale(0.95); } to { opacity: 1; transform: translateX(0) scale(1); } }
+
+    /* Secret Matrix Glitch Rain Overlay */
+    #matrix-easter-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      pointer-events: none;
+      display: none;
+    }
+    #matrix-easter-canvas.active { display: block; }
+    .pi-secret {
+      cursor: pointer;
+      display: inline-block;
+      margin-left: 8px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, Menlo, monospace;
+      color: rgba(52, 211, 153, 0.45);
+      border: 1px solid rgba(52, 211, 153, 0.22);
+      transition: all 0.2s;
+    }
+    .pi-secret:hover { color: #34d399; border-color: #34d399; box-shadow: 0 0 12px rgba(52, 211, 153, 0.4); }
 
     @media (max-width: 780px) {
       .hero-sim-meter { grid-template-columns: 1fr; }
@@ -1603,6 +1786,7 @@
       <button class="icon-btn hub-return scene-only" id="btn-back-hub">⌂ Hub &amp; 20 Clues</button>
       <div class="scene-counter scene-only" id="scene-counter">01 / 20</div>
       <button class="icon-btn hub-only" id="btn-constellation">🌌 3D Constellation</button>
+      <button class="icon-btn" id="btn-open-game" style="border-color:rgba(251,191,36,0.7);color:#fde68a;background:linear-gradient(135deg,rgba(251,191,36,0.2),rgba(244,114,182,0.18));" title="Play the 60-FPS Rust WASM Cosmic Architect Universe Simulator">🎮 Play Game</button>
       <button class="icon-btn" id="btn-open-lab" style="border-color:rgba(16,185,129,0.6);color:#6ee7b7;background:rgba(16,185,129,0.14);" title="Switch to Live 7-Dataset Real-Science Rust WASM Lab">⚡ Real-Data Lab</button>
       <button class="icon-btn scene-only" id="btn-scene-real" style="border-color:rgba(251,191,36,0.55);color:#fde68a;background:rgba(251,191,36,0.12);" title="Test this 3D concept against real physics data">🔬 Test Real Data</button>
       <button class="icon-btn" id="btn-audio" title="Toggle Procedural Web Audio Synth">SFX: OFF</button>
@@ -1641,7 +1825,8 @@
             </div>
             <div class="meter-whatif">
               <button class="whatif-btn" id="btn-home-whatif">🤖 What if humans build a conscious universe sim in 2045?</button>
-              <button class="m-btn real" style="flex:0 1 auto;" id="btn-meter-open-lab">Open Full 100k Monte Carlo &amp; 7 Real Datasets →</button>
+              <button class="m-btn" style="flex:0 1 auto;border-color:rgba(167,139,250,0.6);background:rgba(167,139,250,0.16);color:#ddd6fe;" id="btn-meter-future">🔮 Augment Odds (8 Future Breakthroughs) →</button>
+              <button class="m-btn real" style="flex:0 1 auto;" id="btn-meter-open-lab">⚡ 100k Monte Carlo &amp; 7 Real Datasets →</button>
             </div>
             <div class="meter-chips">
               <button class="meter-chip" data-lab-anchor="real-ligo">🌊 LIGO GW150914 (13.7σ)</button>
@@ -1655,9 +1840,23 @@
         </div>
 
         <div class="hero-actions">
+          <button class="cta-game" id="btn-hero-play-game">🎮 Play: Cosmic Architect Simulator →</button>
           <button class="cta-primary" id="btn-start-tour">Launch Guided 3D Tour (20 Modules) →</button>
-          <button class="cta-secondary" id="btn-enter-3d-hub">🌌 Fly Through 3D Constellation</button>
-          <button class="cta-secondary" id="btn-hero-open-lab" style="border-color:rgba(16,185,129,0.6);color:#6ee7b7;background:rgba(16,185,129,0.14);">⚡ Open Real-Data Rust Proof Lab →</button>
+          <button class="cta-secondary" id="btn-enter-3d-hub">🌌 Fly 3D Constellation</button>
+          <button class="cta-secondary" id="btn-hero-open-lab" style="border-color:rgba(16,185,129,0.6);color:#6ee7b7;background:rgba(16,185,129,0.14);">⚡ Real-Data Proof Lab</button>
+        </div>
+
+        <!-- V5.0 RPG INVESTIGATOR RANK & 12 ACHIEVEMENTS BAR -->
+        <div class="rpg-card">
+          <div class="rpg-top">
+            <div class="rpg-rank-wrap">
+              <span class="rpg-lvl-pill" id="rpg-lvl-pill">LVL 1 • GLITCH CURIOUS</span>
+              <span class="rpg-title" id="rpg-count-lbl">0 / 12 Reality Achievements Unlocked</span>
+              <div class="rpg-xp-bar"><div class="rpg-xp-fill" id="rpg-xp-fill"></div></div>
+            </div>
+            <button class="m-btn real" style="flex:0 0 auto;min-width:auto;padding:6px 12px;" id="btn-copy-report">📋 Copy My Reality Report Card</button>
+          </div>
+          <div class="rpg-badges" id="rpg-badges"></div>
         </div>
 
         <div class="stack-header">The Unified 5-Layer Simulation Stack (Tap Any Layer to Jump In)</div>
@@ -1831,6 +2030,7 @@
 
       <div class="epistemic-footer">
         <strong>Scientific &amp; Philosophical Framing:</strong> This interactive atlas connects speculative philosophy, computer-science architecture, and frontier physics into one navigable conceptual model. There is currently no empirical proof that physical reality is a simulation—every 3D module includes a dedicated <em>Mainstream Physics / Philosophy Note</em> contrasting the simulation analogy with established science.
+        <span class="pi-secret" id="btn-secret-pi" title="Wait... why is π glitching?">[π]</span>
       </div>
     </div>
   </div>
@@ -1945,6 +2145,15 @@
   <div id="lab-overlay" aria-hidden="true">
     <iframe id="lab-iframe" title="Cosmic Runtime Real-Data Rust WASM Proof Lab" loading="lazy"></iframe>
   </div>
+
+  <!-- Unified Full-Viewport Playable 60-FPS Rust WASM Cosmic Architect Game Overlay -->
+  <div id="game-overlay" aria-hidden="true">
+    <iframe id="game-iframe" title="Cosmic Architect Playable Rust WASM Universe Simulator" loading="lazy"></iframe>
+  </div>
+
+  <!-- Apple-Grade Floating Achievement Toasts & Secret Matrix Code Rain -->
+  <div id="ach-toast-stack" aria-live="polite"></div>
+  <canvas id="matrix-easter-canvas"></canvas>
 
   <div id="offline-msg">
     <h2>Three.js Requires an Internet Connection</h2>
@@ -6967,9 +7176,11 @@
 
       let labOverlayOpen = false;
       let labIframeLoaded = false;
+      let gameOverlayOpen = false;
+      let gameIframeLoaded = false;
 
       function animate() {
-        if (labOverlayOpen) return;
+        if (labOverlayOpen || gameOverlayOpen) return;
         requestAnimationFrame(animate);
         const t = clock.getElapsedTime();
 
@@ -7035,17 +7246,20 @@
       };
 
       const btnOpenLab = document.getElementById("btn-open-lab");
+      const btnOpenGame = document.getElementById("btn-open-game");
       const labIframe = document.getElementById("lab-iframe");
       const labOverlayEl = document.getElementById("lab-overlay");
+      const gameIframe = document.getElementById("game-iframe");
+      const gameOverlayEl = document.getElementById("game-overlay");
       const topBarEl = document.querySelector(".top-bar");
       let pendingLabAnchor = "";
 
-      function syncLabOverlayTop() {
-        if (!labOverlayOpen || !topBarEl) return;
+      function syncOverlayTop() {
+        if ((!labOverlayOpen && !gameOverlayOpen) || !topBarEl) return;
         const h = Math.max(54, Math.ceil(topBarEl.getBoundingClientRect().bottom));
         document.documentElement.style.setProperty("--lab-top", `${h}px`);
       }
-      window.addEventListener("resize", syncLabOverlayTop);
+      window.addEventListener("resize", syncOverlayTop);
 
       labIframe.addEventListener("load", () => {
         if (pendingLabAnchor && labIframe.contentWindow) {
@@ -7059,8 +7273,45 @@
         }
       });
 
+      function closeGameOverlay(resumeAnim = true) {
+        if (!gameOverlayOpen) return;
+        gameOverlayOpen = false;
+        document.body.classList.remove("game-open");
+        gameOverlayEl.setAttribute("aria-hidden", "true");
+        btnOpenGame.classList.remove("active");
+        btnOpenGame.textContent = "🎮 Play Game";
+        if (gameIframe.contentWindow) {
+          gameIframe.contentWindow.postMessage({ type: "setPaused", paused: true }, "*");
+        }
+        if (resumeAnim && !labOverlayOpen) {
+          history.replaceState(null, "", viewMode === "scene" ? `#module-${String(activeSceneIdx + 1).padStart(2, "0")}` : "#hub");
+          requestAnimationFrame(animate);
+        }
+      }
+
+      function openGameOverlay() {
+        stopTour();
+        closeLabOverlay(false);
+        if (!gameIframeLoaded) {
+          gameIframe.src = "game.html?embed=1";
+          gameIframeLoaded = true;
+        } else if (gameIframe.contentWindow) {
+          gameIframe.contentWindow.postMessage({ type: "setPaused", paused: false }, "*");
+        }
+        gameOverlayOpen = true;
+        document.body.classList.add("game-open");
+        syncOverlayTop();
+        requestAnimationFrame(syncOverlayTop);
+        gameOverlayEl.setAttribute("aria-hidden", "false");
+        btnOpenGame.classList.add("active");
+        btnOpenGame.textContent = "✕ Close Game";
+        history.replaceState(null, "", "#game");
+        unlockAchievement("booted_simulator");
+      }
+
       function openLabOverlay(anchor = "") {
         stopTour();
+        closeGameOverlay(false);
         const targetSrc = `lab.html?embed=1${anchor ? "#" + anchor : ""}`;
         if (!labIframeLoaded) {
           pendingLabAnchor = anchor;
@@ -7071,8 +7322,8 @@
         }
         labOverlayOpen = true;
         document.body.classList.add("lab-open");
-        syncLabOverlayTop();
-        requestAnimationFrame(syncLabOverlayTop);
+        syncOverlayTop();
+        requestAnimationFrame(syncOverlayTop);
         labOverlayEl.setAttribute("aria-hidden", "false");
         btnOpenLab.classList.add("active");
         btnOpenLab.textContent = "✕ Close Lab";
@@ -7080,42 +7331,181 @@
         else history.replaceState(null, "", "#lab");
       }
 
-      function closeLabOverlay() {
+      function closeLabOverlay(resumeAnim = true) {
         if (!labOverlayOpen) return;
         labOverlayOpen = false;
         document.body.classList.remove("lab-open");
         labOverlayEl.setAttribute("aria-hidden", "true");
         btnOpenLab.classList.remove("active");
         btnOpenLab.textContent = "⚡ Real-Data Lab";
-        history.replaceState(null, "", viewMode === "scene" ? `#module-${String(activeSceneIdx + 1).padStart(2, "0")}` : "#hub");
-        requestAnimationFrame(animate);
+        if (resumeAnim && !gameOverlayOpen) {
+          history.replaceState(null, "", viewMode === "scene" ? `#module-${String(activeSceneIdx + 1).padStart(2, "0")}` : "#hub");
+          requestAnimationFrame(animate);
+        }
       }
 
       btnOpenLab.addEventListener("click", () => {
         if (labOverlayOpen) closeLabOverlay();
         else openLabOverlay(viewMode === "scene" ? (sceneToLabAnchor[activeSceneIdx] || "") : "");
       });
+      btnOpenGame.addEventListener("click", () => {
+        if (gameOverlayOpen) closeGameOverlay();
+        else openGameOverlay();
+      });
+      document.getElementById("btn-hero-play-game").addEventListener("click", () => openGameOverlay());
       document.getElementById("btn-hero-open-lab").addEventListener("click", () => openLabOverlay("sec-prob"));
       document.getElementById("btn-meter-open-lab").addEventListener("click", () => openLabOverlay("sec-prob"));
+      document.getElementById("btn-meter-future").addEventListener("click", () => openLabOverlay("sec-future"));
       document.getElementById("btn-scene-real").addEventListener("click", () => {
         openLabOverlay(sceneToLabAnchor[activeSceneIdx] || "sec-real");
       });
-      document.getElementById("brand-home").addEventListener("click", () => closeLabOverlay());
-      document.getElementById("btn-back-hub").addEventListener("click", () => closeLabOverlay());
-      document.getElementById("btn-constellation").addEventListener("click", () => closeLabOverlay());
+      document.getElementById("brand-home").addEventListener("click", () => { closeLabOverlay(); closeGameOverlay(); });
+      document.getElementById("btn-back-hub").addEventListener("click", () => { closeLabOverlay(); closeGameOverlay(); });
+      document.getElementById("btn-constellation").addEventListener("click", () => { closeLabOverlay(); closeGameOverlay(); });
 
       document.querySelectorAll(".meter-chip[data-lab-anchor]").forEach((btn) => {
         btn.addEventListener("click", () => openLabOverlay(btn.dataset.labAnchor));
       });
 
-      // Listen for 3D scene launch messages from embedded lab.html
+      // =========================================================================
+      // V5.0 RPG INVESTIGATOR RANK, 12 ACHIEVEMENTS, APPLE TOASTS & MATRIX RAIN
+      // =========================================================================
+      const ACH_DEFS = [
+        { id: "booted_simulator", icon: "🎮", name: "Universe Architect", desc: "Launched the Rust WASM Universe Simulator" },
+        { id: "architect_gc", icon: "🧹", name: "Memory Sweeper", desc: "Triggered Infodynamics GC to cool the cosmos" },
+        { id: "epr_collapse", icon: "⚛️", name: "Spooky Action", desc: "Collapsed an ER=EPR entangled pair on the heap" },
+        { id: "breach_5sigma", icon: "🚨", name: "5σ Reality Breaker", desc: "Triggered a 5σ Simulation Breach" },
+        { id: "architect_era3", icon: "🌊", name: "LIGO Era Survivor", desc: "Survived to Era 3 (Colliders & LIGO)" },
+        { id: "architect_high", icon: "🏆", name: "Cosmic Overlord", desc: "Scored 3,000+ in Architect Survival" },
+        { id: "ligo_echo_tested", icon: "🕳️", name: "Echo Hunter", desc: "Injected R=0.25 echoes onto real LIGO GW150914" },
+        { id: "fake_rng_caught", icon: "🐛", name: "RNG Busted", desc: "Caught the flawed 16-bit PRNG in the NIST scanner" },
+        { id: "bell_broken", icon: "📐", name: "Quantum Glitcher", desc: "Quantized Bell-CHSH angles ≤ 4 bits" },
+        { id: "red_pill_95", icon: "🔴", name: "Red-Pill Futurist", desc: "Augmented simulation odds past 95%" },
+        { id: "all_missions", icon: "🕵️", name: "Master Detective", desc: "Investigated all 6 Real Simulation Clues" },
+        { id: "matrix_hacker", icon: "🕶️", name: "Red Pill Hacker", desc: "Discovered the hidden [π] / Konami Matrix glitch!" },
+      ];
+      const RPG_RANKS = [
+        { min: 0, label: "LVL 1 • GLITCH CURIOUS" },
+        { min: 2, label: "LVL 2 • QUANTUM SCOUT" },
+        { min: 4, label: "LVL 3 • COSMIC DETECTIVE" },
+        { min: 6, label: "LVL 4 • HORIZON HACKER" },
+        { min: 9, label: "LVL 5 • REALITY ARCHITECT" },
+        { min: 12, label: "LVL 6 • BASE-REALITY BREAKER" },
+      ];
+      const RPG_KEY = "cosmic_runtime_rpg_v5";
+      let unlockedBadges = new Set();
+      try {
+        const savedRpg = JSON.parse(localStorage.getItem(RPG_KEY) || '{"badges":[]}');
+        if (savedRpg && Array.isArray(savedRpg.badges)) unlockedBadges = new Set(savedRpg.badges);
+      } catch (_) {}
+
+      function showAchievementToast(def) {
+        const stack = document.getElementById("ach-toast-stack");
+        if (!stack) return;
+        const el = document.createElement("div");
+        el.className = "ach-toast";
+        el.innerHTML = `<div style="font-size:22px;">${def.icon}</div><div><div class="ach-toast-kicker">Achievement Unlocked</div><div class="ach-toast-name">${def.name}</div><div style="font-size:11px;color:#94a3b8;margin-top:2px;">${def.desc}</div></div>`;
+        stack.appendChild(el);
+        try { soundEngine.playPing(784, 0.22); } catch (_) {}
+        setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity 0.35s"; setTimeout(() => el.remove(), 360); }, 3400);
+      }
+
+      function renderRpgUI() {
+        const n = unlockedBadges.size;
+        let rank = RPG_RANKS[0];
+        for (const r of RPG_RANKS) if (n >= r.min) rank = r;
+        const lvlEl = document.getElementById("rpg-lvl-pill");
+        const cntEl = document.getElementById("rpg-count-lbl");
+        const xpEl = document.getElementById("rpg-xp-fill");
+        const gridEl = document.getElementById("rpg-badges");
+        if (lvlEl) lvlEl.textContent = rank.label;
+        if (cntEl) cntEl.textContent = `${n} / ${ACH_DEFS.length} Reality Achievements Unlocked`;
+        if (xpEl) xpEl.style.width = `${(n / ACH_DEFS.length) * 100}%`;
+        if (gridEl) {
+          gridEl.innerHTML = ACH_DEFS.map((a) => {
+            const on = unlockedBadges.has(a.id);
+            return `<span class="rpg-badge ${on ? "unlocked" : ""}" title="${a.desc}">${a.icon} ${a.name}</span>`;
+          }).join("");
+        }
+      }
+
+      function unlockAchievement(id) {
+        const def = ACH_DEFS.find((a) => a.id === id);
+        if (!def || unlockedBadges.has(id)) return;
+        unlockedBadges.add(id);
+        try { localStorage.setItem(RPG_KEY, JSON.stringify({ badges: [...unlockedBadges] })); } catch (_) {}
+        renderRpgUI();
+        showAchievementToast(def);
+      }
+      renderRpgUI();
+
+      document.getElementById("btn-copy-report")?.addEventListener("click", (e) => {
+        const btn = e.currentTarget;
+        const n = unlockedBadges.size;
+        let rank = RPG_RANKS[0];
+        for (const r of RPG_RANKS) if (n >= r.min) rank = r;
+        const prob = document.getElementById("home-prob-num")?.textContent || "14.1%";
+        const best = Number(localStorage.getItem("cosmic_architect_best_v5") || "0").toLocaleString();
+        const txt = `🌌 COSMIC RUNTIME REALITY REPORT\nRank: ${rank.label} (${n}/12 Badges)\nArchitect High Score: ${best}\nLive Simulation Odds: ${prob}\nInvestigate reality yourself 👉 https://ogilthorp3.github.io/cosmic-runtime/`;
+        navigator.clipboard?.writeText(txt).catch(() => {});
+        btn.textContent = "✓ Copied Report Card!";
+        setTimeout(() => { btn.textContent = "📋 Copy My Reality Report Card"; }, 2000);
+      });
+
+      // Secret Matrix Rain Easter Egg (Konami Code or clicking [π])
+      let matrixRainRunning = false;
+      function triggerMatrixEasterEgg() {
+        unlockAchievement("matrix_hacker");
+        if (matrixRainRunning) return;
+        matrixRainRunning = true;
+        const cv = document.getElementById("matrix-easter-canvas");
+        const ctx = cv.getContext("2d");
+        cv.width = window.innerWidth;
+        cv.height = window.innerHeight;
+        cv.classList.add("active");
+        const cols = Math.floor(cv.width / 16);
+        const drops = Array.from({ length: cols }, () => Math.random() * -30);
+        const glyphs = "01πΣΩλΔħcアイウエオカキクケコ";
+        const endAt = performance.now() + 4200;
+        function drawRain(now) {
+          ctx.fillStyle = "rgba(2, 8, 5, 0.14)";
+          ctx.fillRect(0, 0, cv.width, cv.height);
+          ctx.fillStyle = "#22c55e";
+          ctx.font = "14px ui-monospace, Menlo, monospace";
+          for (let i = 0; i < drops.length; i++) {
+            const ch = glyphs[Math.floor(Math.random() * glyphs.length)];
+            ctx.fillText(ch, i * 16, drops[i] * 16);
+            if (drops[i] * 16 > cv.height && Math.random() > 0.96) drops[i] = 0;
+            drops[i] += 0.9;
+          }
+          if (now < endAt) requestAnimationFrame(drawRain);
+          else { cv.classList.remove("active"); matrixRainRunning = false; }
+        }
+        requestAnimationFrame(drawRain);
+      }
+      document.getElementById("btn-secret-pi")?.addEventListener("click", triggerMatrixEasterEgg);
+      const KONAMI = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","KeyB","KeyA"];
+      let konamiPos = 0;
+      window.addEventListener("keydown", (e) => {
+        if (e.code === KONAMI[konamiPos]) {
+          konamiPos++;
+          if (konamiPos === KONAMI.length) { konamiPos = 0; triggerMatrixEasterEgg(); }
+        } else { konamiPos = 0; }
+      });
+
+      // Listen for 3D scene launch & RPG achievement messages from embedded lab.html / game.html
       window.addEventListener("message", (ev) => {
         if (!ev.data || typeof ev.data !== "object") return;
         if (ev.data.type === "openScene" && Number.isInteger(ev.data.idx)) {
           closeLabOverlay();
+          closeGameOverlay();
           enterScene(ev.data.idx);
         } else if (ev.data.type === "closeLab") {
           closeLabOverlay();
+        } else if (ev.data.type === "closeGame") {
+          closeGameOverlay();
+        } else if (ev.data.type === "unlockBadge" && typeof ev.data.id === "string") {
+          unlockAchievement(ev.data.id);
         }
       });
 
@@ -7144,6 +7534,7 @@
         completedMissions.add(id);
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...completedMissions])); } catch (_) {}
         refreshMissionsUI();
+        if (completedMissions.size >= 6) unlockAchievement("all_missions");
       }
       document.getElementById("missions-grid").addEventListener("click", (e) => {
         const btn = e.target.closest("button");
@@ -7194,11 +7585,13 @@
         .then((inst) => { homeWasm = inst.instance; updateHomeMeter(); })
         .catch(() => {});
 
-      // Deep-link URL hash router (#module-01..#module-20, #lab, #lab:real-ligo, etc.)
+      // Deep-link URL hash router (#game, #module-01..#module-20, #lab, #lab:real-ligo, etc.)
       function handleInitialHash() {
         const h = (location.hash || "").replace(/^#/, "");
         if (!h) return;
-        if (h === "lab") {
+        if (h === "game") {
+          openGameOverlay();
+        } else if (h === "lab") {
           openLabOverlay("sec-prob");
         } else if (h.startsWith("lab:")) {
           openLabOverlay(h.slice(4));
@@ -7208,6 +7601,7 @@
         }
       }
       handleInitialHash();
+      window.addEventListener("hashchange", handleInitialHash);
     })();
   </script>
 </body>

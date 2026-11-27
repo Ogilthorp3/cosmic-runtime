@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Cosmic Architect // Playable Rust WASM Universe Simulator</title>
+  <style>
+    :root {
+      --bg: #030611;
+      --glass: rgba(11, 18, 36, 0.84);
+      --glass-hi: rgba(18, 29, 56, 0.92);
+      --border: rgba(99, 179, 237, 0.24);
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --gold: #fbbf24;
+      --violet: #a78bfa;
+      --rose: #fb7185;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%; height: 100%;
+      background:
+        radial-gradient(ellipse 70% 50% at 20% 0%, rgba(56, 189, 248, 0.14), transparent 60%),
+        radial-gradient(ellipse 70% 50% at 85% 100%, rgba(167, 139, 250, 0.14), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 12px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-height: 100%;
+    }
+
+    /* Standalone Header (hidden when ?embed=1) */
+    .standalone-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+    }
+    body.embedded .standalone-bar { display: none; }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #38bdf8, #fbbf24, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Top Game HUD Strip */
+    .hud-strip {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+    }
+    .mode-switch {
+      display: inline-flex;
+      background: rgba(3, 7, 18, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-btn {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 9px;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+    .seg-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.3), rgba(167, 139, 250, 0.28));
+      color: #fff;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
+    }
+
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 16px;
+      font-family: var(--mono);
+    }
+    .stat-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 72px;
+    }
+    .stat-k { font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .stat-v { font-size: 16px; font-weight: 800; color: #f8fafc; line-height: 1.15; }
+    .stat-v.gold { color: var(--gold); }
+    .stat-v.cyan { color: var(--cyan); }
+    .stat-v.green { color: var(--emerald); }
+
+    .hud-right { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; }
+    .chip-btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 10px;
+      transition: all 0.16s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .chip-btn:hover { border-color: var(--cyan); transform: translateY(-1px); }
+    .chip-btn.active { border-color: var(--emerald); background: rgba(52, 211, 153, 0.2); color: #a7f3d0; }
+    .chip-btn.matrix.active { border-color: #22c55e; background: rgba(34, 197, 94, 0.24); color: #86efac; }
+
+    /* Main Arena Grid */
+    .arena-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 12px;
+      align-items: stretch;
+      flex: 1;
+    }
+
+    /* Left: Interactive 60-FPS Cosmic Canvas */
+    .stage-wrap {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: #020510;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 0 40px rgba(56, 189, 248, 0.07);
+      min-height: 460px;
+      display: flex;
+      flex-direction: column;
+    }
+    .stage-wrap.danger-heat { border-color: rgba(251, 113, 133, 0.85); box-shadow: 0 0 38px rgba(251, 113, 133, 0.28); }
+    .stage-wrap.danger-breach { border-color: rgba(251, 191, 36, 0.9); box-shadow: 0 0 38px rgba(251, 191, 36, 0.3); }
+
+    #sim-canvas {
+      width: 100%;
+      flex: 1;
+      min-height: 420px;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* Live Ticker Bar Overlaid Cleanly at Top of Canvas */
+    .event-ticker {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      pointer-events: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(4, 8, 22, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      backdrop-filter: blur(12px);
+      font-size: 12px;
+      font-weight: 600;
+      color: #e0f2fe;
+    }
+    .era-badge {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      white-space: nowrap;
+    }
+
+    /* Bottom Tool Dock inside Stage */
+    .tool-dock {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 9px 10px;
+      background: rgba(5, 10, 24, 0.94);
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .tool-group { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tool-btn {
+      cursor: pointer;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.85);
+      color: #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 10px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .tool-btn:hover { border-color: var(--cyan); color: #fff; }
+    .tool-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.3), rgba(167, 139, 250, 0.25));
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.28);
+    }
+    .gc-btn {
+      cursor: pointer;
+      border: 1px solid rgba(52, 211, 153, 0.65);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(56, 189, 248, 0.2));
+      color: #ecfdf5;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 13px;
+      border-radius: 10px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .gc-btn:hover { box-shadow: 0 0 18px rgba(52, 211, 153, 0.42); transform: translateY(-1px); }
+    .gc-btn:disabled { opacity: 0.48; cursor: not-allowed; transform: none; }
+
+    /* Game Over / Breach Overlay */
+    .gameover-veil {
+      position: absolute;
+      inset: 0;
+      background: rgba(3, 6, 18, 0.86);
+      backdrop-filter: blur(14px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 26px;
+      z-index: 20;
+    }
+    .gameover-veil.visible { display: flex; }
+    .go-card {
+      max-width: 470px;
+      width: 100%;
+      padding: 24px;
+      border-radius: 20px;
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(7, 11, 26, 0.98));
+      border: 1px solid rgba(251, 113, 133, 0.55);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.8);
+    }
+    .go-badge { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: #fda4af; font-weight: 800; }
+    .go-title { font-size: 26px; font-weight: 900; margin-top: 6px; color: #fff; }
+    .go-reason { font-size: 13px; color: #cbd5e1; line-height: 1.55; margin-top: 10px; }
+    .go-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 16px 0;
+    }
+    .go-stat {
+      background: rgba(4, 8, 22, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-family: var(--mono);
+    }
+    .go-stat .k { font-size: 9.5px; color: var(--muted); text-transform: uppercase; }
+    .go-stat .v { font-size: 18px; font-weight: 800; color: var(--gold); margin-top: 3px; }
+    .go-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+    /* Right: Tactile Architect Control Deck */
+    .control-deck {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .deck-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .deck-title {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Gauges */
+    .gauge-row { display: flex; flex-direction: column; gap: 4px; }
+    .gauge-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .gauge-head span:last-child { font-family: var(--mono); }
+    .gauge-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.15);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .gauge-fill {
+      height: 100%;
+      width: 20%;
+      border-radius: 999px;
+      transition: width 0.12s linear, background 0.2s;
+    }
+
+    /* Dials */
+    .dial-row { display: flex; flex-direction: column; gap: 4px; }
+    .dial-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .dial-head span:last-child { font-family: var(--mono); color: var(--cyan); font-weight: 700; }
+    .dial-hint { font-size: 10.5px; color: var(--muted); line-height: 1.35; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+
+    .toggle-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: rgba(4, 9, 24, 0.78);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .toggle-pill input { width: 16px; height: 16px; accent-color: var(--emerald); cursor: pointer; }
+
+    .breach-btn {
+      cursor: pointer;
+      width: 100%;
+      border: 1px solid rgba(251, 113, 133, 0.6);
+      background: linear-gradient(135deg, rgba(251, 113, 133, 0.22), rgba(245, 158, 11, 0.18));
+      color: #ffe4e6;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 9px 12px;
+      border-radius: 11px;
+      transition: all 0.16s;
+    }
+    .breach-btn:hover { box-shadow: 0 0 20px rgba(251, 113, 133, 0.35); transform: translateY(-1px); }
+
+    .tip-box {
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 11px;
+      padding: 9px 11px;
+    }
+    .tip-box strong { color: #fde68a; }
+
+    @media (max-width: 960px) {
+      .arena-grid { grid-template-columns: 1fr; }
+      .hud-strip { grid-template-columns: 1fr; justify-items: center; }
+      .stage-wrap { min-height: 380px; }
+      #sim-canvas { min-height: 330px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="standalone-bar">
+      <div>
+        <div class="brand-title">Cosmic Architect // Playable Rust WASM Universe Simulator</div>
+        <div style="font-size:11px;color:var(--muted);">Run a simulated cosmos under finite GPU heat &amp; avoid a 5σ Simulation Breach!</div>
+      </div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;">
+        <a class="chip-btn" href="index.html">🌌 3D Investigation Hub</a>
+        <a class="chip-btn" href="lab.html">⚡ 7-Dataset Proof Lab</a>
+      </div>
+    </div>
+
+    <div class="hud-strip">
+      <div class="mode-switch">
+        <button class="seg-btn active" id="btn-mode-survival">🎮 Architect Survival</button>
+        <button class="seg-btn" id="btn-mode-sandbox">🛠️ God-Mode Sandbox</button>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill"><span class="stat-k">Score</span><span class="stat-v gold" id="st-score">0</span></div>
+        <div class="stat-pill"><span class="stat-k">Best</span><span class="stat-v" id="st-best">0</span></div>
+        <div class="stat-pill"><span class="stat-k">Centuries</span><span class="stat-v cyan" id="st-cent">0.0</span></div>
+        <div class="stat-pill"><span class="stat-k">Combo</span><span class="stat-v green" id="st-combo">1×</span></div>
+        <div class="stat-pill"><span class="stat-k">Lazy Ratio</span><span class="stat-v" id="st-comp">8.0×</span></div>
+      </div>
+
+      <div class="hud-right">
+        <button class="chip-btn matrix" id="btn-matrix">🕶️ Matrix X-Ray</button>
+        <button class="chip-btn active" id="btn-sfx">🔊 SFX: ON</button>
+        <button class="chip-btn" id="btn-pause">⏸ Pause</button>
+        <button class="chip-btn" id="btn-reset">🔄 Restart</button>
+      </div>
+    </div>
+
+    <div class="arena-grid">
+      <div class="stage-wrap" id="stage-wrap">
+        <div class="event-ticker">
+          <span class="era-badge" id="era-badge">ERA 1 • STARLIGHT</span>
+          <span id="event-text" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Booting Pure-Rust WASM Universe Engine…</span>
+          <span id="wasm-pill" style="font-family:var(--mono);font-size:10px;color:#6ee7b7;white-space:nowrap;">RUST WASM</span>
+        </div>
+
+        <canvas id="sim-canvas"></canvas>
+
+        <div class="tool-dock">
+          <div class="tool-group" id="tool-group">
+            <button class="tool-btn active" data-tool="0">⚡ Auto / Harvest</button>
+            <button class="tool-btn" data-tool="1">👁️ Observer</button>
+            <button class="tool-btn" data-tool="2">🕳️ Black Hole</button>
+            <button class="tool-btn" data-tool="3">☄️ Cosmic Rays</button>
+            <button class="tool-btn" data-tool="4">⚛️ Entangle EPR</button>
+          </div>
+          <button class="gc-btn" id="btn-gc">🧹 GC SWEEP [Space]</button>
+        </div>
+
+        <div class="gameover-veil" id="gameover-veil">
+          <div class="go-card">
+            <div class="go-badge" id="go-badge">SIMULATION TERMINATED</div>
+            <div class="go-title" id="go-title">5.0σ Reality Breach!</div>
+            <p class="go-reason" id="go-reason"></p>
+            <div class="go-stats">
+              <div class="go-stat"><div class="k">Final Score</div><div class="v" id="go-score">0</div></div>
+              <div class="go-stat"><div class="k">Era Reached</div><div class="v" id="go-era">1</div></div>
+              <div class="go-stat"><div class="k">Best Score</div><div class="v" id="go-best">0</div></div>
+            </div>
+            <div class="go-actions">
+              <button class="gc-btn" id="btn-go-retry">🔄 Play Again</button>
+              <button class="chip-btn" id="btn-go-sandbox">🛠️ Switch to God-Mode</button>
+              <button class="chip-btn" id="btn-go-copy">📋 Copy Score</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="control-deck">
+        <div class="deck-card">
+          <div class="deck-title"><span>Live Hardware Telemetry</span><span id="fps-lbl" style="color:var(--emerald);">60 FPS</span></div>
+          <div class="gauge-row">
+            <div class="gauge-head"><span>🔥 Server Heat (Meltdown @ 100%)</span><span id="g-heat-val">18%</span></div>
+            <div class="gauge-track"><div class="gauge-fill" id="g-heat-bar"></div></div>
+          </div>
+          <div class="gauge-row">
+            <div class="gauge-head"><span>🚨 Human Suspicion (Breach @ 5.0σ)</span><span id="g-susp-val">0.30σ</span></div>
+            <div class="gauge-track"><div class="gauge-fill" id="g-susp-bar"></div></div>
+          </div>
+          <div class="gauge-row">
+            <div class="gauge-head"><span>⚙️ Active GPU Compute Load</span><span id="g-gpu-val">22%</span></div>
+            <div class="gauge-track"><div class="gauge-fill" id="g-gpu-bar"></div></div>
+          </div>
+        </div>
+
+        <div class="deck-card">
+          <div class="deck-title"><span>Universe Engine Dials</span><span style="color:var(--gold);">REAL TRADE-OFFS</span></div>
+
+          <label class="toggle-pill" for="d-lazy">
+            <span>🎮 Lazy Frustum Culling</span>
+            <input id="d-lazy" type="checkbox" checked />
+          </label>
+
+          <div class="dial-row">
+            <div class="dial-head"><span>Space Grid Precision</span><span id="d-grid-lbl">12 bit (Smooth)</span></div>
+            <input id="d-grid" type="range" min="3" max="16" step="1" value="12" />
+            <div class="dial-hint">Low bits cool GPU fast, but bend Cosmic Rays onto X/Y axes!</div>
+          </div>
+
+          <div class="dial-row">
+            <div class="dial-head"><span>Quantum RNG Quality</span><span id="d-rng-lbl">24 bit (Crypto)</span></div>
+            <input id="d-rng" type="range" min="4" max="32" step="2" value="24" />
+            <div class="dial-hint">Low bits save FLOPS, but Era-5 Quantum Computers bust fake RNGs!</div>
+          </div>
+
+          <div class="dial-row">
+            <div class="dial-head"><span>GR Time-Dilation Throttle</span><span id="d-thr-lbl">35%</span></div>
+            <input id="d-thr" type="range" min="0" max="100" step="5" value="35" />
+            <div class="dial-hint">Slows heavy gravity wells to save compute. Past 78% alerts atomic clocks!</div>
+          </div>
+
+          <button class="breach-btn" id="btn-force-breach">💥 Trigger 5σ Glitch Breach (Demo)</button>
+        </div>
+
+        <div class="tip-box">
+          <strong>🕹️ How to Beat the Cosmos:</strong> Tap glowing <strong>⚡ Coolant Orbs</strong> for heat relief + combos, tap <strong>⚛️ EPR Twins</strong> for instant quantum collapse points, drop <strong>🕳️ Black Holes</strong> to slow curious observers, and hit <strong>🧹 GC Sweep</strong> whenever Server Heat climbs!
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const IS_EMBEDDED = new URLSearchParams(location.search).get("embed") === "1";
+    if (IS_EMBEDDED) document.body.classList.add("embedded");
+
+    const BEST_KEY = "cosmic_architect_best_v5";
+    const dec = new TextDecoder("utf-8");
+    let wasm = null;
+    let mode = 0; // 0 = Survival, 1 = God-Mode Sandbox
+    let tool = 0; // 0 = Auto, 1 = Obs, 2 = BH, 3 = Rays, 4 = EPR
+    let paused = false;
+    let matrixMode = false;
+    let sfxEnabled = true;
+    let bestScore = Number(localStorage.getItem(BEST_KEY) || "0") || 0;
+    let snap = null;
+    let frameCount = 0;
+    let lastFpsTime = performance.now();
+    const sentBadges = new Set();
+
+    document.getElementById("st-best").textContent = bestScore.toLocaleString();
+
+    function unlockBadge(id) {
+      if (sentBadges.has(id)) return;
+      sentBadges.add(id);
+      if (IS_EMBEDDED && window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "unlockBadge", id }, "*");
+      } else {
+        try {
+          const k = "cosmic_runtime_rpg_v5";
+          const data = JSON.parse(localStorage.getItem(k) || '{"badges":[]}');
+          if (!data.badges.includes(id)) {
+            data.badges.push(id);
+            localStorage.setItem(k, JSON.stringify(data));
+          }
+        } catch (_) {}
+      }
+    }
+
+    // Pure Procedural Web Audio Arcade Synth (zero external audio files)
+    let audioCtx = null;
+    function getAudio() {
+      if (!sfxEnabled) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+    function playTone(freq, dur, type = "sine", vol = 0.08, endFreq = null) {
+      const ctx = getAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), now + dur);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.01);
+    }
+    function playSfx(name, combo = 1) {
+      if (!sfxEnabled || !name || name === "none") return;
+      if (name === "orb") {
+        const base = 440 * Math.pow(1.08, Math.min(8, combo));
+        playTone(base, 0.11, "triangle", 0.09, base * 1.45);
+        setTimeout(() => playTone(base * 1.5, 0.13, "sine", 0.07), 55);
+      } else if (name === "gc") {
+        playTone(180, 0.34, "sine", 0.11, 740);
+      } else if (name === "bh") {
+        playTone(135, 0.32, "sine", 0.12, 42);
+      } else if (name === "ray") {
+        playTone(980, 0.12, "sawtooth", 0.04, 240);
+      } else if (name === "epr") {
+        playTone(523.25, 0.15, "triangle", 0.08);
+        setTimeout(() => playTone(783.99, 0.18, "triangle", 0.07), 60);
+      } else if (name === "era") {
+        [392, 523.25, 659.25, 783.99].forEach((f, i) => setTimeout(() => playTone(f, 0.18, "triangle", 0.07), i * 65));
+      } else if (name === "breach" || name === "melt") {
+        playTone(220, 0.45, "sawtooth", 0.09, 90);
+        setTimeout(() => playTone(165, 0.45, "sawtooth", 0.08, 70), 140);
+      }
+    }
+
+    function callWasm(fn, ...args) {
+      const packed = wasm.exports[fn](...args);
+      const ptr = Number((packed >> 32n) & 0xffffffffn);
+      const len = Number(packed & 0xffffffffn);
+      const txt = dec.decode(new Uint8Array(wasm.exports.memory.buffer, ptr, len));
+      wasm.exports.wasm_free(ptr, len);
+      return JSON.parse(txt);
+    }
+
+    function pushConfig() {
+      if (!wasm) return;
+      const lazy = document.getElementById("d-lazy").checked ? 1 : 0;
+      const gb = Number(document.getElementById("d-grid").value);
+      const rb = Number(document.getElementById("d-rng").value);
+      const thr = Number(document.getElementById("d-thr").value) / 100;
+      document.getElementById("d-grid-lbl").textContent =
+        gb <= 6 ? `${gb} bit (GLITCHY!)` : gb <= 9 ? `${gb} bit (Risky)` : `${gb} bit (Smooth)`;
+      document.getElementById("d-rng-lbl").textContent =
+        rb <= 10 ? `${rb} bit (FAKE PRNG!)` : rb <= 16 ? `${rb} bit (Weak)` : `${rb} bit (Crypto)`;
+      document.getElementById("d-thr-lbl").textContent = `${Math.round(thr * 100)}%`;
+      snap = callWasm("sandbox_config", lazy, gb, rb, thr);
+    }
+
+    function startNewRun(newMode = mode) {
+      mode = newMode;
+      paused = false;
+      document.getElementById("btn-pause").textContent = "⏸ Pause";
+      document.getElementById("btn-mode-survival").classList.toggle("active", mode === 0);
+      document.getElementById("btn-mode-sandbox").classList.toggle("active", mode === 1);
+      document.getElementById("gameover-veil").classList.remove("visible");
+      if (!wasm) return;
+      snap = callWasm("sandbox_init", mode, (Date.now() & 0x7fffffff) >>> 0);
+      document.getElementById("d-lazy").checked = snap.lazy_culling;
+      document.getElementById("d-grid").value = snap.grid_bits;
+      document.getElementById("d-rng").value = snap.rng_bits;
+      document.getElementById("d-thr").value = Math.round(snap.time_throttle * 100);
+      pushConfig();
+      syncHud();
+    }
+
+    const ERA_NAMES = [
+      "", "ERA 1 • STARLIGHT", "ERA 2 • TELESCOPES", "ERA 3 • LIGO & COLLIDERS",
+      "ERA 4 • 4π COSMIC RAYS", "ERA 5 • QUANTUM COMPUTERS", "ERA 6 • SINGULARITY AI"
+    ];
+
+    function syncHud() {
+      if (!snap) return;
+      document.getElementById("st-score").textContent = snap.score.toLocaleString();
+      document.getElementById("st-cent").textContent = snap.centuries.toFixed(1);
+      document.getElementById("st-combo").textContent = `${snap.combo}×`;
+      document.getElementById("st-comp").textContent = `${snap.lazy_compression.toFixed(1)}×`;
+      if (snap.score > bestScore && mode === 0) {
+        bestScore = snap.score;
+        document.getElementById("st-best").textContent = bestScore.toLocaleString();
+        try { localStorage.setItem(BEST_KEY, String(bestScore)); } catch (_) {}
+      }
+
+      document.getElementById("era-badge").textContent =
+        mode === 1 ? "GOD-MODE SANDBOX" : (ERA_NAMES[snap.era] || `ERA ${snap.era}`);
+      document.getElementById("event-text").textContent = snap.last_event;
+
+      const heat = snap.server_heat_pct;
+      const susp = snap.suspicion_sigma;
+      const gpu = snap.gpu_load_pct;
+      document.getElementById("g-heat-val").textContent = `${heat.toFixed(0)}%`;
+      document.getElementById("g-susp-val").textContent = `${susp.toFixed(2)}σ`;
+      document.getElementById("g-gpu-val").textContent = `${gpu.toFixed(0)}%`;
+
+      const hBar = document.getElementById("g-heat-bar");
+      hBar.style.width = `${Math.min(100, heat)}%`;
+      hBar.style.background = heat > 80 ? "#fb7185" : heat > 55 ? "#fbbf24" : "#34d399";
+
+      const sBar = document.getElementById("g-susp-bar");
+      sBar.style.width = `${Math.min(100, (susp / 5.0) * 100)}%`;
+      sBar.style.background = susp > 3.6 ? "#fb7185" : susp > 2.2 ? "#fbbf24" : "#38bdf8";
+
+      const gBar = document.getElementById("g-gpu-bar");
+      gBar.style.width = `${Math.min(100, gpu)}%`;
+      gBar.style.background = gpu > 88 ? "#fb7185" : gpu > 64 ? "#fbbf24" : "#a78bfa";
+
+      const stage = document.getElementById("stage-wrap");
+      stage.classList.toggle("danger-heat", heat > 82);
+      stage.classList.toggle("danger-breach", susp > 3.8);
+
+      const gcBtn = document.getElementById("btn-gc");
+      if (snap.gc_cooldown > 0 && mode === 0) {
+        gcBtn.disabled = true;
+        gcBtn.textContent = `🧹 GC (${Math.ceil(snap.gc_cooldown / 20)}s)`;
+      } else {
+        gcBtn.disabled = false;
+        gcBtn.textContent = "🧹 GC SWEEP [Space]";
+      }
+
+      if (snap.last_sfx && snap.last_sfx !== "none") playSfx(snap.last_sfx, snap.combo);
+
+      // Achievement hooks
+      if (snap.gc_reclaimed_total >= 100) unlockBadge("architect_gc");
+      if (snap.era >= 3 && mode === 0) unlockBadge("architect_era3");
+      if (snap.score >= 3000 && mode === 0) unlockBadge("architect_high");
+      if (snap.suspicion_sigma >= 5.0) unlockBadge("breach_5sigma");
+
+      if (snap.game_over && !document.getElementById("gameover-veil").classList.contains("visible")) {
+        document.getElementById("go-title").textContent =
+          snap.suspicion_sigma >= 5.0 ? "🚨 5.0σ Simulation Breach!" : "🔥 Server Thermal Meltdown!";
+        document.getElementById("go-reason").textContent = snap.end_reason;
+        document.getElementById("go-score").textContent = snap.score.toLocaleString();
+        document.getElementById("go-era").textContent = `Era ${snap.era}`;
+        document.getElementById("go-best").textContent = bestScore.toLocaleString();
+        document.getElementById("gameover-veil").classList.add("visible");
+      }
+    }
+
+    // 60-FPS Canvas Renderer
+    const cv = document.getElementById("sim-canvas");
+    const ctx = cv.getContext("2d");
+
+    function renderCanvas(now) {
+      const rect = cv.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(300, Math.floor(rect.width));
+      const h = Math.max(260, Math.floor(rect.height));
+      if (cv.width !== w * dpr || cv.height !== h * dpr) {
+        cv.width = w * dpr;
+        cv.height = h * dpr;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Background cosmic void
+      ctx.fillStyle = matrixMode ? "#020c05" : "#030714";
+      ctx.fillRect(0, 0, w, h);
+      if (!snap) return;
+
+      const N = snap.grid_n;
+      const cw = w / N;
+      const ch = h / N;
+      const shards = snap.shards;
+
+      // 1. Draw 24x24 Spatial Shards (Lazy Superposition vs Forced Committed vs Black-Hole Horizon)
+      for (let gy = 0; gy < N; gy++) {
+        for (let gx = 0; gx < N; gx++) {
+          const st = shards.charCodeAt(gy * N + gx) - 48;
+          const x = gx * cw, y = gy * ch;
+          if (st === 0) {
+            // Lazy unobserved quantum wave fog
+            const shimmer = 0.04 + 0.025 * Math.sin(now * 0.002 + gx * 0.6 + gy * 0.5);
+            ctx.fillStyle = matrixMode
+              ? `rgba(16, 185, 129, ${shimmer * 0.55})`
+              : `rgba(88, 28, 135, ${shimmer})`;
+            ctx.fillRect(x + 0.5, y + 0.5, cw - 1, ch - 1);
+          } else if (st === 1) {
+            // Committed classical rendered shard!
+            ctx.fillStyle = matrixMode
+              ? "rgba(34, 197, 94, 0.22)"
+              : "rgba(56, 189, 248, 0.16)";
+            ctx.fillRect(x + 1, y + 1, cw - 2, ch - 2);
+            ctx.strokeStyle = matrixMode
+              ? "rgba(74, 222, 128, 0.45)"
+              : "rgba(56, 189, 248, 0.34)";
+            ctx.lineWidth = 0.8;
+            ctx.strokeRect(x + 1, y + 1, cw - 2, ch - 2);
+            if (matrixMode && (gx + gy + (snap.tick >> 2)) % 3 === 0) {
+              ctx.fillStyle = "rgba(134, 239, 172, 0.65)";
+              ctx.font = "9px ui-monospace, Menlo, monospace";
+              ctx.fillText(((gx * 17 + gy * 31 + snap.tick) & 0xff).toString(16).padStart(2, "0"), x + 3, y + ch * 0.68);
+            }
+          } else if (st === 2) {
+            // Black-hole Area-Hash Horizon
+            ctx.fillStyle = "rgba(251, 146, 60, 0.22)";
+            ctx.fillRect(x + 1, y + 1, cw - 2, ch - 2);
+          }
+        }
+      }
+
+      // 2. Infodynamics GC Shockwave Ring
+      if (snap.gc_wave_radius > 0.01) {
+        const r = snap.gc_wave_radius * Math.hypot(w, h) * 0.5;
+        ctx.save();
+        ctx.strokeStyle = `rgba(52, 211, 153, ${Math.max(0, 1 - snap.gc_wave_radius / 1.45)})`;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(w * 0.5, h * 0.5, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 3. Black Holes (Event Horizon + Accretion Glow + Time-Dilation Halo)
+      for (const [bx, by, mass, bits, pulse] of snap.black_holes) {
+        const px = bx * w, py = by * h;
+        const rad = mass * Math.min(w, h) * 0.72;
+        const grad = ctx.createRadialGradient(px, py, rad * 0.3, px, py, rad * 2.1);
+        grad.addColorStop(0, "rgba(0, 0, 0, 1)");
+        grad.addColorStop(0.45, "rgba(249, 115, 22, 0.65)");
+        grad.addColorStop(0.7, "rgba(168, 85, 247, 0.24)");
+        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(px, py, rad * 2.1, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = "#02040a";
+        ctx.beginPath(); ctx.arc(px, py, rad * 0.7, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#fb923c";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(px, py, rad * 0.72, 0, Math.PI * 2); ctx.stroke();
+
+        // Orbiting Hawking bit dot
+        ctx.fillStyle = "#fde68a";
+        ctx.beginPath();
+        ctx.arc(px + Math.cos(pulse) * rad * 1.15, py + Math.sin(pulse) * rad * 1.15, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(253, 230, 138, 0.8)";
+        ctx.font = "9.5px ui-monospace, Menlo, monospace";
+        ctx.fillText(`${bits}b`, px - 12, py + rad + 12);
+      }
+
+      // 4. ER=EPR Entangled Particle Pairs (Shared Non-Spatial Heap Tether!)
+      for (const [x1, y1, x2, y2, collapsed, flash] of snap.epr_pairs) {
+        const p1x = x1 * w, p1y = y1 * h, p2x = x2 * w, p2y = y2 * h;
+        ctx.save();
+        if (collapsed) {
+          ctx.strokeStyle = `rgba(251, 191, 36, ${flash / 22})`;
+          ctx.lineWidth = 3.2;
+        } else {
+          ctx.setLineDash([5, 5]);
+          ctx.strokeStyle = "rgba(192, 132, 252, 0.75)";
+          ctx.lineWidth = 1.6;
+        }
+        ctx.beginPath(); ctx.moveTo(p1x, p1y); ctx.lineTo(p2x, p2y); ctx.stroke();
+        ctx.restore();
+
+        for (const [qx, qy] of [[p1x, p1y], [p2x, p2y]]) {
+          ctx.fillStyle = collapsed ? "#fbbf24" : "#c084fc";
+          ctx.beginPath(); ctx.arc(qx, qy, collapsed ? 6.5 : 5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+      }
+
+      // 5. Ultra-High-Energy Cosmic Rays (Cyan isotropic vs Amber/Red grid-snapped!)
+      for (const [rx, ry, vx, vy, snapped] of snap.rays) {
+        const px = rx * w, py = ry * h;
+        ctx.strokeStyle = snapped ? "#fb7185" : "#38bdf8";
+        ctx.lineWidth = snapped ? 2.6 : 1.9;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px - vx * w * 2.6, py - vy * h * 2.6);
+        ctx.stroke();
+        ctx.fillStyle = snapped ? "#fde68a" : "#e0f2fe";
+        ctx.beginPath(); ctx.arc(px, py, snapped ? 3.2 : 2.2, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // 6. Quantum Coolant Orbs (Tap to Harvest!)
+      for (const [ox, oy, ttl] of snap.orbs) {
+        const px = ox * w, py = oy * h;
+        const pulse = 1 + 0.18 * Math.sin(now * 0.01);
+        const og = ctx.createRadialGradient(px, py, 2, px, py, 20 * pulse);
+        og.addColorStop(0, "rgba(253, 224, 71, 0.95)");
+        og.addColorStop(0.5, "rgba(52, 211, 153, 0.5)");
+        og.addColorStop(1, "rgba(52, 211, 153, 0)");
+        ctx.fillStyle = og;
+        ctx.beginPath(); ctx.arc(px, py, 20 * pulse, 0, Math.PI * 2); ctx.fill();
+
+        ctx.strokeStyle = ttl < 50 ? "#fb7185" : "#fde68a";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(px, py, 11 * pulse, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText("⚡", px - 5.5, py + 4);
+      }
+
+      // 7. Conscious Observers & Glowing Lazy-Render Frustum Cones!
+      const tierColors = ["", "#38bdf8", "#34d399", "#fbbf24", "#f472b6"];
+      for (const [ox, oy, ang, fov, range, tier] of snap.observers) {
+        const px = ox * w, py = oy * h;
+        const r = range * Math.min(w, h);
+        const col = matrixMode ? "#22c55e" : (tierColors[tier] || "#38bdf8");
+
+        if (snap.lazy_culling) {
+          ctx.save();
+          ctx.fillStyle = matrixMode ? "rgba(34, 197, 94, 0.12)" : "rgba(56, 189, 248, 0.11)";
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.arc(px, py, r, ang - fov * 0.55, ang + fov * 0.55);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = 0.45;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(px, py, 5 + tier, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#020617";
+        ctx.beginPath(); ctx.arc(px + Math.cos(ang) * 2.5, py + Math.sin(ang) * 2.5, 2.2, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function loop(now) {
+      requestAnimationFrame(loop);
+      if (wasm && !paused) {
+        snap = callWasm("sandbox_step");
+        syncHud();
+      }
+      renderCanvas(now);
+      frameCount++;
+      if (now - lastFpsTime >= 600) {
+        const fps = Math.round((frameCount * 1000) / (now - lastFpsTime));
+        document.getElementById("fps-lbl").textContent = `${Math.min(60, fps)} FPS`;
+        frameCount = 0;
+        lastFpsTime = now;
+      }
+    }
+
+    // Pointer / Touch Canvas Interaction
+    function handleCanvasTap(clientX, clientY) {
+      if (!wasm || (snap && snap.game_over)) return;
+      const rect = cv.getBoundingClientRect();
+      const nx = Math.max(0.02, Math.min(0.98, (clientX - rect.left) / rect.width));
+      const ny = Math.max(0.02, Math.min(0.98, (clientY - rect.top) / rect.height));
+      const prevEpr = snap ? snap.epr_pairs.filter(p => p[4] === 1).length : 0;
+      snap = callWasm("sandbox_action", tool, nx, ny);
+      const afterEpr = snap ? snap.epr_pairs.filter(p => p[4] === 1).length : 0;
+      if (afterEpr > prevEpr) unlockBadge("epr_collapse");
+      syncHud();
+    }
+
+    cv.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      handleCanvasTap(e.clientX, e.clientY);
+    });
+
+    // Wire UI Buttons & Dials
+    document.getElementById("tool-group").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-tool]");
+      if (!btn) return;
+      tool = Number(btn.getAttribute("data-tool"));
+      document.querySelectorAll("#tool-group .tool-btn").forEach(b => b.classList.toggle("active", b === btn));
+    });
+
+    document.getElementById("btn-gc").addEventListener("click", () => {
+      if (!wasm) return;
+      snap = callWasm("sandbox_action", 5, 0.5, 0.5);
+      syncHud();
+    });
+    document.getElementById("btn-force-breach").addEventListener("click", () => {
+      if (!wasm) return;
+      snap = callWasm("sandbox_action", 6, 0.5, 0.5);
+      document.getElementById("d-grid").value = snap.grid_bits;
+      document.getElementById("d-rng").value = snap.rng_bits;
+      document.getElementById("d-lazy").checked = snap.lazy_culling;
+      pushConfig();
+      syncHud();
+    });
+
+    document.getElementById("btn-mode-survival").addEventListener("click", () => startNewRun(0));
+    document.getElementById("btn-mode-sandbox").addEventListener("click", () => startNewRun(1));
+    document.getElementById("btn-reset").addEventListener("click", () => startNewRun(mode));
+    document.getElementById("btn-go-retry").addEventListener("click", () => startNewRun(0));
+    document.getElementById("btn-go-sandbox").addEventListener("click", () => startNewRun(1));
+    document.getElementById("btn-go-copy").addEventListener("click", () => {
+      const txt = `🌌 Cosmic Architect Score: ${snap ? snap.score.toLocaleString() : 0} (Era ${snap ? snap.era : 1}, ${snap ? snap.centuries.toFixed(1) : 0} centuries)! Can you beat my simulation? https://ogilthorp3.github.io/cosmic-runtime/#game`;
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      document.getElementById("btn-go-copy").textContent = "✓ Copied!";
+      setTimeout(() => { document.getElementById("btn-go-copy").textContent = "📋 Copy Score"; }, 1800);
+    });
+
+    document.getElementById("btn-pause").addEventListener("click", (e) => {
+      paused = !paused;
+      e.currentTarget.textContent = paused ? "▶ Resume" : "⏸ Pause";
+    });
+    document.getElementById("btn-sfx").addEventListener("click", (e) => {
+      sfxEnabled = !sfxEnabled;
+      e.currentTarget.classList.toggle("active", sfxEnabled);
+      e.currentTarget.textContent = sfxEnabled ? "🔊 SFX: ON" : "🔇 SFX: OFF";
+    });
+    document.getElementById("btn-matrix").addEventListener("click", (e) => {
+      matrixMode = !matrixMode;
+      e.currentTarget.classList.toggle("active", matrixMode);
+    });
+
+    for (const id of ["d-lazy", "d-grid", "d-rng", "d-thr"]) {
+      document.getElementById(id).addEventListener("input", pushConfig);
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (wasm) { snap = callWasm("sandbox_action", 5, 0.5, 0.5); syncHud(); }
+      }
+    });
+
+    // Allow parent to pause/resume cleanly when drawer closes!
+    window.addEventListener("message", (ev) => {
+      if (!ev.data || typeof ev.data !== "object") return;
+      if (ev.data.type === "setPaused") paused = Boolean(ev.data.paused);
+    });
+
+    async function boot() {
+      try {
+        const resp = await fetch("wasm/cosmic_wasm.wasm");
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const buf = await resp.arrayBuffer();
+        const inst = await WebAssembly.instantiate(buf, {});
+        wasm = inst.instance;
+        document.getElementById("wasm-pill").textContent = `RUST WASM v5 LIVE`;
+        startNewRun(0);
+        requestAnimationFrame(loop);
+      } catch (err) {
+        document.getElementById("event-text").textContent = `WASM Error: ${err.message}`;
+      }
+    }
+    boot();
+  })();
+  </script>
+</body>
+</html>

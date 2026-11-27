@@ -1,13 +1,14 @@
-# Cosmic Runtime v4.0 — Unified Simulation Investigation Hub (20 3D Clues + 7-Dataset Real-Science Rust/WASM Lab)
+# Cosmic Runtime v5.0 — Playable Rust WASM Universe Simulator, 20 3D Clues & 7-Dataset Real-Science Lab
 
-A zero-dependency Rust + WebAssembly + Three.js monorepo built for **both curious teenagers and theoretical physicists** to investigate the Simulation Hypothesis directly:
+A zero-dependency Rust + WebAssembly + Three.js monorepo built for **both curious teenagers and theoretical physicists** — accessible from **one single link**:
 
-1. **[Unified Simulation Investigation Hub](https://ogilthorp3.github.io/cosmic-runtime/)** (`docs/index.html`) — Single seamless web app combining:
-   - **Live Rust WASM Reality Scoreboard** right on the homepage with an interactive *"🤖 What if humans build a conscious universe sim in 2045?"* toggle.
-   - **6 Gamified "Simulation Detective Missions"** (`localStorage`-persisted progress) pairing plain-English hooks with 3D clues and real scientific datasets.
-   - **20 Interactive 3D Modules** (Three.js, 10 custom GLSL shaders, HDR bloom, Web Audio synth, wormholes, Documentary Autopilot, and Global Runtime Profiler) plus an **in-page Real-Data Rust WASM Lab Drawer** (`lab.html?embed=1`) that pauses WebGL cleanly for 60 FPS on iPad Safari.
-2. **[Standalone 7-Dataset Real-Science Rust WASM Proof Lab](https://ogilthorp3.github.io/cosmic-runtime/lab.html)** (`docs/lab.html` + `docs/wasm/cosmic_wasm.wasm`) — Runs compiled **pure-Rust `cosmic-core` directly inside your browser** (zero backend server) across **7 genuine, primary-source open astrophysics & quantum datasets**, a **100,000-World Hierarchical Monte Carlo $P(\text{Simulation})$ Engine**, an interactive **Curious Explorer (Plain English) / Physicist Mode** toggle, and a **20-Clue 3D World Launcher**.
-3. **Native High-Speed Rust CLI (`crun`)** — Compiles offline with zero external crate dependencies; analyzes all 7 real datasets + 100,000 Monte Carlo worlds in ~70 ms natively.
+1. **[Unified Simulation Investigation & Arcade Hub](https://ogilthorp3.github.io/cosmic-runtime/)** (`docs/index.html`) — Single seamless web app combining:
+   - **🎮 Playable 60-FPS Rust WASM Video Game (`Cosmic Architect`, `docs/game.html`)** — Run a live `24×24` simulated cosmos under finite GPU heat & Landauer thermodynamics across 6 escalating eras (Survival + God-Mode Sandbox), managing Lazy Frustum Culling, Space Grid Precision, Quantum RNG Quality, Black-Hole Time Dilation, ER=EPR Entangled Pairs, and Infodynamics GC Sweeps before humans hit a `5.0σ` Simulation Breach!
+   - **🔮 Future Discovery Switchboard (`#lab:sec-future`)** — Flip 8 upcoming tech & physics breakthroughs (Connectome Emulation, Reversible Photonic Hardware, 2045 Conscious Sim, CMB-S4 Matched Circles, LIGO O5 Echoes, Campbell Quantum Eraser, ELT 39m $\Delta\alpha/\alpha$, Vopson Info-Mass) and watch 50,000-world Rust Monte Carlo surge $P(\text{Sim})$ from `14.1%` to `99.9%+`.
+   - **🏆 RPG Investigator Rank, 12 Achievements, 6 Detective Missions & Secret `[π]`/Konami Matrix Rain Easter Egg** — Persistent `localStorage` progression with Apple-style achievement toasts and shareable Reality Report Card.
+   - **20 Interactive 3D Modules** (Three.js, 10 custom GLSL shaders, HDR bloom, Web Audio synth, wormholes, Documentary Autopilot, and Global Runtime Profiler) + in-page Real-Data Rust WASM Lab Drawer (`?embed=1`).
+2. **[Standalone 7-Dataset Real-Science Rust WASM Proof Lab](https://ogilthorp3.github.io/cosmic-runtime/lab.html)** (`docs/lab.html` + `docs/wasm/cosmic_wasm.wasm`) — Pure-Rust WebAssembly across **7 real primary-source datasets**, **100,000-world Monte Carlo**, **Future Discovery Switchboard**, **Curious Explorer / Physicist Mode** toggle, and **20-Clue 3D Launcher**.
+3. **Native High-Speed Rust CLI (`crun`)** — Compiles offline with zero external crate dependencies (`25/25` unit tests).
 
 ---
 

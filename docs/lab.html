@@ -580,23 +580,104 @@
     .clue20-hook { font-size: 12px; color: #cbd5e1; line-height: 1.48; }
     .clue20-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 2px; }
     .clue20-src { font-size: 10.5px; color: var(--muted); font-family: var(--mono); }
+
+    /* =========================================================================
+       V5.0 FUTURE DISCOVERY SWITCHBOARD ("AUGMENT THE ODDS")
+       ========================================================================= */
+    .future-hero {
+      display: grid;
+      grid-template-columns: minmax(270px, 340px) 1fr;
+      gap: 16px;
+      margin-top: 14px;
+      align-items: stretch;
+    }
+    @media (max-width: 900px) { .future-hero { grid-template-columns: 1fr; } }
+    .future-dial {
+      background: radial-gradient(circle at 50% 25%, rgba(167, 139, 250, 0.2), rgba(5, 9, 22, 0.96) 72%);
+      border: 1px solid rgba(167, 139, 250, 0.42);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      gap: 8px;
+    }
+    .threat-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      text-transform: uppercase;
+    }
+    .threat-pill.contested { border-color: rgba(167, 139, 250, 0.6); background: rgba(167, 139, 250, 0.2); color: #ddd6fe; }
+    .threat-pill.favored { border-color: rgba(251, 191, 36, 0.65); background: rgba(251, 191, 36, 0.2); color: #fde68a; }
+    .threat-pill.critical { border-color: rgba(251, 113, 133, 0.75); background: rgba(251, 113, 133, 0.22); color: #fecdd3; box-shadow: 0 0 20px rgba(251, 113, 133, 0.25); }
+    .threat-pill.confirmed { border-color: rgba(52, 211, 153, 0.85); background: rgba(16, 185, 129, 0.24); color: #a7f3d0; box-shadow: 0 0 24px rgba(52, 211, 153, 0.35); }
+
+    .future-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .sw-card {
+      cursor: pointer;
+      text-align: left;
+      background: rgba(7, 12, 28, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 7px;
+      transition: all 0.18s;
+      color: var(--text);
+    }
+    .sw-card:hover { border-color: rgba(56, 189, 248, 0.55); transform: translateY(-2px); }
+    .sw-card.on {
+      border-color: rgba(52, 211, 153, 0.8);
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.18), rgba(56, 189, 248, 0.12));
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.18);
+    }
+    .sw-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10px; }
+    .sw-cat { color: #fde68a; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
+    .sw-cat.phys { color: #7dd3fc; }
+    .sw-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      color: #94a3b8;
+      font-weight: 800;
+    }
+    .sw-card.on .sw-pill { background: rgba(52, 211, 153, 0.28); color: #a7f3d0; }
+    .sw-title { font-size: 13.5px; font-weight: 800; color: #f8fafc; line-height: 1.3; }
+    .sw-desc { font-size: 11.5px; color: var(--muted); line-height: 1.42; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="brand-title">Cosmic Runtime v4.0 // Real-Science Rust WASM Lab</div>
-      <div class="brand-sub">7 Real Primary-Source Datasets • 20 3D Simulation Clues • 100,000-World Monte Carlo P(Sim)</div>
+      <div class="brand-title">Cosmic Runtime v5.0 // Real-Science Rust WASM Lab</div>
+      <div class="brand-sub">7 Real Datasets • Future Discovery Switchboard • 20 3D Clues • 100k-World Monte Carlo</div>
     </div>
     <div class="top-links">
       <span id="wasm-status" class="pill status-ok"><span class="dot"></span>Loading Rust WASM…</span>
       <button id="btn-mode-toggle" class="mode-pill-toggle" title="Switch between Plain-English Curious Explorer explanations and dense Physicist Mode">🎓 Curious Explorer: ON</button>
       <a class="pill" href="#sec-prob">🎲 100k P(Sim)</a>
+      <a class="pill" href="#sec-future">🔮 Augment Odds</a>
       <a class="pill" href="#sec-real">🔭 7 Real Datasets</a>
-      <a class="pill" href="#sec-20clues">🌀 All 20 3D Clues</a>
+      <a class="pill" href="#sec-20clues">🌀 20 3D Clues</a>
       <a class="pill" href="#sec-bench">🧪 6 Workbenches</a>
-      <a class="pill primary" href="index.html">🌌 3D Investigation Hub</a>
-      <a class="pill" href="https://github.com/Ogilthorp3/cosmic-runtime" target="_blank" rel="noopener">GitHub</a>
+      <a class="pill" href="game.html" style="border-color:rgba(251,191,36,0.55);color:#fde68a;">🎮 Play Simulator</a>
+      <a class="pill primary" href="index.html">🌌 3D Hub</a>
     </div>
   </header>
 
@@ -607,8 +688,9 @@
     </div>
     <div class="top-links">
       <a class="pill" href="#sec-prob">🎲 100k P(Sim)</a>
+      <a class="pill" href="#sec-future" style="border-color:rgba(167,139,250,0.55);color:#ddd6fe;">🔮 Augment Odds</a>
       <a class="pill" href="#sec-real">🔭 7 Real Datasets</a>
-      <a class="pill" href="#sec-20clues">🌀 All 20 3D Clues</a>
+      <a class="pill" href="#sec-20clues">🌀 20 3D Clues</a>
       <a class="pill" href="#sec-bench">🧪 6 Workbenches</a>
     </div>
   </div>
@@ -688,6 +770,109 @@
       </div>
 
       <div class="constraints-grid" id="real-constraints-grid"></div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 1B: FUTURE DISCOVERY SWITCHBOARD — HOW TO AUGMENT THE ODDS!
+         ======================================================================= -->
+    <section id="sec-future" class="section-block glow-border" style="border-color:rgba(167,139,250,0.45);">
+      <div class="eyebrow violet">🔮 FUTURE DISCOVERY SWITCHBOARD • LIVE 50,000-WORLD RUST WASM FORECAST</div>
+      <h2>How Could Future Breakthroughs Augment the Odds of a Simulation?</h2>
+      <p class="lead">
+        Our 7 real datasets already rule out cheap voxel grids, keeping today’s consensus at <strong>14.1%</strong>. Flip any combination of <strong>8 real upcoming tech &amp; physics discoveries</strong> below and watch compiled Rust recompute the exact Bayesian shift from <strong>14.1% → 99.9%+</strong>!
+      </p>
+
+      <div class="explorer-box">
+        <div class="explorer-head">🎓 Curious Explorer — Two Ways to Push Simulation Odds Through the Roof</div>
+        <div class="explorer-grid">
+          <div class="explorer-item"><strong>🤖 1. Tech Breakthroughs (Gold):</strong> The #1 lever is <strong>proving conscious simulations can be built</strong>. The day humanity boots one, David Kipping’s non-spawner penalty vanishes and the odds surge past <strong>91%</strong> overnight!</div>
+          <div class="explorer-item"><strong>🔭 2. Stealth Physics Clues (Cyan):</strong> Next-gen telescopes (CMB-S4, LIGO O5, ELT 39m) and lab tests (Tom Campbell’s Quantum Eraser, Vopson’s Info-Mass) look for subtle clues that even a super-advanced holographic engine can’t hide!</div>
+          <div class="explorer-item try"><strong>🧪 Try This!</strong> Toggle switches one by one—or click <strong>“🔴 Full Red-Pill Breach”</strong> to watch the Reality Threat Gauge max out and unlock a badge!</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="preset-btn active" data-fmask="0">📍 Today (2026: 14.1%)</button>
+        <button class="preset-btn" data-fmask="3">🧪 2035 Tech Surge (Brain + Photonic)</button>
+        <button class="preset-btn" data-fmask="4">🤖 2045 Conscious Sim (91.6%)</button>
+        <button class="preset-btn" data-fmask="20">🌊 2045 Sim + LIGO O5 Echoes (99.7%)</button>
+        <button class="whatif-pill" data-fmask="255">🔴 Full Red-Pill Breach (All 8)</button>
+      </div>
+
+      <div class="future-hero">
+        <div class="future-dial">
+          <div class="threat-pill" id="fut-threat">BASE REALITY FAVORED</div>
+          <div class="big-prob" id="fut-median">14.1%</div>
+          <div class="ci-badge" id="fut-ci">95% CI: [0.6% – 45.9%]<br/>Shift vs 2026: +0.0 pp</div>
+          <div class="shift-pill" id="fut-bf">Future Physics Evidence: +0.0 nats (0.0σ)</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;justify-content:space-between;">
+          <canvas id="cv-future-hist" class="plot"></canvas>
+          <div class="verdict-banner real-ok" id="fut-verdict-banner" style="margin-top:0;">
+            <span id="fut-verdict">Toggle any future breakthrough below to run a live 50,000-world Rust Bayesian forecast…</span>
+            <span class="mono" id="fut-ms">— ms</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="future-grid" id="future-switches">
+        <button class="sw-card" data-bit="0">
+          <div>
+            <div class="sw-top"><span class="sw-cat">🤖 TECH LEVER</span><span class="sw-pill">OFF</span></div>
+            <div class="sw-title">🧠 Whole-Brain Emulation (Connectome)</div>
+            <div class="sw-desc">Simulating a full mouse → human connectome proves consciousness runs on digital hardware, raising f_interest &amp; feasibility.</div>
+          </div>
+        </button>
+        <button class="sw-card" data-bit="1">
+          <div>
+            <div class="sw-top"><span class="sw-cat">🤖 TECH LEVER</span><span class="sw-pill">OFF</span></div>
+            <div class="sw-title">💻 Reversible Photonic Lazy Engine (1000×)</div>
+            <div class="sw-desc">Reversible logic + lazy AI rendering cuts universe compute energy toward the Landauer limit, unlocking massive N_sim.</div>
+          </div>
+        </button>
+        <button class="sw-card" data-bit="2">
+          <div>
+            <div class="sw-top"><span class="sw-cat">🤖 KIPPING BREAKER</span><span class="sw-pill">OFF</span></div>
+            <div class="sw-title">🚀 First Conscious Universe Sim Booted (2045)</div>
+            <div class="sw-desc">The moment humanity spawns a conscious virtual world, Kipping’s non-spawner penalty disappears — single biggest probability jump!</div>
+          </div>
+        </button>
+        <button class="sw-card" data-bit="3">
+          <div>
+            <div class="sw-top"><span class="sw-cat phys">🔭 PHYSICS (+4.4 nats)</span><span class="sw-pill">OFF</span></div>
+            <div class="sw-title">🌌 CMB-S4 Matched Circles (3-Torus Box)</div>
+            <div class="sw-desc">Identical temperature circles on opposite sides of the sky prove our universe wraps around a finite 3-torus simulation box!</div>
+          </div>
+        </button>
+        <button class="sw-card" data-bit="4">
+          <div>
+            <div class="sw-top"><span class="sw-cat phys">🔭 PHYSICS (+3.6 nats)</span><span class="sw-pill">OFF</span></div>
+            <div class="sw-title">🌊 LIGO O5 / ET Catches R=0.04 Echoes</div>
+            <div class="sw-desc">Quieter gravitational-wave detectors spot repeating post-merger echoes bouncing off a discrete Planck-wall black-hole horizon!</div>
+          </div>
+        </button>
+        <button class="sw-card" data-bit="5">
+          <div>
+            <div class="sw-top"><span class="sw-cat phys">🔭 PHYSICS (+4.8 nats)</span><span class="sw-pill">OFF</span></div>
+            <div class="sw-title">👁️ Campbell Delayed-Choice Eraser (5σ)</div>
+            <div class="sw-desc">Irrevocably deleting unviewed which-way data restores interference — direct lab evidence for observer-driven lazy rendering!</div>
+          </div>
+        </button>
+        <button class="sw-card" data-bit="6">
+          <div>
+            <div class="sw-top"><span class="sw-cat phys">🔭 PHYSICS (+3.1 nats)</span><span class="sw-pill">OFF</span></div>
+            <div class="sw-title">✨ ELT 39m Confirms Δα/α Spatial Patch</div>
+            <div class="sw-desc">Next-gen 39-meter telescope confirms our Lab’s real 3.83σ Keck/VLT dipole as genuine variation in physics constant 1/137!</div>
+          </div>
+        </button>
+        <button class="sw-card" data-bit="7">
+          <div>
+            <div class="sw-top"><span class="sw-cat phys">🔭 PHYSICS (+3.9 nats)</span><span class="sw-pill">OFF</span></div>
+            <div class="sw-title">⚡ Vopson Info-Mass Annihilation Photon</div>
+            <div class="sw-desc">Lab detects tiny infrared photons matching Landauer bit-mass (m = kT ln 2 / c²), proving information is a physical mass-bearing state!</div>
+          </div>
+        </button>
+      </div>
     </section>
 
     <!-- =======================================================================
@@ -2476,10 +2661,127 @@
       runAlphaPanel(false);
       runWebPanel(false);
       runProbabilityEngine();
+      runFutureSwitchboard();
+    }
+
+    // =========================================================================
+    // V5.0 FUTURE DISCOVERY SWITCHBOARD & CROSS-APP ACHIEVEMENT BRIDGE
+    // =========================================================================
+    let futureMask = 0;
+    const sentLabBadges = new Set();
+    function notifyBadge(id) {
+      if (sentLabBadges.has(id)) return;
+      sentLabBadges.add(id);
+      if (IS_EMBEDDED && window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "unlockBadge", id }, "*");
+      } else {
+        try {
+          const k = "cosmic_runtime_rpg_v5";
+          const d = JSON.parse(localStorage.getItem(k) || '{"badges":[]}');
+          if (!d.badges.includes(id)) { d.badges.push(id); localStorage.setItem(k, JSON.stringify(d)); }
+        } catch (_) {}
+      }
+    }
+
+    function syncFutureSwitchCards() {
+      document.querySelectorAll("#future-switches .sw-card").forEach((card) => {
+        const bit = Number(card.getAttribute("data-bit"));
+        const on = (futureMask & (1 << bit)) !== 0;
+        card.classList.toggle("on", on);
+        const pill = card.querySelector(".sw-pill");
+        if (pill) pill.textContent = on ? "ON ✓" : "OFF";
+      });
+    }
+
+    function runFutureSwitchboard() {
+      if (!wasm) return;
+      syncFutureSwitchCards();
+      const lb = state.liveLogBf;
+      const baseNaive = (lb.fullsky + lb.ligo + lb.qrng + lb.alpha + lb.web) - 4.5 - 5.0;
+      const t0 = performance.now();
+      const rep = callWasmJson("run_future_switchboard", futureMask, 40000, baseNaive, state.seed);
+      const dt = performance.now() - t0;
+
+      document.getElementById("fut-median").textContent = `${(rep.posterior_median * 100).toFixed(1)}%`;
+      document.getElementById("fut-ci").innerHTML =
+        `95% CI: [${(rep.ci95_low * 100).toFixed(1)}% – ${(rep.ci95_high * 100).toFixed(1)}%]<br/>` +
+        `Shift vs 2026: ${rep.delta_pp >= 0 ? "+" : ""}${rep.delta_pp.toFixed(1)} pp`;
+      document.getElementById("fut-bf").textContent =
+        `Future Physics Evidence: +${rep.empirical_discovery_log_bf.toFixed(1)} nats (~${rep.equivalent_sigma.toFixed(1)}σ) • Kipping: ${rep.kipping_active ? "ON" : "BROKEN!"}`;
+      document.getElementById("fut-verdict").textContent = rep.verdict;
+      document.getElementById("fut-ms").textContent = `${dt.toFixed(1)} ms (WASM)`;
+
+      const pill = document.getElementById("fut-threat");
+      pill.textContent = rep.threat_level;
+      pill.className = "threat-pill " + (
+        rep.posterior_median >= 0.98 ? "confirmed" :
+        rep.posterior_median >= 0.85 ? "critical" :
+        rep.posterior_median >= 0.55 ? "favored" :
+        rep.posterior_median >= 0.25 ? "contested" : ""
+      );
+
+      if (rep.posterior_median >= 0.95) notifyBadge("red_pill_95");
+
+      // Draw Future Switchboard Posterior Histogram
+      const { ctx, w, h } = setupCanvas("cv-future-hist");
+      const pad = { l: 42, r: 16, t: 22, b: 30 };
+      drawAxes(ctx, pad, w, h, "Forecast P(We Are in a Simulation) %", "Density");
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const bins = rep.histogram;
+      let maxD = 0.01;
+      for (const [, d] of bins) if (d > maxD) maxD = d;
+      const bw = pw / bins.length;
+      const grad = ctx.createLinearGradient(pad.l, 0, w - pad.r, 0);
+      grad.addColorStop(0, "rgba(56, 189, 248, 0.78)");
+      grad.addColorStop(0.55, "rgba(167, 139, 250, 0.82)");
+      grad.addColorStop(1, "rgba(52, 211, 153, 0.92)");
+      ctx.fillStyle = grad;
+      bins.forEach(([, d], i) => {
+        const bh = (d / maxD) * ph * 0.92;
+        ctx.fillRect(pad.l + i * bw + 1, h - pad.b - bh, Math.max(2, bw - 2), bh);
+      });
+      // Today's 14.1% baseline line vs new median line
+      const xBase = pad.l + 0.141 * pw;
+      ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(xBase, pad.t); ctx.lineTo(xBase, h - pad.b); ctx.stroke(); ctx.restore();
+      const xMed = pad.l + rep.posterior_median * pw;
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(xMed, pad.t); ctx.lineTo(xMed, h - pad.b); ctx.stroke();
+      ctx.fillStyle = "#e2e8f0"; ctx.font = "10px ui-monospace, Menlo, monospace";
+      ctx.fillText("Gold Dashed = Today (14.1%) • White Line = Forecast Median", pad.l, 14);
+    }
+
+    function wireFutureAndBadges() {
+      const swGrid = document.getElementById("future-switches");
+      if (swGrid) {
+        swGrid.addEventListener("click", (e) => {
+          const card = e.target.closest(".sw-card[data-bit]");
+          if (!card) return;
+          const bit = Number(card.getAttribute("data-bit"));
+          futureMask ^= (1 << bit);
+          document.querySelectorAll("[data-fmask]").forEach(b => b.classList.remove("active"));
+          runFutureSwitchboard();
+        });
+      }
+      document.querySelectorAll("[data-fmask]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          futureMask = Number(btn.getAttribute("data-fmask"));
+          document.querySelectorAll("[data-fmask]").forEach(b => b.classList.toggle("active", b === btn));
+          runFutureSwitchboard();
+        });
+      });
+
+      // Lab Achievement Hooks
+      document.getElementById("ligo-inj-btn")?.addEventListener("click", () => notifyBadge("ligo_echo_tested"));
+      document.getElementById("qrng-glitch-btn")?.addEventListener("click", () => notifyBadge("fake_rng_caught"));
+      document.getElementById("bell-bits")?.addEventListener("input", (e) => {
+        if (Number(e.target.value) <= 4) notifyBadge("bell_broken");
+      });
     }
 
     async function boot() {
       wireControls();
+      wireFutureAndBadges();
       const badges = [
         document.getElementById("wasm-status"),
         document.getElementById("embed-wasm-status"),
@@ -2493,7 +2795,7 @@
         wasm = inst.instance;
         badges.forEach((b) => {
           b.className = "pill status-ok";
-          b.innerHTML = `<span class="dot"></span>RUST WASM v4 LIVE (${kb} KB)`;
+          b.innerHTML = `<span class="dot"></span>RUST WASM v5 LIVE (${kb} KB)`;
         });
         runAllReal();
         renderDetectorSuite();

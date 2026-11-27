@@ -441,4 +441,41 @@ mod tests {
         assert_eq!(web.pk_shells.len(), 12);
         assert!(web.to_json().starts_with('{'));
     }
+
+    #[test]
+    fn future_breakthrough_switchboard_escalates_from_baseline_to_red_pill() {
+        use crate::experiments::future_breakthroughs::run_future_breakthroughs;
+        let base = run_future_breakthroughs(0, 10_000, -10.99, 2026);
+        let sim2045 = run_future_breakthroughs(1 << 2, 10_000, -10.99, 2026);
+        let full = run_future_breakthroughs(0xff, 10_000, -10.99, 2026);
+        assert!(base.posterior_median < 0.25, "baseline should stay modest");
+        assert!(
+            sim2045.posterior_median > 0.75,
+            "breaking Kipping non-spawner penalty must surge P(Sim)"
+        );
+        assert!(
+            full.posterior_median > 0.98,
+            "all 8 breakthroughs must drive P(Sim) > 98%"
+        );
+        assert!(full.to_json().starts_with('{'));
+    }
+
+    #[test]
+    fn reality_sandbox_game_runs_lazy_culling_gc_and_breach_mechanics() {
+        use crate::experiments::reality_sandbox::SandboxEngine;
+        let mut eng = SandboxEngine::new(0, 20261127);
+        assert!(!eng.game_over);
+        for _ in 0..30 {
+            eng.step();
+        }
+        assert!(eng.lazy_compression > 1.5, "lazy culling should compress shards");
+        eng.trigger_gc_sweep();
+        assert!(eng.gc_reclaimed_total > 0);
+        eng.set_config(true, 4, 6, 0.35);
+        eng.fire_cosmic_rays(0.5, 0.5, 10);
+        assert!(eng.rays.iter().any(|r| r.snapped), "4-bit grid must snap cosmic rays");
+        eng.trigger_forced_breach();
+        assert!(eng.suspicion_sigma >= 5.0);
+        assert!(eng.to_json().starts_with('{'));
+    }
 }
