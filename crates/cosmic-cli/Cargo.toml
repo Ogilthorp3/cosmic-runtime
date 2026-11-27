@@ -1,0 +1,13 @@
+[package]
+name = "cosmic-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "crun — concise CLI and local server for the Cosmic Runtime simulation engine and 20-module AAA 3D Atlas."
+
+[[bin]]
+name = "crun"
+path = "src/main.rs"
+
+[dependencies]
+cosmic-core = { path = "../cosmic-core" }

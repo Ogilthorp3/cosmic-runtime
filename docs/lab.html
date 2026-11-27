@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Cosmic Runtime // Live Rust WASM Simulation Proof Lab</title>
+  <style>
+    :root {
+      --bg: #050814;
+      --bg-card: rgba(12, 18, 38, 0.82);
+      --bg-panel: rgba(9, 14, 30, 0.92);
+      --border: rgba(99, 179, 237, 0.18);
+      --border-hi: rgba(56, 189, 248, 0.45);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --gold: #f59e0b;
+      --violet: #a78bfa;
+      --rose: #fb7185;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: radial-gradient(circle at 20% 0%, #0d1636 0%, #050814 55%, #03050c 100%);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: rgba(5, 8, 20, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #38bdf8, #a78bfa, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .top-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--text);
+      text-decoration: none;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    }
+    .pill:hover { border-color: var(--border-hi); background: rgba(30, 41, 59, 0.9); }
+    .pill.primary {
+      border-color: rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+    }
+    .pill.status-ok {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      font-family: var(--mono);
+    }
+    .pill.status-err {
+      border-color: rgba(251, 113, 133, 0.6);
+      background: rgba(251, 113, 133, 0.14);
+      color: #fda4af;
+      font-family: var(--mono);
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    /* Layout */
+    .container { max-width: 1420px; margin: 0 auto; padding: 22px 20px 64px; }
+
+    .hero {
+      background: linear-gradient(145deg, rgba(16, 26, 54, 0.9), rgba(8, 12, 26, 0.92));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .hero-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .hero h1 { font-size: clamp(22px, 3vw, 32px); font-weight: 800; letter-spacing: -0.02em; }
+    .hero p { color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 820px; margin-top: 6px; }
+
+    /* Scenario Buttons */
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .mode-btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.78);
+      color: var(--text);
+      padding: 10px 15px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.18s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mode-btn:hover { border-color: var(--border-hi); transform: translateY(-1px); }
+    .mode-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(167, 139, 250, 0.22));
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.22);
+    }
+    .mode-btn.anomaly.active {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(251, 113, 133, 0.22));
+      border-color: var(--gold);
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.22);
+    }
+
+    /* Controls Strip */
+    .controls-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(5, 9, 22, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      margin-bottom: 18px;
+    }
+    .ctrl { display: flex; flex-direction: column; gap: 5px; }
+    .ctrl label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .ctrl label span { color: var(--cyan); font-family: var(--mono); }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+    .btn-action {
+      cursor: pointer;
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(56, 189, 248, 0.18));
+      color: #ecfdf5;
+      font-weight: 700;
+      font-size: 13px;
+      border-radius: 10px;
+      padding: 10px 14px;
+      transition: transform 0.12s, box-shadow 0.2s;
+    }
+    .btn-action:hover { box-shadow: 0 0 18px rgba(16, 185, 129, 0.35); transform: translateY(-1px); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: rgba(8, 13, 30, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; font-family: var(--mono); }
+
+    .verdict-banner {
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.78);
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+    .verdict-banner.strong { border-color: rgba(245, 158, 11, 0.65); background: rgba(245, 158, 11, 0.12); color: #fde68a; }
+    .verdict-banner.disfavored { border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.1); color: #bae6fd; }
+
+    /* Ledger Table */
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.12); }
+    th {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-size: 11px;
+    }
+    td { background: rgba(7, 11, 24, 0.6); }
+    .mono { font-family: var(--mono); }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .tag.emp { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .tag.arch { background: rgba(167, 139, 250, 0.16); color: #ddd6fe; border: 1px solid rgba(167, 139, 250, 0.35); }
+
+    /* Experiment Cards Grid */
+    .exp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 600px), 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .card-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .card h2 { font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .card-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .card-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      background: rgba(5, 9, 22, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    canvas.plot {
+      width: 100%;
+      height: 245px;
+      border-radius: 12px;
+      background: #040712;
+      border: 1px solid rgba(99, 179, 237, 0.16);
+      display: block;
+    }
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+    }
+    .metric {
+      background: rgba(5, 9, 22, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .metric .k { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric .v { font-family: var(--mono); font-size: 13.5px; font-weight: 700; margin-top: 2px; color: #f1f5f9; }
+
+    .pos { color: #34d399 !important; }
+    .warn { color: #fbbf24 !important; }
+    .neg { color: #38bdf8 !important; }
+    .bad { color: #fb7185 !important; }
+
+    footer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    footer a { color: var(--cyan); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">Cosmic Runtime // Rust WASM Proof Lab</div>
+      <div class="brand-sub">Pure-Rust Physics &amp; Simulation-Hypothesis Falsification Suite Running Live in Your Browser</div>
+    </div>
+    <div class="top-links">
+      <span id="wasm-status" class="pill status-ok"><span class="dot"></span>Loading Rust WASM…</span>
+      <a class="pill primary" href="index.html">🌌 20-Module 3D Atlas</a>
+      <a class="pill" href="https://github.com/Ogilthorp3/cosmic-runtime" target="_blank" rel="noopener">GitHub Repo</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Master Bayesian Dashboard -->
+    <section class="hero">
+      <div class="hero-head">
+        <div>
+          <h1>Empirical Simulation-Hypothesis Falsification Engine</h1>
+          <p>
+            Every Monte Carlo trial, Cooley–Tukey Radix-2 FFT, Simpson Raychaudhuri integral, HaPPY tensor-network erasure, and Bayesian likelihood ratio below is executed live by compiled <strong>Rust WebAssembly</strong> (<code>cosmic-core v1.0</code>, zero external crates). Toggle between <strong>Real-World Empirical Baseline</strong> and <strong>Synthetic 5σ Anomalies</strong> to test what actual proof—or falsification—of a computational universe looks like.
+          </p>
+        </div>
+      </div>
+
+      <div class="mode-bar">
+        <button class="mode-btn active" data-mode="0">🌍 Real-World Empirical Baseline (Auger + Holometer + Bell)</button>
+        <button class="mode-btn anomaly" data-mode="1">🧊 Inject Cubic-Lattice UHECR Anomaly (GZK O_h)</button>
+        <button class="mode-btn anomaly" data-mode="2">📡 Inject Holographic Shear + 4-Bit Bell Anomaly</button>
+      </div>
+
+      <div class="controls-row">
+        <div class="ctrl">
+          <label>Monte Carlo Sample Scale <span id="lbl-samples">10,000</span></label>
+          <input id="sl-samples" type="range" min="2000" max="30000" step="1000" value="10000" />
+        </div>
+        <div class="ctrl">
+          <label>Your Prior P(H_sim) <span id="lbl-prior">25%</span></label>
+          <input id="sl-prior" type="range" min="1" max="90" step="1" value="25" />
+        </div>
+        <div class="ctrl">
+          <label>Universe Seed <span id="lbl-seed">20261126</span></label>
+          <button id="btn-reroll" class="btn-action">🎲 Re-Roll Seed &amp; Run Rust Suite</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Combined Empirical ln(B₁₀)</div>
+          <div class="kpi-val" id="kpi-logbf">—</div>
+          <div class="kpi-sub" id="kpi-sigma">Equivalent σ: —</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Posterior P(H_sim | D) (Your Prior)</div>
+          <div class="kpi-val" id="kpi-post-user">—</div>
+          <div class="kpi-sub" id="kpi-post-others">Skeptical(1%): — | Bostrom(80%): —</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Compiled Rust WASM Runtime</div>
+          <div class="kpi-val pos" id="kpi-ms">—</div>
+          <div class="kpi-sub">Native wasm32-unknown-unknown • 0 deps</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Lazy-Universe Compute Compression</div>
+          <div class="kpi-val" id="kpi-comp">—</div>
+          <div class="kpi-sub" id="kpi-r2">GR Schwarzschild Dilation R²: —</div>
+        </div>
+      </div>
+
+      <div id="verdict-banner" class="verdict-banner disfavored">
+        <span id="verdict-text">Initializing Rust WebAssembly engine…</span>
+        <span class="mono" id="verdict-mode">MODE: —</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Channel</th>
+              <th>Type</th>
+              <th>Measured Observable</th>
+              <th>ln(B₁₀)</th>
+              <th>|z|</th>
+              <th>Verdict &amp; Next-Gen Requirement</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6 Interactive Experiment Panels -->
+    <section class="exp-grid">
+      <!-- 1. GZK UHECR Lattice Anisotropy -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-num">Experiment 01 // Beane–Davoudi–Savage (arXiv:1210.1847)</div>
+            <h2>UHECR Cubic-Lattice Sky Anisotropy (GZK C₄)</h2>
+          </div>
+          <span class="tag emp">Empirical Test</span>
+        </div>
+        <p class="card-desc">
+          Simulates ultra-high-energy cosmic rays (&gt;50 EeV) propagating through the CMB. A cubic spacetime grid breaks rotational SO(3) symmetry to octahedral O_h, biasing arrival directions in the cubic invariant K₄ = nₓ⁴ + nᵧ⁴ + n_z⁴ (isotropic mean 0.60000).
+        </p>
+        <div class="card-controls">
+          <div class="ctrl">
+            <label>Cosmic Rays N <span id="gzk-n-lbl">10,000</span></label>
+            <input id="gzk-n" type="range" min="1000" max="50000" step="1000" value="10000" />
+          </div>
+          <div class="ctrl">
+            <label>Lattice Coupling η <span id="gzk-eta-lbl">0.00</span></label>
+            <input id="gzk-eta" type="range" min="0" max="0.80" step="0.02" value="0.00" />
+          </div>
+        </div>
+        <canvas id="cv-gzk" class="plot"></canvas>
+        <div class="metrics-strip" id="m-gzk"></div>
+      </article>
+
+      <!-- 2. Bell-CHSH & Campbell Lazy Rendering -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-num">Experiment 02 // ER=EPR Heap vs. LHV &amp; Precision Bounds</div>
+            <h2>Bell–CHSH Convergence &amp; Lazy Duality (V² + D² ≤ 1)</h2>
+          </div>
+          <span class="tag emp">Empirical Test</span>
+        </div>
+        <p class="card-desc">
+          Runs live CHSH trials comparing a classical Local Hidden Variable engine (|S| ≤ 2), our Non-Spatial ER=EPR Heap (S → 2√2 ≈ 2.8284 with zero FTL spatial packets), and a finite-bit quantized angular runtime rotated off-axis by 0.137 rad.
+        </p>
+        <div class="card-controls">
+          <div class="ctrl">
+            <label>Pairs / Setting <span id="bell-n-lbl">5,000</span></label>
+            <input id="bell-n" type="range" min="500" max="20000" step="500" value="5000" />
+          </div>
+          <div class="ctrl">
+            <label>Angular Precision Bits <span id="bell-bits-lbl">24 bit</span></label>
+            <input id="bell-bits" type="range" min="2" max="24" step="1" value="24" />
+          </div>
+        </div>
+        <canvas id="cv-bell" class="plot"></canvas>
+        <div class="metrics-strip" id="m-bell"></div>
+      </article>
+
+      <!-- 3. Hogan Holographic Interferometer FFT -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-num">Experiment 03 // Fermilab Holometer &amp; QUEST/GQuEST</div>
+            <h2>Holographic Shear Cross-PSD (Pure-Rust Radix-2 FFT)</h2>
+          </div>
+          <span class="tag emp">Empirical Test</span>
+        </div>
+        <p class="card-desc">
+          Cross-correlates two co-located Michelson interferometers via Welch-averaged 512-point Cooley–Tukey FFTs. Uncorrelated quantum shot noise cancels out, exposing shared Planck-scale causal-diamond jitter below f_c = c / (2L).
+        </p>
+        <div class="card-controls">
+          <div class="ctrl">
+            <label>Arm Length L <span id="holo-l-lbl">40 m</span></label>
+            <input id="holo-l" type="range" min="10" max="200" step="10" value="40" />
+          </div>
+          <div class="ctrl">
+            <label>Holo Shear α <span id="holo-a-lbl">0.00</span></label>
+            <input id="holo-a" type="range" min="0" max="1.20" step="0.05" value="0.00" />
+          </div>
+          <div class="ctrl">
+            <label>FFT Frames <span id="holo-s-lbl">96</span></label>
+            <input id="holo-s" type="range" min="16" max="192" step="16" value="96" />
+          </div>
+        </div>
+        <canvas id="cv-holo" class="plot"></canvas>
+        <div class="metrics-strip" id="m-holo"></div>
+      </article>
+
+      <!-- 4. Chandrasekaran Null-Cone Causal Diamond -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-num">Experiment 04 // Chandrasekaran (arXiv:2611.34924, Nov 2026)</div>
+            <h2>Type I Null-Cone Causal Diamond &amp; Li₂ Graviton Loops</h2>
+          </div>
+          <span class="tag arch">Architecture</span>
+        </div>
+        <p class="card-desc">
+          Computes Simpson-integrated Raychaudhuri shear focusing Ξ, intrinsic clock delay ū*, finite Type I Hilbert space admission bound ℓ(D), Sen’s (106/45) ln(s) one-loop black hole entropy, and the convergent Li₂(e^{-2i/s})/(2s²) graviton pair spiral.
+        </p>
+        <div class="card-controls">
+          <div class="ctrl">
+            <label>Corner Area s <span id="dia-s-lbl">256</span></label>
+            <input id="dia-s" type="range" min="16" max="1024" step="16" value="256" />
+          </div>
+          <div class="ctrl">
+            <label>Shear σ² <span id="dia-sh-lbl">2.2</span></label>
+            <input id="dia-sh" type="range" min="0" max="8.0" step="0.2" value="2.2" />
+          </div>
+          <div class="ctrl">
+            <label>Max Clock ℓ(D) <span id="dia-l-lbl">10.5</span></label>
+            <input id="dia-l" type="range" min="4" max="20" step="0.5" value="10.5" />
+          </div>
+        </div>
+        <canvas id="cv-dia" class="plot"></canvas>
+        <div class="metrics-strip" id="m-dia"></div>
+      </article>
+
+      <!-- 5. Adinkra [8,4,4] & HaPPY [[5,1,3]] QECC -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-num">Experiment 05 // Gates Adinkras &amp; HaPPY Holographic QECC</div>
+            <h2>[8,4,4] Doubly-Even Code &amp; Bulk Erasure Phase Transition</h2>
+          </div>
+          <span class="tag arch">Architecture</span>
+        </div>
+        <p class="card-desc">
+          Exhaustively verifies the [8,4,4] Extended Hamming doubly-even self-dual Adinkra code and traces bulk logical qubit reconstruction in a recursive HaPPY [[5,1,3]] holographic perfect-tensor tree—revealing the sharp entanglement-wedge cliff at p_c = 0.50.
+        </p>
+        <div class="card-controls">
+          <div class="ctrl">
+            <label>HaPPY Depth <span id="qecc-d-lbl">3 (125 qubits)</span></label>
+            <input id="qecc-d" type="range" min="2" max="4" step="1" value="3" />
+          </div>
+          <div class="ctrl">
+            <label>Trials / Point <span id="qecc-t-lbl">600</span></label>
+            <input id="qecc-t" type="range" min="200" max="1500" step="100" value="600" />
+          </div>
+        </div>
+        <canvas id="cv-qecc" class="plot"></canvas>
+        <div class="metrics-strip" id="m-qecc"></div>
+      </article>
+
+      <!-- 6. 3D Lazy Universe, Infodynamics GC & Schwarzschild Dilation -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-num">Experiment 06 // Lazy Thunks, Landauer Heat &amp; GR Dilation</div>
+            <h2>3D Lazy-Shard Engine &amp; Schwarzschild Throttling Fit</h2>
+          </div>
+          <span class="tag arch">Architecture</span>
+        </div>
+        <p class="card-desc">
+          Evolves an N³ 3D spatial shard universe where unobserved voxels remain cheap 64-bit Lazy Thunks, observer frustums commit classical mipmaps, central overload collapses into a Bekenstein–Hawking horizon, and CPU clock throttling tracks GR √(1 − r_s/r).
+        </p>
+        <div class="card-controls">
+          <div class="ctrl">
+            <label>3D Grid Dim <span id="info-d-lbl">8³ (512 shards)</span></label>
+            <input id="info-d" type="range" min="4" max="12" step="1" value="8" />
+          </div>
+          <div class="ctrl">
+            <label>Evolution Ticks <span id="info-s-lbl">36</span></label>
+            <input id="info-s" type="range" min="16" max="96" step="4" value="36" />
+          </div>
+        </div>
+        <canvas id="cv-info" class="plot"></canvas>
+        <div class="metrics-strip" id="m-info"></div>
+      </article>
+    </section>
+
+    <footer>
+      Built with <strong>Cosmic Runtime v1.0</strong> (pure-stdlib Rust + WebAssembly + Three.js).
+      Source &amp; native CLI (<code>cargo run --release --bin crun -- prove</code>):
+      <a href="https://github.com/Ogilthorp3/cosmic-runtime" target="_blank" rel="noopener">github.com/Ogilthorp3/cosmic-runtime</a>
+    </footer>
+  </main>
+
+  <script>
+  (() => {
+    let wasm = null;
+    const decoder = new TextDecoder("utf-8");
+
+    const state = {
+      mode: 0,
+      samples: 10000,
+      prior: 0.25,
+      seed: 20261126,
+    };
+
+    function callWasmJson(fnName, ...args) {
+      const packed = wasm.exports[fnName](...args);
+      const ptr = Number((packed >> 32n) & 0xffffffffn);
+      const len = Number(packed & 0xffffffffn);
+      const bytes = new Uint8Array(wasm.exports.memory.buffer, ptr, len);
+      const text = decoder.decode(bytes);
+      wasm.exports.wasm_free(ptr, len);
+      return JSON.parse(text);
+    }
+
+    function setupCanvas(id) {
+      const cv = document.getElementById(id);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = cv.getBoundingClientRect();
+      const w = Math.max(300, Math.round(rect.width));
+      const h = Math.max(200, Math.round(rect.height));
+      if (cv.width !== w * dpr || cv.height !== h * dpr) {
+        cv.width = w * dpr;
+        cv.height = h * dpr;
+      }
+      const ctx = cv.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      return { ctx, w, h };
+    }
+
+    function drawAxes(ctx, pad, w, h, xLabel, yLabel) {
+      ctx.strokeStyle = "rgba(148,163,184,0.18)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.t + (h - pad.t - pad.b) * (i / 4);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      }
+      ctx.strokeStyle = "rgba(148,163,184,0.4)";
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t);
+      ctx.lineTo(pad.l, h - pad.b);
+      ctx.lineTo(w - pad.r, h - pad.b);
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px ui-monospace, Menlo, monospace";
+      if (xLabel) ctx.fillText(xLabel, w / 2 - ctx.measureText(xLabel).width / 2, h - 6);
+      if (yLabel) {
+        ctx.save();
+        ctx.translate(12, h / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText(yLabel, -ctx.measureText(yLabel).width / 2, 0);
+        ctx.restore();
+      }
+    }
+
+    function renderMetrics(elId, pairs) {
+      const el = document.getElementById(elId);
+      el.innerHTML = pairs.map(([k, v, cls]) =>
+        `<div class="metric"><div class="k">${k}</div><div class="v ${cls || ''}">${v}</div></div>`
+      ).join("");
+    }
+
+    // 1. GZK Sky Map
+    function drawGzk(data) {
+      const { ctx, w, h } = setupCanvas("cv-gzk");
+      const pad = { l: 40, r: 16, t: 22, b: 24 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      // Mollweide-like elliptical sky boundary
+      const cx = pad.l + pw / 2;
+      const cy = pad.t + ph / 2;
+      const rx = pw * 0.48;
+      const ry = ph * 0.46;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+      ctx.stroke();
+
+      // Graticule lines
+      ctx.strokeStyle = "rgba(148,163,184,0.12)";
+      for (const lat of [-60, -30, 0, 30, 60]) {
+        const y = cy - (lat / 90) * ry;
+        const halfW = rx * Math.cos((lat * Math.PI) / 180);
+        ctx.beginPath(); ctx.moveTo(cx - halfW, y); ctx.lineTo(cx + halfW, y); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.moveTo(cx, cy - ry); ctx.lineTo(cx, cy + ry); ctx.stroke();
+
+      // Plot UHECR arrival events color-coded by K4 (cubic axis = gold/rose, diagonal = cyan)
+      for (const [ra, dec, energy, k4] of data.sky_sample) {
+        const lon = ((ra - 180) / 180) * Math.PI;
+        const lat = (dec / 90) * (Math.PI / 2);
+        const x = cx + (lon / Math.PI) * rx * Math.cos(lat);
+        const y = cy - (lat / (Math.PI / 2)) * ry;
+        const t = Math.max(0, Math.min(1, (k4 - 0.333) / 0.667));
+        const r = Math.round(56 + t * 195);
+        const g = Math.round(189 - t * 75);
+        const b = Math.round(248 - t * 180);
+        const rad = Math.min(4.2, 1.8 + Math.log10(Math.max(50, energy) / 40) * 2.2);
+        ctx.fillStyle = `rgba(${r},${g},${b},0.85)`;
+        ctx.beginPath();
+        ctx.arc(x, y, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px ui-monospace, Menlo, monospace";
+      ctx.fillText("Celestial Sky (RA/Dec) • Cyan = Diagonal [1,1,1] • Gold/Red = Cubic Axis [1,0,0]", 14, 15);
+      ctx.fillText(`Z(C₄) = ${data.z_score_c4 >= 0 ? '+' : ''}${data.z_score_c4.toFixed(2)}σ`, w - 122, 15);
+
+      const zCls = Math.abs(data.z_score_c4) >= 5 ? "warn" : "neg";
+      renderMetrics("m-gzk", [
+        ["Mean K₄ (Iso=0.6)", data.mean_k4.toFixed(5), zCls],
+        ["Z-Score (C₄)", `${data.z_score_c4 >= 0 ? '+' : ''}${data.z_score_c4.toFixed(2)}σ`, zCls],
+        ["ln(B₁₀)", `${data.log_bayes_factor >= 0 ? '+' : ''}${data.log_bayes_factor.toFixed(2)}`, data.log_bayes_factor > 3 ? "warn" : "neg"],
+        ["Implied Scale a", `${data.implied_lattice_scale_m.toExponential(2)} m`, ""],
+        ["5σ Min Events", data.five_sigma_min_events > 1e9 ? ">10⁹" : data.five_sigma_min_events.toLocaleString(), ""],
+      ]);
+    }
+
+    // 2. Bell-CHSH & Lazy Rendering
+    function drawBell(data) {
+      const { ctx, w, h } = setupCanvas("cv-bell");
+      const split = Math.round(w * 0.60);
+      const pad = { l: 42, r: 12, t: 22, b: 26 };
+
+      // Left: CHSH S convergence
+      drawAxes(ctx, pad, split, h, "Total Entangled Pairs", "CHSH |S|");
+      const pw = split - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+      const yOf = (s) => pad.t + ph * (1 - (Math.max(1.0, Math.min(3.2, s)) - 1.0) / 2.2);
+
+      // Reference lines: Bell=2.0, Tsirelson=2.8284
+      for (const [val, label, col] of [[2.0, "Bell Bound = 2.0", "#fb7185"], [2.8284, "Tsirelson = 2√2", "#34d399"]]) {
+        const y = yOf(val);
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = col;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(split - pad.r, y); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = col;
+        ctx.font = "10px ui-monospace, Menlo, monospace";
+        ctx.fillText(label, pad.l + 4, y - 4);
+      }
+
+      const trace = data.convergence_trace;
+      const maxN = trace[trace.length - 1][0] || 1;
+      const plotLine = (colIdx, color, width = 2) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        trace.forEach((pt, idx) => {
+          const x = pad.l + (pt[0] / maxN) * pw;
+          const y = yOf(pt[colIdx]);
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      };
+      plotLine(1, "#fb7185", 1.8); // LHV
+      plotLine(2, "#34d399", 2.2); // ER=EPR Heap
+      plotLine(3, "#f59e0b", 1.8); // Quantized
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "10.5px ui-monospace, Menlo, monospace";
+      ctx.fillText("Green=ER=EPR Heap • Gold=Quantized • Red=LHV", pad.l, 14);
+
+      // Right: Campbell Delayed-Choice Duality (V vs D)
+      const rPad = { l: split + 34, r: 16, t: 22, b: 26 };
+      const rw = w - rPad.l - rPad.r;
+      const rh = h - rPad.t - rPad.b;
+      ctx.strokeStyle = "rgba(148,163,184,0.35)";
+      ctx.beginPath();
+      ctx.moveTo(rPad.l, rPad.t);
+      ctx.lineTo(rPad.l, h - rPad.b);
+      ctx.lineTo(w - rPad.r, h - rPad.b);
+      ctx.stroke();
+
+      const dual = data.lazy_duality_curve;
+      // Visibility V (cyan) & Distinguishability D (violet)
+      for (const [ci, col] of [[1, "#38bdf8"], [2, "#a78bfa"]]) {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        dual.forEach((pt, i) => {
+          const x = rPad.l + pt[0] * rw;
+          const y = rPad.t + (1 - pt[ci]) * rh;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "10.5px ui-monospace, Menlo, monospace";
+      ctx.fillText("Lazy Duality V(cyan) vs D(violet)", rPad.l, 14);
+      ctx.fillText("Detector Coupling κ", rPad.l + rw / 2 - 52, h - 6);
+
+      const qCls = Math.abs(data.quant_deviation_z) >= 5 ? "warn" : "pos";
+      renderMetrics("m-bell", [
+        ["LHV Classical |S|", data.lhv_s.toFixed(4), "bad"],
+        ["ER=EPR Heap |S|", data.epr_heap_s.toFixed(4), "pos"],
+        [`Quant (${data.angle_quant_bits}b) |S|`, data.quantized_s.toFixed(4), qCls],
+        ["Quant ΔZ", `${data.quant_deviation_z >= 0 ? '+' : ''}${data.quant_deviation_z.toFixed(2)}σ`, qCls],
+        ["No-Signaling Bias", data.no_signaling_bias.toFixed(4), "neg"],
+      ]);
+    }
+
+    // 3. Holometer Cross-PSD FFT
+    function drawHolometer(data) {
+      const { ctx, w, h } = setupCanvas("cv-holo");
+      const pad = { l: 48, r: 16, t: 22, b: 26 };
+      drawAxes(ctx, pad, w, h, "Frequency (MHz)", "Cross-PSD");
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const bins = data.spectrum_bins;
+      const maxF = bins[bins.length - 1][0] || 1;
+      let maxY = 0.55;
+      let minY = -0.15;
+      for (const [, c, t] of bins) {
+        if (c > maxY) maxY = c * 1.15;
+        if (t > maxY) maxY = t * 1.15;
+        if (c < minY) minY = c * 1.15;
+      }
+      const xOf = (f) => pad.l + (f / maxF) * pw;
+      const yOf = (v) => pad.t + ph * (1 - (v - minY) / (maxY - minY));
+
+      // Zero baseline
+      ctx.strokeStyle = "rgba(148,163,184,0.35)";
+      ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(w - pad.r, yOf(0)); ctx.stroke();
+
+      // Light-crossing cutoff f_c = c/(2L)
+      const xFc = xOf(data.light_crossing_mhz);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "#f59e0b";
+      ctx.beginPath(); ctx.moveTo(xFc, pad.t); ctx.lineTo(xFc, h - pad.b); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "10.5px ui-monospace, Menlo, monospace";
+      ctx.fillText(`f_c = ${data.light_crossing_mhz.toFixed(2)} MHz`, xFc + 5, pad.t + 12);
+
+      // Theoretical Hogan template
+      ctx.strokeStyle = "rgba(167, 139, 250, 0.7)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      bins.forEach(([f, , tpl], i) => {
+        const x = xOf(f), y = yOf(tpl);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Measured Rust FFT Cross-PSD
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      bins.forEach(([f, c], i) => {
+        const x = xOf(f), y = yOf(c);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "10.5px ui-monospace, Menlo, monospace";
+      ctx.fillText("Cyan = Measured Welch Cross-PSD • Violet = Hogan Template", pad.l, 14);
+
+      const sCls = data.snr_sigma >= 5 ? "warn" : "neg";
+      renderMetrics("m-holo", [
+        ["In-Band Cross-PSD", `${data.mean_inband_cross_psd >= 0 ? '+' : ''}${data.mean_inband_cross_psd.toFixed(4)}`, sCls],
+        ["SNR (σ)", `${data.snr_sigma >= 0 ? '+' : ''}${data.snr_sigma.toFixed(2)}σ`, sCls],
+        ["Peak Coherence γ²", data.peak_coherence.toFixed(4), ""],
+        ["ln(B₁₀)", `${data.log_bayes_factor >= 0 ? '+' : ''}${data.log_bayes_factor.toFixed(2)}`, data.log_bayes_factor > 3 ? "warn" : "neg"],
+        ["Cutoff f_c", `${data.light_crossing_mhz.toFixed(2)} MHz`, ""],
+      ]);
+    }
+
+    // 4. Null-Cone Causal Diamond
+    function drawDiamond(data) {
+      const { ctx, w, h } = setupCanvas("cv-dia");
+      const split = Math.round(w * 0.56);
+      const pad = { l: 44, r: 12, t: 22, b: 26 };
+
+      // Left: Raychaudhuri Shear Clock Delay Curve vs Bound
+      drawAxes(ctx, pad, split, h, "Shear σ²", "Clock ū*");
+      const pw = split - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+      const curve = data.shear_curve;
+      const maxSh = curve[curve.length - 1][0] || 10;
+      const maxClk = Math.max(data.max_clock_bound * 1.6, curve[curve.length - 1][1]);
+
+      const xOf = (sh) => pad.l + (sh / maxSh) * pw;
+      const yOf = (c) => pad.t + ph * (1 - Math.min(c, maxClk) / maxClk);
+
+      // Admission bound line l(D)
+      const yBound = yOf(data.max_clock_bound);
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = "#fb7185";
+      ctx.beginPath(); ctx.moveTo(pad.l, yBound); ctx.lineTo(split - pad.r, yBound); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = "#fda4af";
+      ctx.font = "10px ui-monospace, Menlo, monospace";
+      ctx.fillText(`Projector Bound ℓ(D)=${data.max_clock_bound.toFixed(1)}`, pad.l + 4, yBound - 4);
+
+      // Curve
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      curve.forEach(([sh, c], i) => {
+        const x = xOf(sh), y = yOf(c);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Current marker
+      const curX = xOf(data.shear_sq);
+      const curY = yOf(data.clock_constant);
+      ctx.fillStyle = data.admitted ? "#34d399" : "#fb7185";
+      ctx.beginPath(); ctx.arc(curX, curY, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText("Raychaudhuri Shear Clock Delay", pad.l, 14);
+
+      // Right: Complex Li_2(e^{-2i/s}) / (2s^2) Spiral
+      const cx = split + (w - split) / 2;
+      const cy = h / 2 + 6;
+      const rad = Math.min((w - split) * 0.40, h * 0.38);
+      ctx.strokeStyle = "rgba(148,163,184,0.22)";
+      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - rad, cy); ctx.lineTo(cx + rad, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy - rad); ctx.lineTo(cx, cy + rad); ctx.stroke();
+
+      const pts = data.spiral_points;
+      let maxMag = 1e-9;
+      for (const [, re, im] of pts) {
+        const m = Math.hypot(re, im);
+        if (m > maxMag) maxMag = m;
+      }
+      ctx.strokeStyle = "#a78bfa";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      pts.forEach(([, re, im], i) => {
+        // Log-scaled radius so both small and large s are clearly visible
+        const mag = Math.hypot(re, im);
+        const rScaled = (Math.log10(1 + (mag / maxMag) * 99) / 2) * rad;
+        const ang = Math.atan2(im, re);
+        const x = cx + Math.cos(ang) * rScaled;
+        const y = cy - Math.sin(ang) * rScaled;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "10.5px ui-monospace, Menlo, monospace";
+      ctx.fillText("Li₂(e^{-2i/s})/(2s²) Complex Spiral", split + 12, 14);
+
+      renderMetrics("m-dia", [
+        ["Clock ū* (Const)", data.clock_constant.toFixed(3), data.admitted ? "pos" : "bad"],
+        ["GW Burst / Chirp", `${data.clock_burst.toFixed(2)} / ${data.clock_chirp.toFixed(2)}`, ""],
+        ["Projector P_D", data.admitted ? "ADMITTED (Type I)" : "PROJECTED OUT", data.admitted ? "pos" : "bad"],
+        ["1-Loop S (106/45)", data.one_loop_entropy.toFixed(2), "neg"],
+        ["ER=EPR Residual", data.er_epr_residual.toExponential(1), "pos"],
+      ]);
+    }
+
+    // 5. QECC Adinkra & HaPPY Erasure Threshold
+    function drawQecc(data) {
+      const { ctx, w, h } = setupCanvas("cv-qecc");
+      const pad = { l: 46, r: 16, t: 22, b: 26 };
+      drawAxes(ctx, pad, w, h, "Boundary Erasure Probability p", "Bulk Fidelity");
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+      const xOf = (p) => pad.l + p * pw;
+      const yOf = (f) => pad.t + (1 - f) * ph;
+
+      // Critical threshold p_c = 0.5
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "#f59e0b";
+      ctx.beginPath(); ctx.moveTo(xOf(0.5), pad.t); ctx.lineTo(xOf(0.5), h - pad.b); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "10.5px ui-monospace, Menlo, monospace";
+      ctx.fillText("Entanglement Wedge Cliff p_c = 0.50", xOf(0.5) + 6, pad.t + 14);
+
+      // Uncoded baseline (1 - p)
+      ctx.strokeStyle = "rgba(148,163,184,0.5)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      data.erasure_curve.forEach(([p, , u], i) => {
+        if (i === 0) ctx.moveTo(xOf(p), yOf(u)); else ctx.lineTo(xOf(p), yOf(u));
+      });
+      ctx.stroke();
+
+      // HaPPY [[5,1,3]] curve
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      data.erasure_curve.forEach(([p, fid], i) => {
+        if (i === 0) ctx.moveTo(xOf(p), yOf(fid)); else ctx.lineTo(xOf(p), yOf(fid));
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "10.5px ui-monospace, Menlo, monospace";
+      ctx.fillText(`Green = HaPPY [[5,1,3]] (${data.happy_boundary_qubits} boundary qubits) • Gray = Uncoded`, pad.l, 14);
+
+      renderMetrics("m-qecc", [
+        ["e₈ Self-Dual", data.adinkra_self_dual_verified ? "VERIFIED" : "FAIL", "pos"],
+        ["1-Bit Recovery", `${(data.adinkra_single_bit_recovery_rate * 100).toFixed(1)}%`, "pos"],
+        ["2-Bit Detect", `${(data.adinkra_double_bit_detect_rate * 100).toFixed(1)}%`, "pos"],
+        ["HaPPY p_c", data.critical_erasure_threshold_p.toFixed(3), "warn"],
+        ["Fid @ 35% / 65%", `${(data.fidelity_at_p35*100).toFixed(0)}% / ${(data.fidelity_at_p65*100).toFixed(0)}%`, "neg"],
+      ]);
+    }
+
+    // 6. Infodynamics & Schwarzschild Dilation
+    function drawInfo(data) {
+      const { ctx, w, h } = setupCanvas("cv-info");
+      const split = Math.round(w * 0.52);
+      const pad = { l: 44, r: 12, t: 22, b: 26 };
+
+      // Left: Runtime Clock Rate vs Exact GR Schwarzschild Dilation
+      drawAxes(ctx, pad, split, h, "Radius r / r_s", "Clock Rate");
+      const pw = split - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+      const dil = data.dilation_curve;
+      const maxR = dil[dil.length - 1][0] || 10;
+      const xOf = (r) => pad.l + ((r - 1.0) / (maxR - 1.0)) * pw;
+      const yOf = (v) => pad.t + (1 - v) * ph;
+
+      // Exact GR sqrt(1 - r_s/r)
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      dil.forEach(([r, , gr], i) => {
+        if (i === 0) ctx.moveTo(xOf(r), yOf(gr)); else ctx.lineTo(xOf(r), yOf(gr));
+      });
+      ctx.stroke();
+
+      // Simulator CPU throttling
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      dil.forEach(([r, sim], i) => {
+        if (i === 0) ctx.moveTo(xOf(r), yOf(sim)); else ctx.lineTo(xOf(r), yOf(sim));
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "10.5px ui-monospace, Menlo, monospace";
+      ctx.fillText(`Gold=GR √(1-r_s/r) • Cyan=CPU Throttle`, pad.l, 14);
+
+      // Right: Active Bits & Shannon Entropy over Ticks
+      const rPad = { l: split + 40, r: 14, t: 22, b: 26 };
+      const rw = w - rPad.l - rPad.r;
+      const rh = h - rPad.t - rPad.b;
+      drawAxes(ctx, rPad, w, h, "Simulation Tick", "Active Bits");
+
+      const tl = data.timeline;
+      const maxBits = Math.max(...tl.map(x => x[1]), 1);
+      const maxH = Math.max(...tl.map(x => x[2]), 0.5);
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      tl.forEach(([st, bits], i) => {
+        const x = rPad.l + (i / Math.max(1, tl.length - 1)) * rw;
+        const y = rPad.t + (1 - bits / maxBits) * rh;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.strokeStyle = "#a78bfa";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      tl.forEach(([st, , hVal], i) => {
+        const x = rPad.l + (i / Math.max(1, tl.length - 1)) * rw;
+        const y = rPad.t + (1 - hVal / maxH) * rh;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "10.5px ui-monospace, Menlo, monospace";
+      ctx.fillText("Green=Active Bits • Violet=Shannon H", rPad.l, 14);
+
+      renderMetrics("m-info", [
+        ["Lazy Compression", `${data.compression_ratio.toFixed(1)}×`, "pos"],
+        ["GR Dilation R²", data.schwarzschild_r_squared.toFixed(4), "pos"],
+        ["Horizons Formed", `${data.black_holes_formed}`, "warn"],
+        ["GC Reclaimed", `${data.total_gc_reclaimed_bits} b`, "neg"],
+        ["Landauer Heat", `${data.cumulative_landauer_heat_kt.toFixed(0)} kT`, ""],
+      ]);
+    }
+
+    function renderFullSuite() {
+      if (!wasm) return;
+      const t0 = performance.now();
+      const rep = callWasmJson("run_full_suite", state.mode, state.samples, state.prior, state.seed);
+      const dt = performance.now() - t0;
+
+      // Sync individual sliders to scenario parameters
+      document.getElementById("gzk-n").value = rep.gzk.events_simulated;
+      document.getElementById("gzk-n-lbl").textContent = rep.gzk.events_simulated.toLocaleString();
+      document.getElementById("gzk-eta").value = rep.gzk.lattice_coupling_eta.toFixed(2);
+      document.getElementById("gzk-eta-lbl").textContent = rep.gzk.lattice_coupling_eta.toFixed(2);
+
+      document.getElementById("bell-n").value = rep.bell.trials_per_setting;
+      document.getElementById("bell-n-lbl").textContent = rep.bell.trials_per_setting.toLocaleString();
+      document.getElementById("bell-bits").value = rep.bell.angle_quant_bits;
+      document.getElementById("bell-bits-lbl").textContent = `${rep.bell.angle_quant_bits} bit`;
+
+      document.getElementById("holo-a").value = rep.holometer.holo_amplitude.toFixed(2);
+      document.getElementById("holo-a-lbl").textContent = rep.holometer.holo_amplitude.toFixed(2);
+
+      // Update Hero KPIs
+      const bfEl = document.getElementById("kpi-logbf");
+      bfEl.textContent = `${rep.total_empirical_log_bf >= 0 ? '+' : ''}${rep.total_empirical_log_bf.toFixed(2)}`;
+      bfEl.className = "kpi-val " + (rep.total_empirical_log_bf >= 12.5 ? "warn" : rep.total_empirical_log_bf > 0 ? "pos" : "neg");
+      document.getElementById("kpi-sigma").textContent = `Equivalent σ: ${rep.equivalent_sigma >= 0 ? '+' : ''}${rep.equivalent_sigma.toFixed(2)}σ`;
+
+      const postEl = document.getElementById("kpi-post-user");
+      postEl.textContent = `${(rep.posterior_user_prior * 100).toFixed(2)}%`;
+      postEl.className = "kpi-val " + (rep.posterior_user_prior > 0.9 ? "warn" : "neg");
+      document.getElementById("kpi-post-others").textContent =
+        `Skeptical(1%): ${(rep.posterior_skeptical_1pct * 100).toFixed(2)}% | Bostrom(80%): ${(rep.posterior_bostrom_80pct * 100).toFixed(2)}%`;
+
+      document.getElementById("kpi-ms").textContent = `${dt.toFixed(1)} ms`;
+      document.getElementById("kpi-comp").textContent = `${rep.infodynamics.compression_ratio.toFixed(1)}×`;
+      document.getElementById("kpi-r2").textContent = `GR Schwarzschild Dilation R²: ${rep.infodynamics.schwarzschild_r_squared.toFixed(4)}`;
+
+      const banner = document.getElementById("verdict-banner");
+      banner.className = "verdict-banner " + (rep.total_empirical_log_bf >= 3.0 ? "strong" : "disfavored");
+      document.getElementById("verdict-text").textContent = rep.overall_verdict;
+      document.getElementById("verdict-mode").textContent = `MODE: ${rep.mode.toUpperCase()}`;
+
+      // Ledger table
+      document.getElementById("ledger-body").innerHTML = rep.channels.map(ch => {
+        const isEmp = ch.category === "empirical-anomaly";
+        const bfStr = isEmp ? `${ch.log_bayes_factor >= 0 ? '+' : ''}${ch.log_bayes_factor.toFixed(2)}` : "—";
+        const zStr = isEmp ? `${ch.sigma.toFixed(2)}σ` : "—";
+        const bfCls = !isEmp ? "" : ch.log_bayes_factor >= 3 ? "warn" : "neg";
+        return `<tr>
+          <td><strong>${ch.name}</strong></td>
+          <td><span class="tag ${isEmp ? 'emp' : 'arch'}">${isEmp ? 'Empirical' : 'Structure'}</span></td>
+          <td class="mono">${ch.observable}</td>
+          <td class="mono ${bfCls}">${bfStr}</td>
+          <td class="mono ${bfCls}">${zStr}</td>
+          <td><div>${ch.verdict}</div><div style="color:#64748b;font-size:11px;margin-top:2px;">Next-gen: ${ch.next_gen_requirement}</div></td>
+        </tr>`;
+      }).join("");
+
+      // Render all 6 interactive canvases
+      drawGzk(rep.gzk);
+      drawBell(rep.bell);
+      drawHolometer(rep.holometer);
+      drawDiamond(rep.null_cone);
+      drawQecc(rep.qecc);
+      drawInfo(rep.infodynamics);
+    }
+
+    function wireControls() {
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.mode = Number(btn.dataset.mode);
+          renderFullSuite();
+        });
+      });
+
+      document.getElementById("sl-samples").addEventListener("input", (e) => {
+        state.samples = Number(e.target.value);
+        document.getElementById("lbl-samples").textContent = state.samples.toLocaleString();
+      });
+      document.getElementById("sl-samples").addEventListener("change", renderFullSuite);
+
+      document.getElementById("sl-prior").addEventListener("input", (e) => {
+        state.prior = Number(e.target.value) / 100;
+        document.getElementById("lbl-prior").textContent = `${e.target.value}%`;
+        renderFullSuite();
+      });
+
+      document.getElementById("btn-reroll").addEventListener("click", () => {
+        state.seed = Math.floor(Math.random() * 90000000) + 10000000;
+        document.getElementById("lbl-seed").textContent = state.seed;
+        renderFullSuite();
+      });
+
+      // Individual panel live WASM runners
+      const runGzkPanel = () => {
+        const n = Number(document.getElementById("gzk-n").value);
+        const eta = Number(document.getElementById("gzk-eta").value);
+        document.getElementById("gzk-n-lbl").textContent = n.toLocaleString();
+        document.getElementById("gzk-eta-lbl").textContent = eta.toFixed(2);
+        drawGzk(callWasmJson("run_gzk", n, eta, state.seed));
+      };
+      document.getElementById("gzk-n").addEventListener("input", runGzkPanel);
+      document.getElementById("gzk-eta").addEventListener("input", runGzkPanel);
+
+      const runBellPanel = () => {
+        const n = Number(document.getElementById("bell-n").value);
+        const bits = Number(document.getElementById("bell-bits").value);
+        document.getElementById("bell-n-lbl").textContent = n.toLocaleString();
+        document.getElementById("bell-bits-lbl").textContent = `${bits} bit`;
+        drawBell(callWasmJson("run_bell", n, bits, state.seed));
+      };
+      document.getElementById("bell-n").addEventListener("input", runBellPanel);
+      document.getElementById("bell-bits").addEventListener("input", runBellPanel);
+
+      const runHoloPanel = () => {
+        const l = Number(document.getElementById("holo-l").value);
+        const a = Number(document.getElementById("holo-a").value);
+        const s = Number(document.getElementById("holo-s").value);
+        document.getElementById("holo-l-lbl").textContent = `${l} m`;
+        document.getElementById("holo-a-lbl").textContent = a.toFixed(2);
+        document.getElementById("holo-s-lbl").textContent = `${s}`;
+        drawHolometer(callWasmJson("run_holometer", l, a, s, state.seed));
+      };
+      document.getElementById("holo-l").addEventListener("input", runHoloPanel);
+      document.getElementById("holo-a").addEventListener("input", runHoloPanel);
+      document.getElementById("holo-s").addEventListener("input", runHoloPanel);
+
+      const runDiaPanel = () => {
+        const s = Number(document.getElementById("dia-s").value);
+        const sh = Number(document.getElementById("dia-sh").value);
+        const l = Number(document.getElementById("dia-l").value);
+        document.getElementById("dia-s-lbl").textContent = `${s}`;
+        document.getElementById("dia-sh-lbl").textContent = sh.toFixed(1);
+        document.getElementById("dia-l-lbl").textContent = l.toFixed(1);
+        drawDiamond(callWasmJson("run_diamond", s, 0.1, sh, l));
+      };
+      document.getElementById("dia-s").addEventListener("input", runDiaPanel);
+      document.getElementById("dia-sh").addEventListener("input", runDiaPanel);
+      document.getElementById("dia-l").addEventListener("input", runDiaPanel);
+
+      const runQeccPanel = () => {
+        const d = Number(document.getElementById("qecc-d").value);
+        const t = Number(document.getElementById("qecc-t").value);
+        document.getElementById("qecc-d-lbl").textContent = `${d} (${Math.pow(5, d)} qubits)`;
+        document.getElementById("qecc-t-lbl").textContent = `${t}`;
+        drawQecc(callWasmJson("run_qecc", d, t, state.seed));
+      };
+      document.getElementById("qecc-d").addEventListener("input", runQeccPanel);
+      document.getElementById("qecc-t").addEventListener("input", runQeccPanel);
+
+      const runInfoPanel = () => {
+        const d = Number(document.getElementById("info-d").value);
+        const s = Number(document.getElementById("info-s").value);
+        document.getElementById("info-d-lbl").textContent = `${d}³ (${d*d*d} shards)`;
+        document.getElementById("info-s-lbl").textContent = `${s}`;
+        drawInfo(callWasmJson("run_infodynamics", d, s, state.seed));
+      };
+      document.getElementById("info-d").addEventListener("input", runInfoPanel);
+      document.getElementById("info-s").addEventListener("input", runInfoPanel);
+
+      window.addEventListener("resize", () => {
+        if (wasm) renderFullSuite();
+      });
+    }
+
+    async function boot() {
+      wireControls();
+      const badge = document.getElementById("wasm-status");
+      try {
+        const resp = await fetch("wasm/cosmic_wasm.wasm");
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const buf = await resp.arrayBuffer();
+        const kb = (buf.byteLength / 1024).toFixed(0);
+        const inst = await WebAssembly.instantiate(buf, {});
+        wasm = inst.instance;
+        badge.className = "pill status-ok";
+        badge.innerHTML = `<span class="dot"></span>RUST WASM LIVE (${kb} KB)`;
+        renderFullSuite();
+      } catch (err) {
+        badge.className = "pill status-err";
+        badge.textContent = `WASM load error: ${err.message}`;
+        document.getElementById("verdict-text").textContent =
+          "Could not load wasm/cosmic_wasm.wasm. Serve via GitHub Pages or `cargo run --bin crun -- serve 8080`.";
+      }
+    }
+
+    boot();
+  })();
+  </script>
+</body>
+</html>

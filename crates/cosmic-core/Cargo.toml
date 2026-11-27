@@ -1,0 +1,8 @@
+[package]
+name = "cosmic-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Zero-dependency Rust physics & simulation-hypothesis falsification engine: UHECR cubic lattice anisotropy, Bell-CHSH & lazy rendering, FFT holographic interferometer noise, Chandrasekaran Type I null-cone causal diamonds, Adinkra/HaPPY QECC, Infodynamics GC, and Bayesian evidence synthesis."
+
+[dependencies]

@@ -1,0 +1,12 @@
+[package]
+name = "cosmic-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Zero-dependency WebAssembly bridge compiling cosmic-core directly for iPad Safari & GitHub Pages."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+cosmic-core = { path = "../cosmic-core" }
