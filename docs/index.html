@@ -1779,8 +1779,15 @@
   <div class="top-bar">
     <div class="brand-group">
       <div class="brand" id="brand-home" title="Return to Atlas Hub">
+        <svg class="fam-patch" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <circle cx="14" cy="14" r="11.5" stroke="#e5a34d" stroke-opacity="0.72" stroke-width="1.2"/>
+          <ellipse cx="14" cy="14" rx="12.5" ry="4.6" transform="rotate(-24 14 14)" stroke="#f4f0e8" stroke-opacity="0.75" stroke-width="1.1"/>
+          <circle cx="14" cy="14" r="3.4" fill="#f4f0e8"/>
+          <circle cx="22.8" cy="9.6" r="1.7" fill="#e5a34d"/>
+        </svg>
         <div class="brand-title">Cosmic Runtime</div>
-        <div class="brand-sub">Simulation Observatory</div>
+        <div class="brand-sub">Happy Valley Telemetry</div>
+        <div class="fam-met" id="fam-met" title="Mission Elapsed Time">MET 00:00:00</div>
       </div>
     </div>
 
@@ -1817,14 +1824,20 @@
       <div class="hero-spacer"></div>
 
       <section class="hero-card">
-        <div class="hero-eyebrow"><span class="pulse-dot"></span> 20 Interactive 3D Modules · 10 Real NASA, ESA &amp; LIGO Datasets · Rust WebAssembly</div>
+        <div class="hero-eyebrow"><span class="pulse-dot"></span> Mission 06 · Deep Space Telemetry · 20 3D Worlds · 10 Real NASA, ESA &amp; LIGO Feeds</div>
         <h1 class="hero-title">Are we living in a simulation?</h1>
         <p class="hero-lead">
-          Don’t just debate the hypothesis—<strong>investigate reality yourself</strong>. Command a finite-compute universe in <strong>Cosmic Architect</strong>, explore <strong>20 interactive 3D worlds</strong>, and run live compiled Rust directly on <strong>10 official space and quantum datasets</strong>.
+          Don’t just debate the hypothesis—<strong>investigate reality yourself</strong>. Command a finite-compute universe from <strong>Happy Valley Mission Control</strong>, explore <strong>20 interactive 3D worlds</strong>, and run live compiled Rust directly on <strong>10 official NASA, ESA, and LIGO datasets</strong>.
         </p>
 
-        <!-- SCULPTURAL RUST WASM PROBABILITY INSTRUMENT -->
-        <div class="hero-sim-meter">
+        <!-- SCULPTURAL FOR ALL MANKIND × CUPERTINO PROBABILITY INSTRUMENT -->
+        <div class="hero-sim-meter" style="display:block;">
+          <div class="fam-ruler">
+            <span>ORBITAL TELEMETRY · 000° — 360°</span>
+            <span class="fam-accent-gold">JAMESTOWN · HAPPY VALLEY</span>
+            <span><span class="fam-go-dot"></span>FLIGHT: GO</span>
+          </div>
+          <div style="display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;" class="fam-meter-inner">
           <div class="meter-left">
             <div class="meter-kicker">100k-World Posterior</div>
             <div class="meter-num" id="home-prob-num">14.1%</div>
@@ -1850,6 +1863,7 @@
               <button class="meter-chip" data-lab-anchor="real-alpha">295 Quasars · Δα/α</button>
               <button class="meter-chip" data-lab-anchor="real-web">10,000 Galaxies · 3D FFT</button>
             </div>
+          </div>
           </div>
         </div>
 
@@ -7664,6 +7678,19 @@
       }
       handleInitialHash();
       window.addEventListener("hashchange", handleInitialHash);
+
+      // Live For All Mankind Mission Elapsed Time (MET) Flight-Control Clock
+      const metEl = document.getElementById("fam-met");
+      const metStart = Date.now();
+      if (metEl) {
+        setInterval(() => {
+          const sec = Math.floor((Date.now() - metStart) / 1000);
+          const hh = String(Math.floor(sec / 3600)).padStart(2, "0");
+          const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+          const ss = String(sec % 60).padStart(2, "0");
+          metEl.textContent = `MET ${hh}:${mm}:${ss}`;
+        }, 1000);
+      }
     })();
   </script>
 </body>

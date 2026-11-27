@@ -726,8 +726,8 @@
         b.classList.toggle("won", duelWon);
         document.getElementById("duel-seed-lbl").textContent = `DUEL SEED #${activeSeed}`;
         document.getElementById("duel-text").textContent = duelWon
-          ? `🏆 FRIEND CHALLENGE BEATEN! You crushed their ${duelTarget.toLocaleString()} pts!`
-          : `⚔️ FRIEND CHALLENGE: Beat ${duelTarget.toLocaleString()} pts on the EXACT same universe seed!`;
+          ? `HI BOB! FRIEND CHALLENGE BEATEN — You crushed their ${duelTarget.toLocaleString()} pts!`
+          : `FRIEND CHALLENGE: Beat ${duelTarget.toLocaleString()} pts on the EXACT same universe seed!`;
       } else if (isDaily && mode === 0) {
         b.classList.add("visible");
         b.classList.remove("won");
@@ -881,10 +881,32 @@
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Background cosmic void
-      ctx.fillStyle = matrixMode ? "#020c05" : "#030714";
+      // Background orbital void + subtle For All Mankind Houston/Happy Valley radar rings
+      ctx.fillStyle = matrixMode ? "#020c05" : "#05070c";
       ctx.fillRect(0, 0, w, h);
       if (!snap) return;
+
+      // Subtle Aerospace Orbital Range Rings & Azimuth Crosshairs
+      {
+        const cx = w * 0.5, cy = h * 0.5, maxR = Math.min(w, h) * 0.46;
+        ctx.save();
+        ctx.strokeStyle = matrixMode ? "rgba(34, 197, 94, 0.12)" : "rgba(229, 163, 77, 0.09)";
+        ctx.lineWidth = 1;
+        for (const frac of [0.35, 0.68, 1.0]) {
+          ctx.beginPath(); ctx.arc(cx, cy, maxR * frac, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.moveTo(cx - maxR * 1.06, cy); ctx.lineTo(cx + maxR * 1.06, cy);
+        ctx.moveTo(cx, cy - maxR * 1.06); ctx.lineTo(cx, cy + maxR * 1.06);
+        ctx.stroke();
+        ctx.fillStyle = matrixMode ? "rgba(74, 222, 128, 0.28)" : "rgba(229, 163, 77, 0.28)";
+        ctx.font = "9.5px ui-monospace, Menlo, monospace";
+        ctx.fillText("000°", cx + 5, cy - maxR + 11);
+        ctx.fillText("180°", cx + 5, cy + maxR - 4);
+        ctx.fillText("090°", cx + maxR - 26, cy - 4);
+        ctx.fillText("270°", cx - maxR + 4, cy - 4);
+        ctx.restore();
+      }
 
       const N = snap.grid_n;
       const cw = w / N;
