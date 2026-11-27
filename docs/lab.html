@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Cosmic Runtime // Real-Data Rust WASM Simulation Probability &amp; Proof Lab</title>
+  <title>Cosmic Runtime v3.0 // 7-Dataset Real-Science Rust WASM Proof Lab</title>
   <style>
     :root {
       --bg: #040712;
-      --bg-card: rgba(11, 17, 36, 0.86);
+      --bg-card: rgba(11, 17, 36, 0.88);
       --border: rgba(99, 179, 237, 0.18);
       --border-hi: rgba(56, 189, 248, 0.48);
       --text: #e2e8f0;
@@ -22,10 +22,12 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     html, body {
       background:
-        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 189, 248, 0.16), transparent 65%),
-        radial-gradient(ellipse 60% 40% at 85% 20%, rgba(167, 139, 250, 0.12), transparent 60%),
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.17), transparent 65%),
+        radial-gradient(ellipse 60% 35% at 88% 18%, rgba(167, 139, 250, 0.12), transparent 60%),
+        radial-gradient(ellipse 50% 35% at 10% 45%, rgba(16, 185, 129, 0.08), transparent 60%),
         #040712;
       color: var(--text);
       font-family: var(--sans);
@@ -42,16 +44,16 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 20px;
-      background: rgba(4, 7, 18, 0.86);
+      gap: 10px;
+      padding: 11px 20px;
+      background: rgba(4, 7, 18, 0.88);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
     }
     .brand { display: flex; flex-direction: column; gap: 2px; }
     .brand-title {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 800;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -59,42 +61,45 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .brand-sub { font-size: 12px; color: var(--muted); }
-    .top-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); }
+    .top-links { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
 
     .pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(15, 23, 42, 0.8);
       color: var(--text);
       text-decoration: none;
       transition: border-color 0.2s, background 0.2s;
     }
-    .pill:hover { border-color: var(--border-hi); background: rgba(30, 41, 59, 0.92); }
+    .pill:hover { border-color: var(--border-hi); background: rgba(30, 41, 59, 0.94); }
     .pill.primary { border-color: rgba(56, 189, 248, 0.55); background: rgba(56, 189, 248, 0.14); color: #7dd3fc; }
     .pill.status-ok { border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.14); color: #6ee7b7; font-family: var(--mono); }
     .pill.status-err { border-color: rgba(251, 113, 133, 0.6); background: rgba(251, 113, 133, 0.14); color: #fda4af; font-family: var(--mono); }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
 
-    .container { max-width: 1440px; margin: 0 auto; padding: 22px 20px 72px; }
+    .container { max-width: 1460px; margin: 0 auto; padding: 20px 18px 80px; }
 
     .section-block {
-      background: linear-gradient(150deg, rgba(14, 22, 48, 0.92), rgba(7, 11, 24, 0.94));
+      background: linear-gradient(150deg, rgba(14, 22, 48, 0.92), rgba(7, 11, 24, 0.95));
       border: 1px solid var(--border);
       border-radius: 22px;
       padding: 24px;
       margin-bottom: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
     }
     .section-block.glow-border {
-      border-color: rgba(56, 189, 248, 0.38);
-      box-shadow: 0 0 40px rgba(56, 189, 248, 0.08), 0 24px 60px rgba(0, 0, 0, 0.5);
+      border-color: rgba(56, 189, 248, 0.4);
+      box-shadow: 0 0 42px rgba(56, 189, 248, 0.09), 0 24px 60px rgba(0, 0, 0, 0.52);
+    }
+    .section-block.real-border {
+      border-color: rgba(16, 185, 129, 0.35);
     }
 
     .eyebrow {
@@ -110,26 +115,25 @@
     }
     .eyebrow.emerald { color: #34d399; }
     .eyebrow.gold { color: #fbbf24; }
+    .eyebrow.violet { color: #c4b5fd; }
 
     h1 { font-size: clamp(24px, 3.2vw, 36px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
     h2 { font-size: clamp(19px, 2.2vw, 24px); font-weight: 800; letter-spacing: -0.015em; }
-    .lead { color: var(--muted); font-size: 14px; line-height: 1.6; max-width: 920px; margin-top: 8px; }
+    .lead { color: var(--muted); font-size: 14px; line-height: 1.6; max-width: 960px; margin-top: 8px; }
 
     /* Probability Hero Layout */
     .prob-hero-grid {
       display: grid;
       grid-template-columns: minmax(290px, 370px) 1fr;
-      gap: 22px;
-      margin-top: 20px;
+      gap: 20px;
+      margin-top: 18px;
       align-items: stretch;
     }
-    @media (max-width: 960px) {
-      .prob-hero-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 960px) { .prob-hero-grid { grid-template-columns: 1fr; } }
 
     .prob-dial-card {
-      background: radial-gradient(circle at 50% 25%, rgba(56, 189, 248, 0.14), rgba(5, 9, 22, 0.95) 70%);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: radial-gradient(circle at 50% 25%, rgba(56, 189, 248, 0.16), rgba(5, 9, 22, 0.96) 72%);
+      border: 1px solid rgba(56, 189, 248, 0.38);
       border-radius: 18px;
       padding: 20px;
       display: flex;
@@ -140,7 +144,7 @@
     }
     .big-prob {
       font-family: var(--mono);
-      font-size: clamp(46px, 5vw, 64px);
+      font-size: clamp(48px, 5vw, 66px);
       font-weight: 900;
       letter-spacing: -0.03em;
       line-height: 1;
@@ -149,10 +153,10 @@
       -webkit-text-fill-color: transparent;
       margin: 6px 0;
     }
-    .big-prob-sub { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.09em; font-weight: 700; }
+    .big-prob-sub { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.09em; font-weight: 700; }
     .ci-badge {
       margin-top: 10px;
-      padding: 7px 12px;
+      padding: 8px 12px;
       border-radius: 10px;
       background: rgba(15, 23, 42, 0.85);
       border: 1px solid var(--border);
@@ -163,24 +167,24 @@
     }
     .shift-pill {
       margin-top: 8px;
-      padding: 6px 10px;
+      padding: 7px 10px;
       border-radius: 8px;
       font-family: var(--mono);
       font-size: 11.5px;
-      background: rgba(56, 189, 248, 0.1);
+      background: rgba(56, 189, 248, 0.11);
       border: 1px solid rgba(56, 189, 248, 0.3);
       color: #7dd3fc;
       width: 100%;
     }
 
-    /* Preset & Mode Buttons */
+    /* Buttons */
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     .preset-btn, .mode-btn {
       cursor: pointer;
       border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.8);
+      background: rgba(15, 23, 42, 0.82);
       color: var(--text);
-      padding: 9px 14px;
+      padding: 8px 13px;
       border-radius: 11px;
       font-size: 12.5px;
       font-weight: 600;
@@ -201,30 +205,38 @@
       border-color: var(--gold);
       box-shadow: 0 0 18px rgba(245, 158, 11, 0.24);
     }
-
-    /* Controls Strip */
-    .controls-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 12px;
-      padding: 14px;
-      border-radius: 14px;
-      background: rgba(4, 8, 20, 0.7);
-      border: 1px solid rgba(148, 163, 184, 0.13);
-      margin-top: 14px;
-    }
-    .ctrl { display: flex; flex-direction: column; gap: 5px; }
-    .ctrl label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11.5px;
-      color: var(--muted);
-      font-weight: 600;
+    .btn-action {
+      cursor: pointer;
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(56, 189, 248, 0.18));
+      color: #ecfdf5;
+      font-weight: 700;
+      font-size: 12px;
+      border-radius: 10px;
+      padding: 8px 13px;
+      transition: transform 0.12s, box-shadow 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       gap: 6px;
     }
+    .btn-action:hover { box-shadow: 0 0 18px rgba(16, 185, 129, 0.35); transform: translateY(-1px); }
+
+    /* Controls */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 11px;
+      padding: 13px;
+      border-radius: 14px;
+      background: rgba(4, 8, 20, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.13);
+      margin-top: 12px;
+    }
+    .ctrl { display: flex; flex-direction: column; gap: 5px; }
+    .ctrl label { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); font-weight: 600; gap: 6px; }
     .ctrl label span { color: var(--cyan); font-family: var(--mono); }
     input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
-
     .toggle-box {
       display: flex;
       align-items: center;
@@ -234,50 +246,72 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px 11px;
-      font-size: 12px;
+      font-size: 11.5px;
       cursor: pointer;
     }
-    .toggle-box input { accent-color: var(--emerald); width: 16px; height: 16px; cursor: pointer; }
+    .toggle-box input { accent-color: var(--emerald); width: 15px; height: 15px; cursor: pointer; }
 
-    .btn-action {
-      cursor: pointer;
-      border: 1px solid rgba(16, 185, 129, 0.55);
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(56, 189, 248, 0.18));
-      color: #ecfdf5;
-      font-weight: 700;
-      font-size: 12.5px;
-      border-radius: 10px;
-      padding: 9px 14px;
-      transition: transform 0.12s, box-shadow 0.2s;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+    /* Real-Data Summary Strip */
+    .real-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 10px;
+      margin: 16px 0 6px;
     }
-    .btn-action:hover { box-shadow: 0 0 18px rgba(16, 185, 129, 0.35); transform: translateY(-1px); }
+    .rs-chip {
+      background: rgba(5, 10, 24, 0.85);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 12px;
+      padding: 11px 13px;
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.2s, transform 0.15s;
+    }
+    .rs-chip:hover { border-color: var(--emerald); transform: translateY(-2px); }
+    .rs-chip .rt { font-size: 11px; color: #6ee7b7; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.06em; }
+    .rs-chip .rv { font-family: var(--mono); font-size: 15px; font-weight: 800; margin-top: 4px; color: #f8fafc; }
+    .rs-chip .rd { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
     /* Dual Canvas Row */
     .dual-plot {
       display: grid;
-      grid-template-columns: 1.35fr 1fr;
+      grid-template-columns: 1.25fr 1fr;
       gap: 14px;
-      margin-top: 14px;
+      margin-top: 12px;
     }
-    @media (max-width: 900px) {
-      .dual-plot { grid-template-columns: 1fr; }
-    }
+    .dual-plot.even { grid-template-columns: 1fr 1fr; }
+    @media (max-width: 900px) { .dual-plot, .dual-plot.even { grid-template-columns: 1fr; } }
 
     canvas.plot {
       width: 100%;
-      height: 255px;
+      height: 250px;
       border-radius: 12px;
       background: #030611;
       border: 1px solid rgba(99, 179, 237, 0.18);
       display: block;
     }
-    canvas.plot.tall { height: 280px; }
+    canvas.plot.tall { height: 270px; }
 
-    /* Real Empirical Constraints Cards */
+    /* Real Dataset Cards */
+    .real-card {
+      background: rgba(9, 15, 34, 0.9);
+      border: 1px solid rgba(16, 185, 129, 0.24);
+      border-radius: 18px;
+      padding: 20px;
+      margin-top: 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38);
+    }
+    .real-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .real-card h3 { font-size: 19px; font-weight: 800; margin-top: 3px; }
+    .card-desc { font-size: 12.5px; color: var(--muted); line-height: 1.52; margin-top: 5px; max-width: 900px; }
+
+    /* Constraints Grid */
     .constraints-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -298,44 +332,43 @@
     /* Metrics Strip */
     .metrics-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
       gap: 8px;
       margin-top: 12px;
     }
     .metric {
-      background: rgba(5, 9, 22, 0.78);
+      background: rgba(5, 9, 22, 0.8);
       border: 1px solid rgba(148, 163, 184, 0.13);
       border-radius: 10px;
       padding: 9px 11px;
     }
     .metric .k { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-    .metric .v { font-family: var(--mono); font-size: 14px; font-weight: 700; margin-top: 3px; color: #f1f5f9; }
+    .metric .v { font-family: var(--mono); font-size: 13.5px; font-weight: 700; margin-top: 3px; color: #f1f5f9; }
 
-    /* KPI Grid */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 12px;
-      margin: 16px 0;
+      margin: 14px 0;
     }
     .kpi {
       background: rgba(6, 10, 24, 0.86);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 14px 16px;
+      padding: 13px 15px;
     }
     .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
-    .kpi-val { font-family: var(--mono); font-size: 24px; font-weight: 800; margin-top: 4px; }
+    .kpi-val { font-family: var(--mono); font-size: 22px; font-weight: 800; margin-top: 4px; }
     .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; font-family: var(--mono); }
 
     .verdict-banner {
-      padding: 13px 16px;
-      border-radius: 12px;
-      font-size: 13px;
+      padding: 11px 14px;
+      border-radius: 11px;
+      font-size: 12.5px;
       font-weight: 600;
       border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.8);
-      margin: 14px 0;
+      background: rgba(15, 23, 42, 0.82);
+      margin-top: 12px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -344,33 +377,32 @@
     }
     .verdict-banner.strong { border-color: rgba(245, 158, 11, 0.65); background: rgba(245, 158, 11, 0.12); color: #fde68a; }
     .verdict-banner.disfavored { border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.1); color: #bae6fd; }
-    .verdict-banner.real-ok { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.1); color: #a7f3d0; }
+    .verdict-banner.real-ok { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.1); color: #a7f3d0; }
 
-    /* Table */
-    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); margin-top: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.12); }
+    th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.12); }
     th { background: rgba(15, 23, 42, 0.92); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; }
     td { background: rgba(6, 10, 22, 0.62); }
     .mono { font-family: var(--mono); }
 
     .tag {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       font-size: 10.5px;
       font-weight: 700;
       text-transform: uppercase;
+      white-space: nowrap;
     }
     .tag.emp { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
     .tag.arch { background: rgba(167, 139, 250, 0.16); color: #ddd6fe; border: 1px solid rgba(167, 139, 250, 0.35); }
-    .tag.real { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .tag.real { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.48); }
 
-    /* Experiment Cards */
     .exp-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 600px), 1fr));
-      gap: 20px;
+      gap: 18px;
     }
     .card {
       background: var(--bg-card);
@@ -379,18 +411,17 @@
       padding: 18px 20px;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 10px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
     }
     .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
     .card-num { font-family: var(--mono); font-size: 11px; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.08em; }
-    .card h3 { font-size: 17px; font-weight: 700; margin-top: 2px; }
-    .card-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .card h3 { font-size: 16.5px; font-weight: 700; margin-top: 2px; }
     .card-controls {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 10px;
-      background: rgba(5, 9, 22, 0.7);
+      background: rgba(5, 9, 22, 0.72);
       border: 1px solid rgba(148, 163, 184, 0.12);
       border-radius: 12px;
       padding: 10px 12px;
@@ -401,33 +432,35 @@
     .neg { color: #38bdf8 !important; }
     .bad { color: #fb7185 !important; }
 
-    footer { margin-top: 36px; text-align: center; font-size: 12px; color: var(--muted); line-height: 1.7; }
+    footer { margin-top: 40px; text-align: center; font-size: 12px; color: var(--muted); line-height: 1.75; }
     footer a { color: var(--cyan); text-decoration: none; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="brand-title">Cosmic Runtime // Real-Data Rust WASM Lab</div>
-      <div class="brand-sub">100,000-World Monte Carlo P(Simulation) • Live Pierre Auger Observatory UHECR Data • Pure Rust WebAssembly</div>
+      <div class="brand-title">Cosmic Runtime v3.0 // Real-Science Rust WASM Lab</div>
+      <div class="brand-sub">7 Real Primary-Source Datasets • 100,000-World Monte Carlo P(Simulation) • Pure Rust WebAssembly</div>
     </div>
     <div class="top-links">
       <span id="wasm-status" class="pill status-ok"><span class="dot"></span>Loading Rust WASM…</span>
+      <a class="pill" href="#sec-prob">🎲 100k P(Sim)</a>
+      <a class="pill" href="#sec-real">🔭 7 Real Datasets</a>
+      <a class="pill" href="#sec-bench">🧪 6 Workbenches</a>
       <a class="pill primary" href="index.html">🌌 20-Module 3D Atlas</a>
-      <a class="pill" href="data/auger_2022_uhecr.csv" download>⬇ Auger CSV (2,635 Real Events)</a>
       <a class="pill" href="https://github.com/Ogilthorp3/cosmic-runtime" target="_blank" rel="noopener">GitHub</a>
     </div>
   </header>
 
   <main class="container">
     <!-- =======================================================================
-         SECTION 1: 100,000-WORLD MONTE CARLO P(WE ARE IN A SIMULATION | DATA)
+         SECTION 1: 100,000-WORLD MULTI-MESSENGER MONTE CARLO P(SIMULATION)
          ======================================================================= -->
-    <section class="section-block glow-border">
-      <div class="eyebrow"><span class="dot"></span> LIVE 100,000-WORLD HIERARCHICAL MONTE CARLO • COMPILED RUST WASM</div>
+    <section id="sec-prob" class="section-block glow-border">
+      <div class="eyebrow"><span class="dot"></span> LIVE 100,000-WORLD MULTI-MESSENGER MONTE CARLO • COMPILED RUST WASM</div>
       <h1>What Is the Real Probability We Live in a Simulation?</h1>
       <p class="lead">
-        Instead of guessing a single hand-wavy percentage, our Rust WebAssembly engine simulates <strong>100,000 possible cosmic histories</strong> in real time—fusing <strong>Nick Bostrom’s (2003) Trilemma</strong>, <strong>David Kipping’s (2020) Bayesian Non-Spawner Conditioning</strong>, <strong>Lazy/Holographic Thermodynamic Compute Bounds</strong>, and a live Bayesian likelihood update from <strong>real Pierre Auger Observatory cosmic rays</strong>, <strong>LHAASO GRB 221009A</strong>, <strong>Fermilab Holometer</strong>, and <strong>ETH Zurich Bell Tests</strong>.
+        Computed live across <strong>100,000 sampled cosmic histories</strong> inside your browser by compiled <strong>Rust WebAssembly</strong> (`cosmic-core v3.0`, zero external crates). Fuses <strong>Bostrom (2003)</strong>, <strong>Kipping (2020)</strong> Bayesian non-spawner conditioning, <strong>Lazy/Holographic Thermodynamic Bounds</strong>, and live empirical likelihoods from <strong>all 7 real scientific datasets analyzed below</strong>.
       </p>
 
       <div class="btn-row">
@@ -439,13 +472,13 @@
 
       <div class="prob-hero-grid">
         <div class="prob-dial-card">
-          <div class="big-prob-sub">Posterior Median P(Sim | Real Data)</div>
+          <div class="big-prob-sub">Posterior Median P(Sim | 7 Real Datasets)</div>
           <div class="big-prob" id="mc-median">—%</div>
           <div style="font-family:var(--mono);font-size:12px;color:#94a3b8;" id="mc-mean-line">Mean: —% • 100,000 worlds in — ms</div>
           <div class="ci-badge" id="mc-ci">95% Credible Interval: [—% – —%]<br/>IQR (25%–75%): [—% – —%]</div>
           <div class="shift-pill" id="mc-shift">Real-Data Shift: — pp (Prior —% → Posterior —%)</div>
           <div style="margin-top:8px;font-size:11.5px;color:#94a3b8;line-height:1.45;" id="mc-above50">
-            —% of sampled cosmic histories yield P(Sim | Real Data) &gt; 50%.
+            Computing live multi-messenger Bayesian update…
           </div>
         </div>
 
@@ -487,78 +520,271 @@
     </section>
 
     <!-- =======================================================================
-         SECTION 2: LIVE REAL OPEN-DATA INGESTION — PIERRE AUGER 2022 CATALOG
+         SECTION 2: 6 LIVE REAL OPEN-SCIENCE EVIDENCE MODULES (7 REAL DATASETS!)
          ======================================================================= -->
-    <section class="section-block">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;">
-        <div>
-          <div class="eyebrow emerald">📡 REAL ASTROPHYSICS DATA INGESTION • ZENODO DOI 10.5281/zenodo.6504276</div>
-          <h2>Live Cubic-Lattice Scan on 2,635 Real Pierre Auger Cosmic Rays (2004–2020)</h2>
-          <p class="lead">
-            Every dot below is a <strong>real ultra-high-energy cosmic ray (32.0–165.5 EeV)</strong> recorded in Malargüe, Argentina (*ApJ 935 170*). Because Pierre Auger observes the Southern sky (Dec −89.3° to +43.4°), our Rust WASM engine performs <strong>exposure-matched Right-Ascension scrambling</strong> and scans <strong>64 3D SO(3) cubic-lattice orientations</strong> to compute the exact look-elsewhere-corrected post-trial <em>p</em>-value and 95% CL upper bound on spacetime grid spacing <em>a</em>.
-          </p>
-        </div>
-        <span class="tag real" style="padding:5px 12px;font-size:11.5px;">REAL DATA LIVE</span>
+    <section id="sec-real" class="section-block real-border">
+      <div class="eyebrow emerald">🔭 REAL OPEN-SCIENCE OBSERVATORY • ALL 7 DATASETS ANALYZED LIVE IN RUST WASM</div>
+      <h2>Hunt for Simulation Clues in Real Physics Data</h2>
+      <p class="lead">
+        Zero placeholders — every waveform, multipole, cosmic ray, quasar absorber, galaxy coordinate, and quantum bit below comes straight from official public scientific archives (<strong>GWOSC LIGO</strong>, <strong>ESA Planck</strong>, <strong>Pierre Auger</strong>, <strong>Telescope Array</strong>, <strong>NIST Beacon v2</strong>, <strong>VizieR Keck/VLT</strong>, and <strong>2MRS</strong>).
+      </p>
+
+      <!-- Live 6-Channel Jump Strip -->
+      <div class="real-summary-strip" id="real-summary-strip">
+        <a class="rs-chip" href="#real-ligo"><div class="rt">1. LIGO GW150914</div><div class="rv" id="sum-ligo">—</div><div class="rd">Black Hole Horizon Echoes</div></a>
+        <a class="rs-chip" href="#real-cmb"><div class="rt">2. ESA Planck PR3</div><div class="rv" id="sum-cmb">—</div><div class="rd">CMB Boot-Frame &amp; 3-Torus</div></a>
+        <a class="rs-chip" href="#real-uhecr"><div class="rt">3. 4π UHECR Sky</div><div class="rv" id="sum-uhecr">—</div><div class="rd">2,635 Auger + 72 TA North</div></a>
+        <a class="rs-chip" href="#real-qrng"><div class="rt">4. NIST Quantum RNG</div><div class="rv" id="sum-qrng">—</div><div class="rd">16,384-Bit PRNG Glitch Hunt</div></a>
+        <a class="rs-chip" href="#real-alpha"><div class="rt">5. Keck/VLT Δα/α</div><div class="rv" id="sum-alpha">—</div><div class="rd">295 Quasars • 12 Gyr Drift</div></a>
+        <a class="rs-chip" href="#real-web"><div class="rt">6. 2MRS 3D FFT</div><div class="rv" id="sum-web">—</div><div class="rd">10,000 Galaxies • 32³ Grid</div></a>
       </div>
 
-      <div class="controls-grid">
-        <div class="ctrl">
-          <label>Min Cosmic Ray Energy E_min <span id="aug-emin-lbl">32 EeV</span></label>
-          <input id="aug-emin" type="range" min="32" max="80" step="2" value="32" />
-        </div>
-        <div class="ctrl">
-          <label>Exposure-Matched RA Scrambles <span id="aug-scr-lbl">250 skies</span></label>
-          <input id="aug-scr" type="range" min="100" max="600" step="50" value="250" />
-        </div>
-        <div class="ctrl">
-          <label>Ingest Custom UHECR Catalog <span id="aug-src-lbl">Pierre Auger 2022</span></label>
-          <div style="display:flex;gap:8px;">
-            <label class="btn-action" style="flex:1;cursor:pointer;margin:0;">
-              📂 Upload CSV (ra,dec,E)
-              <input id="aug-csv-file" type="file" accept=".csv,.txt,.dat" style="display:none;" />
-            </label>
-            <button id="aug-reset-btn" class="preset-btn" style="padding:8px 11px;">Reset Auger</button>
+      <!-- REAL MODULE 1: LIGO GW150914 HORIZON ECHOES -->
+      <article id="real-ligo" class="real-card">
+        <div class="real-card-head">
+          <div>
+            <div class="eyebrow emerald">REAL DATASET 01 // LIGO GWOSC GWTC-1 v3 (H1 HANFORD + L1 LIVINGSTON, 2048 Hz)</div>
+            <h3>Black Hole Horizon Echo Comb on Real LIGO GW150914 Strain</h3>
+            <p class="card-desc">
+              Our pure-Rust Radix-2 FFT whitener + 35–350 Hz bandpass detects the historic 2015 binary black-hole merger directly from raw GWOSC strain (~13.7σ, +7.8 ms H1–L1 light-travel lag), then sweeps a repeating echo comb across Δt ∈ [0.15, 0.50] s testing Abedi et al.’s Planck-wall horizon reflection prediction (<strong>0.2925 s</strong>) against 120 off-source time-slides.
+            </p>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span class="tag real">REAL LIGO STRAIN</span>
+            <a class="pill" href="data/gw150914_h1_l1_2khz.csv" download>⬇ CSV</a>
           </div>
         </div>
-      </div>
+        <div class="controls-grid">
+          <div class="ctrl">
+            <label>Inject Synthetic Horizon Reflectivity R (0 = 100% Real LIGO) <span id="ligo-r-lbl">0.00 (Pure Real)</span></label>
+            <input id="ligo-r" type="range" min="0" max="0.40" step="0.02" value="0.00" />
+          </div>
+          <div class="ctrl" style="justify-content:flex-end;">
+            <div style="display:flex;gap:8px;">
+              <button id="ligo-pure-btn" class="preset-btn active" style="flex:1;">100% Pure Real GW150914</button>
+              <button id="ligo-inj-btn" class="preset-btn" style="flex:1;">Test R=0.25 Echo Injection</button>
+            </div>
+          </div>
+        </div>
+        <div class="verdict-banner real-ok">
+          <span id="ligo-verdict">Running spectral whitening &amp; echo comb on GW150914…</span>
+          <span class="mono" id="ligo-ms">— ms</span>
+        </div>
+        <div class="dual-plot even">
+          <canvas id="cv-ligo-wf" class="plot"></canvas>
+          <canvas id="cv-ligo-comb" class="plot"></canvas>
+        </div>
+        <div class="metrics-strip" id="m-ligo"></div>
+      </article>
 
-      <div id="auger-verdict" class="verdict-banner real-ok">
-        <span id="auger-verdict-text">Running exposure-corrected O_h scan on 2,635 real Pierre Auger cosmic rays…</span>
-        <span class="mono" id="auger-runtime">— ms</span>
-      </div>
+      <!-- REAL MODULE 2: ESA PLANCK PR3 CMB -->
+      <article id="real-cmb" class="real-card">
+        <div class="real-card-head">
+          <div>
+            <div class="eyebrow emerald">REAL DATASET 02 // ESA PLANCK PR3 (2018) CMB TT POWER SPECTRUM (NASA/IPAC IRSA)</div>
+            <h3>Universe Boot-Frame: Low-ℓ Quadrupole Deficit &amp; Periodic 3-Torus Box Test</h3>
+            <p class="card-desc">
+              A universe running inside a finite periodic 3-torus box cuts off modes larger than the box size, suppressing low-ℓ CMB power. Real Planck PR3 data famously shows a <strong>78% quadrupole deficit</strong> (D₂ = 225.9 vs. 1016.7 μK² ΛCDM). Our Rust engine evaluates exact non-Gaussian χ²_{2ℓ+1} cosmic-variance Monte Carlo p-values and fits the compact-box IR cutoff ℓ_c across all 7 acoustic peaks.
+            </p>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span class="tag real">REAL PLANCK PR3</span>
+            <a class="pill" href="data/planck_pr3_tt.csv" download>⬇ CSV</a>
+          </div>
+        </div>
+        <div class="controls-grid">
+          <div class="ctrl">
+            <label>Test Compact 3-Torus IR Cutoff ℓ_c (0 = Best-Fit Auto) <span id="cmb-ec-lbl">Auto Best-Fit</span></label>
+            <input id="cmb-ec" type="range" min="0" max="6.0" step="0.2" value="0.0" />
+          </div>
+        </div>
+        <div class="verdict-banner real-ok">
+          <span id="cmb-verdict">Analyzing ESA Planck PR3 TT spectrum…</span>
+          <span class="mono" id="cmb-ms">— ms</span>
+        </div>
+        <div class="dual-plot">
+          <canvas id="cv-cmb-full" class="plot"></canvas>
+          <canvas id="cv-cmb-low" class="plot"></canvas>
+        </div>
+        <div class="metrics-strip" id="m-cmb"></div>
+      </article>
 
-      <div class="dual-plot">
-        <canvas id="cv-auger-sky" class="plot tall"></canvas>
-        <canvas id="cv-auger-null" class="plot tall"></canvas>
-      </div>
-      <div class="metrics-strip" id="m-auger"></div>
+      <!-- REAL MODULE 3: 4π FULL-SKY UHECR FUSION (AUGER + TELESCOPE ARRAY) -->
+      <article id="real-uhecr" class="real-card">
+        <div class="real-card-head">
+          <div>
+            <div class="eyebrow emerald">REAL DATASETS 03 &amp; 04 // PIERRE AUGER (2,635 SOUTH) + TELESCOPE ARRAY (72 NORTH)</div>
+            <h3>True 4π Full-Sky UHECR Cubic-Lattice Scan (99.3% Celestial Coverage)</h3>
+            <p class="card-desc">
+              Fuses <strong>2,635 real Pierre Auger Southern events</strong> (ApJ 935 170, Zenodo 6504276) with <strong>72 real Telescope Array Northern events</strong> (&gt;57 EeV, ApJL 790 L21) to eliminate the Northern blind spot from Dec −89.3° to +81.5°. Performs hemisphere-stratified RA scrambling + 64-orientation SO(3) cubic-lattice scan — or upload any custom `(ra,dec,E)` CSV!
+            </p>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span class="tag real">4π REAL FULL SKY</span>
+            <a class="pill" href="data/auger_2022_uhecr.csv" download>⬇ Auger</a>
+            <a class="pill" href="data/ta_2014_uhecr.csv" download>⬇ TA North</a>
+          </div>
+        </div>
+        <div class="controls-grid">
+          <div class="ctrl">
+            <label>Min Cosmic Ray Energy E_min <span id="fs-emin-lbl">57 EeV (Matched North+South)</span></label>
+            <input id="fs-emin" type="range" min="32" max="80" step="1" value="57" />
+          </div>
+          <div class="ctrl">
+            <label>Exposure-Matched RA Scrambles <span id="fs-scr-lbl">200 skies</span></label>
+            <input id="fs-scr" type="range" min="100" max="500" step="50" value="200" />
+          </div>
+          <div class="ctrl">
+            <label>Custom UHECR Catalog <span id="fs-src-lbl">Auger + TA Fusion</span></label>
+            <div style="display:flex;gap:8px;">
+              <label class="btn-action" style="flex:1;cursor:pointer;margin:0;">
+                📂 Upload CSV
+                <input id="fs-csv-file" type="file" accept=".csv,.txt,.dat" style="display:none;" />
+              </label>
+              <button id="fs-reset-btn" class="preset-btn" style="padding:7px 10px;">Reset 4π</button>
+            </div>
+          </div>
+        </div>
+        <div class="verdict-banner real-ok">
+          <span id="fs-verdict">Running 4π full-sky cubic-lattice scan…</span>
+          <span class="mono" id="fs-ms">— ms</span>
+        </div>
+        <div class="dual-plot">
+          <canvas id="cv-fs-sky" class="plot tall"></canvas>
+          <canvas id="cv-fs-k4" class="plot tall"></canvas>
+        </div>
+        <div class="metrics-strip" id="m-fs"></div>
+      </article>
+
+      <!-- REAL MODULE 4: NIST QUANTUM / BEACON ENTROPY PRNG GLITCH HUNTER -->
+      <article id="real-qrng" class="real-card">
+        <div class="real-card-head">
+          <div>
+            <div class="eyebrow emerald">REAL DATASET 05 // NIST RANDOMNESS BEACON v2.0 (32 REAL PULSES = 16,384 BITS + LIVE FETCH)</div>
+            <h3>Born-Rule Quantum Entropy PRNG-Glitch &amp; LZ78 Compressibility Scanner</h3>
+            <p class="card-desc">
+              Runs 5 NIST SP 800-22 &amp; algorithmic-complexity tests (Monobit, Runs, 16,384-pt Radix-2 FFT Spectral, Lag 1–32 Autocorrelation, and LZ78 Kolmogorov Incompressibility) on real NIST Beacon v2 hardware/quantum entropy — plus a one-click live fetch from <code>beacon.nist.gov</code> and a flawed 16-bit PRNG control to verify instant &gt;10σ glitch detection.
+            </p>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span class="tag real">REAL NIST BEACON</span>
+            <a class="pill" href="data/nist_beacon_real.txt" download>⬇ Pulses</a>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="qrng-real-btn" class="preset-btn active">🔬 Real NIST Beacon v2 (16,384 bits)</button>
+          <button id="qrng-live-btn" class="btn-action">⚡ Fetch Live Pulse from beacon.nist.gov</button>
+          <button id="qrng-glitch-btn" class="preset-btn">🐛 Test Flawed 16-Bit PRNG Glitch Control</button>
+        </div>
+        <div class="verdict-banner real-ok" id="qrng-banner">
+          <span id="qrng-verdict">Scanning 16,384 real NIST Beacon bits…</span>
+          <span class="mono" id="qrng-ms">— ms</span>
+        </div>
+        <div class="dual-plot even">
+          <canvas id="cv-qrng-fft" class="plot"></canvas>
+          <canvas id="cv-qrng-lag" class="plot"></canvas>
+        </div>
+        <div class="metrics-strip" id="m-qrng"></div>
+      </article>
+
+      <!-- REAL MODULE 5: KING/WEBB 2012 KECK + VLT ALPHA DRIFT & DIPOLE -->
+      <article id="real-alpha" class="real-card">
+        <div class="real-card-head">
+          <div>
+            <div class="eyebrow emerald">REAL DATASET 06 // KING, WEBB, MURPHY ET AL. (2012, MNRAS 422 3370, VIZIER 74223370)</div>
+            <h3>12-Billion-Year Fine-Structure Constant (Δα/α) Drift &amp; 3D Spatial Dipole</h3>
+            <p class="card-desc">
+              Ingests all <strong>295 real Keck (Hawaii, North) + VLT (Chile, South) quasar absorption systems</strong> from z = 0.22 to z = 4.18. Solves exact Weighted Least Squares cosmic-time drift and the 4×4 3D dipole normal equations in pure Rust — reproducing the famous ~3.8σ Keck/VLT hemisphere dipole toward (RA ≈ 259°, Dec ≈ −66°)!
+            </p>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span class="tag real">295 REAL QUASARS</span>
+            <a class="pill" href="data/king_webb_2012_alpha.csv" download>⬇ CSV</a>
+          </div>
+        </div>
+        <div class="controls-grid">
+          <label class="toggle-box" for="alpha-scatter">
+            <span>Include King+2012 Intrinsic Scatter (σ_rand)</span>
+            <input id="alpha-scatter" type="checkbox" checked />
+          </label>
+          <label class="toggle-box" for="alpha-outliers">
+            <span>Exclude 2 Paper Outliers (Canonical N=293)</span>
+            <input id="alpha-outliers" type="checkbox" checked />
+          </label>
+        </div>
+        <div class="verdict-banner real-ok">
+          <span id="alpha-verdict">Solving WLS redshift drift &amp; 3D dipole on 293 real quasar absorbers…</span>
+          <span class="mono" id="alpha-ms">— ms</span>
+        </div>
+        <div class="dual-plot even">
+          <canvas id="cv-alpha-z" class="plot"></canvas>
+          <canvas id="cv-alpha-dip" class="plot"></canvas>
+        </div>
+        <div class="metrics-strip" id="m-alpha"></div>
+      </article>
+
+      <!-- REAL MODULE 6: 2MRS 10,000-GALAXY 3D COSMIC WEB FFT -->
+      <article id="real-web" class="real-card">
+        <div class="real-card-head">
+          <div>
+            <div class="eyebrow emerald">REAL DATASET 07 // 2MASS REDSHIFT SURVEY (2MRS, HUCHRA+ 2012, VIZIER 21990026)</div>
+            <h3>10,000-Galaxy Real 3D Cosmic Web Octree/Chunking FFT (32³ Comoving Grid)</h3>
+            <p class="card-desc">
+              Maps <strong>10,000 real all-sky 3D galaxies</strong> onto a 32×32×32 voxel volume using Cloud-In-Cell mass assignment and computes a <strong>true 3D pure-Rust Radix-2 FFT</strong> inside your browser. Compares axis-aligned Fourier power P_axis(k) vs. diagonal power P_diag(k) against RA-scrambled 3D nulls to hunt for gigaparsec spatial chunking / octree harmonics!
+            </p>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span class="tag real">10,000 REAL GALAXIES</span>
+            <a class="pill" href="data/twomrs_2012_3d_galaxies.csv" download>⬇ CSV</a>
+          </div>
+        </div>
+        <div class="controls-grid">
+          <div class="ctrl">
+            <label>Comoving 3D FFT Box Size L <span id="web-box-lbl">220 Mpc/h</span></label>
+            <input id="web-box" type="range" min="120" max="340" step="20" value="220" />
+          </div>
+          <div class="ctrl">
+            <label>3D FFT Null Scrambles <span id="web-scr-lbl">16 skies</span></label>
+            <input id="web-scr" type="range" min="12" max="36" step="4" value="16" />
+          </div>
+        </div>
+        <div class="verdict-banner real-ok">
+          <span id="web-verdict">Executing 32³ 3D Radix-2 FFT on 10,000 real 2MRS galaxies…</span>
+          <span class="mono" id="web-ms">— ms</span>
+        </div>
+        <div class="dual-plot even">
+          <canvas id="cv-web-slice" class="plot tall"></canvas>
+          <canvas id="cv-web-pk" class="plot tall"></canvas>
+        </div>
+        <div class="metrics-strip" id="m-web"></div>
+      </article>
     </section>
 
     <!-- =======================================================================
-         SECTION 3: SYNTHETIC ANOMALY DETECTOR & 6-EXPERIMENT WORKBENCH
+         SECTION 3: SYNTHETIC 5σ DETECTOR CALIBRATION & 6 PHYSICS WORKBENCHES
          ======================================================================= -->
-    <section class="section-block">
-      <div class="eyebrow gold">🧪 FALSIFICATION DETECTOR CALIBRATION • REAL BASELINE VS. 5σ SYNTHETIC ANOMALIES</div>
-      <h2>Can This Engine Actually Catch a Simulation Glitch at &gt;5σ?</h2>
+    <section id="sec-bench" class="section-block">
+      <div class="eyebrow gold">🧪 DETECTOR CALIBRATION &amp; THEORETICAL ARCHITECTURE WORKBENCHES</div>
+      <h2>Verify 5σ Glitch Detection &amp; Explore the Core Simulation Primitives</h2>
       <p class="lead">
-        Verify the statistical power of the falsification stack by toggling between the <strong>Real-World Null Baseline</strong> and <strong>Injected Computational Anomalies</strong> (cubic-lattice UHECR dispersion or correlated holographic shear + 4-bit angular quantization).
+        Toggle between the empirical null baseline and injected 5σ simulation anomalies, or interactively stress-test Bell–CHSH ER=EPR heaps, Hogan Holometer FFTs, Chandrasekaran Type I null-cone causal diamonds, Adinkra/HaPPY holographic QECC, and our 3D lazy-shard engine.
       </p>
 
       <div class="btn-row">
-        <button class="mode-btn active" data-mode="0">🌍 Real-World Empirical Baseline</button>
-        <button class="mode-btn anomaly" data-mode="1">🧊 Inject Cubic-Lattice UHECR Anomaly (GZK O_h)</button>
-        <button class="mode-btn anomaly" data-mode="2">📡 Inject Holographic Shear + 4-Bit Bell Anomaly</button>
+        <button class="mode-btn active" data-mode="0">🌍 Empirical Null Baseline</button>
+        <button class="mode-btn anomaly" data-mode="1">🧊 Inject Cubic-Lattice Anomaly (&gt;9σ)</button>
+        <button class="mode-btn anomaly" data-mode="2">📡 Inject Holographic Shear + 4-Bit Bell (&gt;10σ)</button>
         <button id="btn-reroll" class="btn-action">🎲 Re-Roll Universe Seed</button>
       </div>
 
       <div class="kpi-grid">
         <div class="kpi">
-          <div class="kpi-label">Detector Empirical ln(B₁₀)</div>
+          <div class="kpi-label">Detector Calibration ln(B₁₀)</div>
           <div class="kpi-val" id="kpi-logbf">—</div>
           <div class="kpi-sub" id="kpi-sigma">Equivalent σ: —</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">Detector Suite Speed (WASM)</div>
+          <div class="kpi-label">6-Workbench Speed (WASM)</div>
           <div class="kpi-val pos" id="kpi-ms">—</div>
           <div class="kpi-sub">Pure wasm32-unknown-unknown • 0 deps</div>
         </div>
@@ -575,7 +801,7 @@
       </div>
 
       <div id="verdict-banner" class="verdict-banner disfavored">
-        <span id="verdict-text">Running falsification calibration…</span>
+        <span id="verdict-text">Running detector calibration…</span>
         <span class="mono" id="verdict-mode">MODE: —</span>
       </div>
 
@@ -596,28 +822,18 @@
       </div>
     </section>
 
-    <!-- 6 Interactive Experiment Panels -->
     <section class="exp-grid">
       <article class="card">
         <div class="card-head">
           <div>
-            <div class="card-num">Workbench 01 // Beane–Davoudi–Savage (arXiv:1210.1847)</div>
-            <h3>Synthetic UHECR Cubic-Lattice Injection Simulator</h3>
+            <div class="card-num">Workbench 01 // Beane–Davoudi–Savage</div>
+            <h3>Synthetic UHECR Cubic-Lattice Injection</h3>
           </div>
-          <span class="tag emp">Empirical Test</span>
+          <span class="tag emp">Calibration</span>
         </div>
-        <p class="card-desc">
-          Compare a full-sky isotropic cosmic-ray stream (η = 0) against an octahedral cubic-lattice universe (η &gt; 0) to see how many events are required to reach 5σ discovery.
-        </p>
         <div class="card-controls">
-          <div class="ctrl">
-            <label>Cosmic Rays N <span id="gzk-n-lbl">10,000</span></label>
-            <input id="gzk-n" type="range" min="1000" max="50000" step="1000" value="10000" />
-          </div>
-          <div class="ctrl">
-            <label>Lattice Coupling η <span id="gzk-eta-lbl">0.00</span></label>
-            <input id="gzk-eta" type="range" min="0" max="0.80" step="0.02" value="0.00" />
-          </div>
+          <div class="ctrl"><label>Events N <span id="gzk-n-lbl">10,000</span></label><input id="gzk-n" type="range" min="1000" max="50000" step="1000" value="10000" /></div>
+          <div class="ctrl"><label>Coupling η <span id="gzk-eta-lbl">0.00</span></label><input id="gzk-eta" type="range" min="0" max="0.80" step="0.02" value="0.00" /></div>
         </div>
         <canvas id="cv-gzk" class="plot"></canvas>
         <div class="metrics-strip" id="m-gzk"></div>
@@ -626,23 +842,14 @@
       <article class="card">
         <div class="card-head">
           <div>
-            <div class="card-num">Workbench 02 // ER=EPR Heap vs. LHV &amp; Lazy Duality</div>
-            <h3>Bell–CHSH Convergence &amp; Campbell Rendering Bound</h3>
+            <div class="card-num">Workbench 02 // ER=EPR Heap &amp; Lazy Duality</div>
+            <h3>Bell–CHSH Convergence &amp; Campbell Bound</h3>
           </div>
-          <span class="tag emp">Empirical Test</span>
+          <span class="tag emp">Quantum</span>
         </div>
-        <p class="card-desc">
-          Simulates LHV (|S| ≤ 2), our Non-Spatial ER=EPR Heap (S → 2√2 with zero FTL packets), and an off-axis finite-bit quantized angular runtime alongside V² + D² ≤ 1.
-        </p>
         <div class="card-controls">
-          <div class="ctrl">
-            <label>Pairs / Setting <span id="bell-n-lbl">5,000</span></label>
-            <input id="bell-n" type="range" min="500" max="20000" step="500" value="5000" />
-          </div>
-          <div class="ctrl">
-            <label>Angular Precision <span id="bell-bits-lbl">24 bit</span></label>
-            <input id="bell-bits" type="range" min="2" max="24" step="1" value="24" />
-          </div>
+          <div class="ctrl"><label>Pairs / Setting <span id="bell-n-lbl">5,000</span></label><input id="bell-n" type="range" min="500" max="20000" step="500" value="5000" /></div>
+          <div class="ctrl"><label>Angle Bits <span id="bell-bits-lbl">24 bit</span></label><input id="bell-bits" type="range" min="2" max="24" step="1" value="24" /></div>
         </div>
         <canvas id="cv-bell" class="plot"></canvas>
         <div class="metrics-strip" id="m-bell"></div>
@@ -651,27 +858,15 @@
       <article class="card">
         <div class="card-head">
           <div>
-            <div class="card-num">Workbench 03 // Fermilab Holometer &amp; QUEST/GQuEST</div>
-            <h3>Holographic Shear Cross-PSD (Rust Radix-2 FFT)</h3>
+            <div class="card-num">Workbench 03 // Fermilab Holometer FFT</div>
+            <h3>Holographic Shear Cross-PSD (Radix-2 FFT)</h3>
           </div>
-          <span class="tag emp">Empirical Test</span>
+          <span class="tag emp">Interferometer</span>
         </div>
-        <p class="card-desc">
-          Welch-averaged 512-point Cooley–Tukey FFT cross-spectrum between two co-located Michelson interferometers, isolating shared causal-diamond jitter below f_c = c/(2L).
-        </p>
         <div class="card-controls">
-          <div class="ctrl">
-            <label>Arm Length L <span id="holo-l-lbl">40 m</span></label>
-            <input id="holo-l" type="range" min="10" max="200" step="10" value="40" />
-          </div>
-          <div class="ctrl">
-            <label>Holo Shear α <span id="holo-a-lbl">0.00</span></label>
-            <input id="holo-a" type="range" min="0" max="1.20" step="0.05" value="0.00" />
-          </div>
-          <div class="ctrl">
-            <label>FFT Frames <span id="holo-s-lbl">96</span></label>
-            <input id="holo-s" type="range" min="16" max="192" step="16" value="96" />
-          </div>
+          <div class="ctrl"><label>Arm L <span id="holo-l-lbl">40 m</span></label><input id="holo-l" type="range" min="10" max="200" step="10" value="40" /></div>
+          <div class="ctrl"><label>Shear α <span id="holo-a-lbl">0.00</span></label><input id="holo-a" type="range" min="0" max="1.20" step="0.05" value="0.00" /></div>
+          <div class="ctrl"><label>Frames <span id="holo-s-lbl">96</span></label><input id="holo-s" type="range" min="16" max="192" step="16" value="96" /></div>
         </div>
         <canvas id="cv-holo" class="plot"></canvas>
         <div class="metrics-strip" id="m-holo"></div>
@@ -680,27 +875,15 @@
       <article class="card">
         <div class="card-head">
           <div>
-            <div class="card-num">Workbench 04 // Chandrasekaran (arXiv:2611.34924, Nov 2026)</div>
-            <h3>Type I Null-Cone Causal Diamond &amp; Li₂ Graviton Loops</h3>
+            <div class="card-num">Workbench 04 // Chandrasekaran (arXiv:2611.34924)</div>
+            <h3>Type I Null-Cone Diamond &amp; Li₂ Graviton Loops</h3>
           </div>
           <span class="tag arch">Architecture</span>
         </div>
-        <p class="card-desc">
-          Simpson-integrated Raychaudhuri focusing Ξ, intrinsic clock delay ū* vs. projector bound ℓ(D), Sen’s (106/45) ln(s) entropy, and the finite Li₂(e^{-2i/s})/(2s²) loop spiral.
-        </p>
         <div class="card-controls">
-          <div class="ctrl">
-            <label>Corner Area s <span id="dia-s-lbl">256</span></label>
-            <input id="dia-s" type="range" min="16" max="1024" step="16" value="256" />
-          </div>
-          <div class="ctrl">
-            <label>Shear σ² <span id="dia-sh-lbl">2.2</span></label>
-            <input id="dia-sh" type="range" min="0" max="8.0" step="0.2" value="2.2" />
-          </div>
-          <div class="ctrl">
-            <label>Max Clock ℓ(D) <span id="dia-l-lbl">10.5</span></label>
-            <input id="dia-l" type="range" min="4" max="20" step="0.5" value="10.5" />
-          </div>
+          <div class="ctrl"><label>Area s <span id="dia-s-lbl">256</span></label><input id="dia-s" type="range" min="16" max="1024" step="16" value="256" /></div>
+          <div class="ctrl"><label>Shear σ² <span id="dia-sh-lbl">2.2</span></label><input id="dia-sh" type="range" min="0" max="8.0" step="0.2" value="2.2" /></div>
+          <div class="ctrl"><label>Bound ℓ(D) <span id="dia-l-lbl">10.5</span></label><input id="dia-l" type="range" min="4" max="20" step="0.5" value="10.5" /></div>
         </div>
         <canvas id="cv-dia" class="plot"></canvas>
         <div class="metrics-strip" id="m-dia"></div>
@@ -709,23 +892,14 @@
       <article class="card">
         <div class="card-head">
           <div>
-            <div class="card-num">Workbench 05 // Gates Adinkras &amp; HaPPY Holographic QECC</div>
-            <h3>[8,4,4] Doubly-Even Code &amp; Bulk Erasure Cliff</h3>
+            <div class="card-num">Workbench 05 // Adinkra [8,4,4] &amp; HaPPY [[5,1,3]]</div>
+            <h3>Holographic QECC Erasure Phase Transition</h3>
           </div>
           <span class="tag arch">Architecture</span>
         </div>
-        <p class="card-desc">
-          Verifies the [8,4,4] Extended Hamming doubly-even self-dual Adinkra code and traces the sharp holographic bulk reconstruction threshold at p_c = 0.50 on HaPPY [[5,1,3]] trees.
-        </p>
         <div class="card-controls">
-          <div class="ctrl">
-            <label>HaPPY Depth <span id="qecc-d-lbl">3 (125 qubits)</span></label>
-            <input id="qecc-d" type="range" min="2" max="4" step="1" value="3" />
-          </div>
-          <div class="ctrl">
-            <label>Trials / Point <span id="qecc-t-lbl">600</span></label>
-            <input id="qecc-t" type="range" min="200" max="1500" step="100" value="600" />
-          </div>
+          <div class="ctrl"><label>HaPPY Depth <span id="qecc-d-lbl">3 (125 qubits)</span></label><input id="qecc-d" type="range" min="2" max="4" step="1" value="3" /></div>
+          <div class="ctrl"><label>Trials/Pt <span id="qecc-t-lbl">600</span></label><input id="qecc-t" type="range" min="200" max="1500" step="100" value="600" /></div>
         </div>
         <canvas id="cv-qecc" class="plot"></canvas>
         <div class="metrics-strip" id="m-qecc"></div>
@@ -734,23 +908,14 @@
       <article class="card">
         <div class="card-head">
           <div>
-            <div class="card-num">Workbench 06 // Lazy Thunks, Landauer Heat &amp; GR Dilation</div>
-            <h3>3D Lazy-Shard Engine &amp; Schwarzschild Throttling Fit</h3>
+            <div class="card-num">Workbench 06 // Lazy Thunks &amp; Schwarzschild Dilation</div>
+            <h3>3D Lazy-Shard Engine &amp; GR Clock Throttling</h3>
           </div>
           <span class="tag arch">Architecture</span>
         </div>
-        <p class="card-desc">
-          Evolves an N³ 3D spatial shard universe measuring lazy-vs-eager compute savings, Bekenstein–Hawking horizon collapse, and CPU throttling vs. exact GR √(1 − r_s/r).
-        </p>
         <div class="card-controls">
-          <div class="ctrl">
-            <label>3D Grid Dim <span id="info-d-lbl">8³ (512 shards)</span></label>
-            <input id="info-d" type="range" min="4" max="12" step="1" value="8" />
-          </div>
-          <div class="ctrl">
-            <label>Evolution Ticks <span id="info-s-lbl">36</span></label>
-            <input id="info-s" type="range" min="16" max="96" step="4" value="36" />
-          </div>
+          <div class="ctrl"><label>Grid Dim <span id="info-d-lbl">8³ (512 shards)</span></label><input id="info-d" type="range" min="4" max="12" step="1" value="8" /></div>
+          <div class="ctrl"><label>Ticks <span id="info-s-lbl">36</span></label><input id="info-s" type="range" min="16" max="96" step="4" value="36" /></div>
         </div>
         <canvas id="cv-info" class="plot"></canvas>
         <div class="metrics-strip" id="m-info"></div>
@@ -758,9 +923,8 @@
     </section>
 
     <footer>
-      <strong>Cosmic Runtime v2.0</strong> — Pure-stdlib Rust + WebAssembly + Three.js + Real Pierre Auger Observatory Open Data (DOI 10.5281/zenodo.6504276).<br/>
-      Native CLI: <code>cargo run --release --bin crun -- auger</code> &nbsp;•&nbsp;
-      <code>cargo run --release --bin crun -- prob --preset consensus</code> &nbsp;•&nbsp;
+      <strong>Cosmic Runtime v3.0</strong> — Pure-stdlib Rust + WebAssembly + Three.js + 7 Official Open-Science Datasets.<br/>
+      Native CLI: <code>cargo run --release --bin crun -- real-all</code> &nbsp;•&nbsp;
       <a href="https://github.com/Ogilthorp3/cosmic-runtime" target="_blank" rel="noopener">github.com/Ogilthorp3/cosmic-runtime</a>
     </footer>
   </main>
@@ -782,26 +946,24 @@
       mode: 0,
       samples: 10000,
       seed: 20261126,
-      augerLogBf: -0.12,
       customCsvText: null,
-      customCsvName: null,
+      liveLogBf: { fullsky: -1.0, ligo: 0.0, qrng: -1.0, alpha: 0.0, web: 0.0 },
     };
 
     function callWasmJson(fnName, ...args) {
       const packed = wasm.exports[fnName](...args);
       const ptr = Number((packed >> 32n) & 0xffffffffn);
       const len = Number(packed & 0xffffffffn);
-      const bytes = new Uint8Array(wasm.exports.memory.buffer, ptr, len);
-      const text = decoder.decode(bytes);
+      const text = decoder.decode(new Uint8Array(wasm.exports.memory.buffer, ptr, len));
       wasm.exports.wasm_free(ptr, len);
       return JSON.parse(text);
     }
 
-    function callCustomCsvWasm(csvStr, emin, scrambles, seed) {
-      const encoded = encoder.encode(csvStr);
+    function callWasmWithStr(fnName, str, ...extraArgs) {
+      const encoded = encoder.encode(str);
       const inPtr = wasm.exports.wasm_alloc(encoded.length);
       new Uint8Array(wasm.exports.memory.buffer, inPtr, encoded.length).set(encoded);
-      const packed = wasm.exports.run_custom_auger_csv(inPtr, encoded.length, emin, scrambles, seed);
+      const packed = wasm.exports[fnName](inPtr, encoded.length, ...extraArgs);
       wasm.exports.wasm_free(inPtr, encoded.length);
       const outPtr = Number((packed >> 32n) & 0xffffffffn);
       const outLen = Number(packed & 0xffffffffn);
@@ -815,7 +977,7 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = cv.getBoundingClientRect();
       const w = Math.max(280, Math.round(rect.width));
-      const h = Math.max(210, Math.round(rect.height));
+      const h = Math.max(200, Math.round(rect.height));
       if (cv.width !== w * dpr || cv.height !== h * dpr) {
         cv.width = w * dpr;
         cv.height = h * dpr;
@@ -841,7 +1003,7 @@
       ctx.stroke();
 
       ctx.fillStyle = "#94a3b8";
-      ctx.font = "11px ui-monospace, Menlo, monospace";
+      ctx.font = "10.5px ui-monospace, Menlo, monospace";
       if (xLabel) ctx.fillText(xLabel, pad.l + (w - pad.l - pad.r) / 2 - ctx.measureText(xLabel).width / 2, h - 6);
       if (yLabel) {
         ctx.save();
@@ -859,100 +1021,60 @@
     }
 
     // =========================================================================
-    // SECTION 1: 100,000-WORLD MONTE CARLO P(SIMULATION | REAL DATA)
+    // SECTION 1: 100,000-WORLD MONTE CARLO P(SIMULATION | ALL 7 REAL DATASETS)
     // =========================================================================
     function drawProbCharts(rep) {
-      // Left: 100,000-World Prior vs Real-Data-Updated Posterior Histogram
       {
         const { ctx, w, h } = setupCanvas("cv-prob-hist");
         const pad = { l: 42, r: 16, t: 24, b: 28 };
         drawAxes(ctx, pad, w, h, "P(We Are in a Simulation) %", "Density");
-        const pw = w - pad.l - pad.r;
-        const ph = h - pad.t - pad.b;
-
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
         const bins = rep.histogram_bins;
         let maxD = 0.01;
-        for (const [, d0, d1] of bins) {
-          if (d0 > maxD) maxD = d0;
-          if (d1 > maxD) maxD = d1;
-        }
+        for (const [, d0, d1] of bins) { if (d0 > maxD) maxD = d0; if (d1 > maxD) maxD = d1; }
         const barW = pw / bins.length;
-
-        // Filled posterior bars
         const grad = ctx.createLinearGradient(pad.l, 0, w - pad.r, 0);
         grad.addColorStop(0, "rgba(56, 189, 248, 0.72)");
         grad.addColorStop(0.5, "rgba(167, 139, 250, 0.78)");
-        grad.addColorStop(1, "rgba(52, 211, 153, 0.82)");
+        grad.addColorStop(1, "rgba(52, 211, 153, 0.84)");
         ctx.fillStyle = grad;
-        bins.forEach(([xPct, , d1], i) => {
+        bins.forEach(([, , d1], i) => {
           const bh = (d1 / maxD) * ph * 0.92;
-          const x = pad.l + i * barW;
-          const y = h - pad.b - bh;
-          ctx.fillRect(x + 1, y, Math.max(1, barW - 2), bh);
+          ctx.fillRect(pad.l + i * barW + 1, h - pad.b - bh, Math.max(1, barW - 2), bh);
         });
-
-        // Dashed prior outline (before real Auger/LHAASO/Holometer update)
-        ctx.save();
-        ctx.setLineDash([4, 3]);
-        ctx.strokeStyle = "rgba(251, 191, 36, 0.85)";
-        ctx.lineWidth = 1.8;
+        ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = "rgba(251, 191, 36, 0.85)"; ctx.lineWidth = 1.8;
         ctx.beginPath();
         bins.forEach(([xPct, d0], i) => {
-          const x = pad.l + (xPct / 100) * pw;
-          const y = h - pad.b - (d0 / maxD) * ph * 0.92;
+          const x = pad.l + (xPct / 100) * pw, y = h - pad.b - (d0 / maxD) * ph * 0.92;
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         });
-        ctx.stroke();
-        ctx.restore();
-
-        // Posterior median marker
+        ctx.stroke(); ctx.restore();
         const xMed = pad.l + rep.posterior_median * pw;
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(xMed, pad.t); ctx.lineTo(xMed, h - pad.b); ctx.stroke();
-
-        // X ticks
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "10px ui-monospace, Menlo, monospace";
-        for (const t of [0, 25, 50, 75, 100]) {
-          const x = pad.l + (t / 100) * pw;
-          ctx.fillText(`${t}%`, x - 10, h - 15);
-        }
+        ctx.fillStyle = "#94a3b8"; ctx.font = "10px ui-monospace, Menlo, monospace";
+        for (const t of [0, 25, 50, 75, 100]) ctx.fillText(`${t}%`, pad.l + (t / 100) * pw - 10, h - 15);
         ctx.fillStyle = "#e2e8f0";
-        ctx.font = "10.5px ui-monospace, Menlo, monospace";
-        ctx.fillText("Filled = Posterior (After Real Data) • Gold Dashed = Prior • White = Median", pad.l, 15);
+        ctx.fillText("Filled = Posterior (7 Real Datasets) • Gold Dashed = Prior • White = Median", pad.l, 15);
       }
-
-      // Right: Variance Attribution Tornado Bars
       {
         const { ctx, w, h } = setupCanvas("cv-prob-drivers");
-        ctx.fillStyle = "#e2e8f0";
-        ctx.font = "11px ui-monospace, Menlo, monospace";
+        ctx.fillStyle = "#e2e8f0"; ctx.font = "11px ui-monospace, Menlo, monospace";
         ctx.fillText("What Drives Uncertainty? (% Variance Share)", 14, 18);
-
         const drivers = rep.drivers;
-        const top = 36;
-        const rowH = (h - top - 16) / Math.max(1, drivers.length);
+        const top = 36, rowH = (h - top - 16) / Math.max(1, drivers.length);
         const colors = ["#38bdf8", "#a78bfa", "#34d399", "#f59e0b", "#fb7185"];
-
         drivers.forEach((d, idx) => {
           const y = top + idx * rowH;
-          ctx.fillStyle = "#cbd5e1";
-          ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.fillStyle = "#cbd5e1"; ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
           ctx.fillText(d.factor, 14, y + 12);
-
-          ctx.fillStyle = "#94a3b8";
-          ctx.font = "10.5px ui-monospace, Menlo, monospace";
+          ctx.fillStyle = "#94a3b8"; ctx.font = "10.5px ui-monospace, Menlo, monospace";
           const pctTxt = `${d.variance_share_pct.toFixed(1)}% (r=${d.correlation_r >= 0 ? '+' : ''}${d.correlation_r.toFixed(2)})`;
           ctx.fillText(pctTxt, w - ctx.measureText(pctTxt).width - 14, y + 12);
-
           const barMaxW = w - 28;
-          ctx.fillStyle = "rgba(148, 163, 184, 0.14)";
-          ctx.fillRect(14, y + 18, barMaxW, 11);
-
+          ctx.fillStyle = "rgba(148, 163, 184, 0.14)"; ctx.fillRect(14, y + 18, barMaxW, 11);
           ctx.fillStyle = colors[idx % colors.length];
-          const bw = Math.max(3, (Math.min(100, d.variance_share_pct) / 100) * barMaxW);
-          ctx.fillRect(14, y + 18, bw, 11);
+          ctx.fillRect(14, y + 18, Math.max(3, (Math.min(100, d.variance_share_pct) / 100) * barMaxW), 11);
         });
       }
     }
@@ -972,22 +1094,12 @@
       document.getElementById("p-lazy-lbl").textContent = `${Math.round(lazy * 100)}%`;
       document.getElementById("p-stealth-lbl").textContent = `${Math.round(stealth * 100)}%`;
 
-      // Combine live real Auger log_bf with LHAASO GRB 221009A (-4.5) and Fermilab Holometer (-5.0)
-      const combinedNaiveLogBf = state.augerLogBf - 4.5 - 5.0;
+      // Combine LIVE computed real-data naive-artifact log Bayes factors + LHAASO (-4.5) + Holometer (-5.0)
+      const lb = state.liveLogBf;
+      const combinedNaiveLogBf = (lb.fullsky + lb.ligo + lb.qrng + lb.alpha + lb.web) - 4.5 - 5.0;
 
       const t0 = performance.now();
-      const rep = callWasmJson(
-        "run_sim_probability",
-        100000,
-        fpost,
-        fint,
-        nsim,
-        lazy,
-        stealth,
-        kipping,
-        combinedNaiveLogBf,
-        state.seed
-      );
+      const rep = callWasmJson("run_sim_probability", 100000, fpost, fint, nsim, lazy, stealth, kipping, combinedNaiveLogBf, state.seed);
       const dt = performance.now() - t0;
 
       document.getElementById("mc-median").textContent = `${(rep.posterior_median * 100).toFixed(1)}%`;
@@ -999,10 +1111,9 @@
       document.getElementById("mc-shift").textContent =
         `Real-Data Shift: ${rep.real_data_shift_pp >= 0 ? '+' : ''}${rep.real_data_shift_pp.toFixed(1)} pp (Prior ${(rep.prior_median * 100).toFixed(1)}% → Posterior ${(rep.posterior_median * 100).toFixed(1)}%)`;
       document.getElementById("mc-above50").textContent =
-        `${(rep.prob_above_50pct * 100).toFixed(1)}% of sampled worlds give P(Sim | Real Data) > 50% (Naive-Grid ln B₁₀ = ${rep.real_naive_log_bf.toFixed(2)}).`;
+        `${(rep.prob_above_50pct * 100).toFixed(1)}% of sampled worlds give P(Sim | Real Data) > 50% (7-Dataset Naive-Grid ln B₁₀ = ${rep.real_naive_log_bf.toFixed(2)}).`;
 
       drawProbCharts(rep);
-
       document.getElementById("real-constraints-grid").innerHTML = rep.real_constraints.map(c => `
         <div class="con-card">
           <div class="con-title">${c.experiment}</div>
@@ -1014,233 +1125,628 @@
     }
 
     // =========================================================================
-    // SECTION 2: LIVE REAL PIERRE AUGER 2022 DATA SCAN
+    // REAL MODULE 1: LIGO GW150914 HORIZON ECHOES
     // =========================================================================
-    function drawAuger(res) {
-      // Left: Real Auger Celestial Sky Map (Mollweide-like projection showing Southern exposure!)
-      {
-        const { ctx, w, h } = setupCanvas("cv-auger-sky");
-        const pad = { l: 24, r: 24, t: 24, b: 22 };
-        const cx = w / 2;
-        const cy = pad.t + (h - pad.t - pad.b) / 2;
-        const rx = (w - pad.l - pad.r) * 0.48;
-        const ry = (h - pad.t - pad.b) * 0.47;
+    function runLigoPanel(updateProb = false) {
+      const refl = Number(document.getElementById("ligo-r").value);
+      document.getElementById("ligo-r-lbl").textContent = refl === 0 ? "0.00 (Pure Real)" : `${refl.toFixed(2)} (Injected)`;
+      const t0 = performance.now();
+      const d = callWasmJson("run_ligo_echoes", refl);
+      const dt = performance.now() - t0;
 
-        ctx.save();
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(10, 17, 36, 0.85)";
-        ctx.fill();
-        ctx.strokeStyle = "rgba(16, 185, 129, 0.45)";
+      document.getElementById("ligo-ms").textContent = `${dt.toFixed(1)} ms (WASM)`;
+      document.getElementById("ligo-verdict").textContent = d.verdict;
+      document.getElementById("sum-ligo").textContent = `${d.merger_peak_snr.toFixed(1)}σ Merger | R<${d.reflectivity_upper_bound_95.toFixed(2)}`;
+      if (refl === 0) state.liveLogBf.ligo = d.log_bayes_factor;
+
+      // Left: Merger Waveform H1 & Aligned -L1
+      {
+        const { ctx, w, h } = setupCanvas("cv-ligo-wf");
+        const pad = { l: 42, r: 14, t: 22, b: 26 };
+        drawAxes(ctx, pad, w, h, "Time Relative to Merger (ms)", "Whitened Strain (σ)");
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const wf = d.merger_waveform;
+        const tMin = wf[0][0], tMax = wf[wf.length - 1][0];
+        let maxV = 4.5;
+        for (const [, a, b] of wf) maxV = Math.max(maxV, Math.abs(a), Math.abs(b));
+        const xOf = (t) => pad.l + ((t - tMin) / (tMax - tMin)) * pw;
+        const yOf = (v) => pad.t + ph * (0.5 - (v / (maxV * 1.12)) * 0.48);
+
+        ctx.strokeStyle = "rgba(148,163,184,0.3)";
+        ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(w - pad.r, yOf(0)); ctx.stroke();
+
+        for (const [ci, col, lw] of [[1, "#38bdf8", 2.0], [2, "#f59e0b", 1.7]]) {
+          ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+          wf.forEach((pt, i) => {
+            const x = xOf(pt[0]), y = yOf(pt[ci]);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#e2e8f0"; ctx.font = "10.5px ui-monospace, Menlo, monospace";
+        ctx.fillText(`GW150914 Chirp+Ringdown • Cyan=H1 • Gold=-L1 (+${d.best_h1_l1_lag_ms.toFixed(1)}ms)`, pad.l, 14);
+      }
+
+      // Right: Echo Comb SNR Spectrum
+      {
+        const { ctx, w, h } = setupCanvas("cv-ligo-comb");
+        const pad = { l: 42, r: 14, t: 22, b: 26 };
+        drawAxes(ctx, pad, w, h, "Trial Echo Spacing Δt (seconds)", "Comb SNR (σ)");
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const sp = d.comb_spectrum;
+        const dtMin = sp[0][0], dtMax = sp[sp.length - 1][0];
+        let minS = -2.5, maxS = 5.5;
+        for (const [, s] of sp) { if (s > maxS) maxS = s * 1.15; if (s < minS) minS = s * 1.15; }
+        const xOf = (t) => pad.l + ((t - dtMin) / (dtMax - dtMin)) * pw;
+        const yOf = (s) => pad.t + ph * (1 - (s - minS) / (maxS - minS));
+
+        // Vertical marker at Abedi Planck-wall prediction (0.2925 s)
+        const xPred = xOf(d.predicted_echo_dt_s);
+        ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = "#fb7185";
+        ctx.beginPath(); ctx.moveTo(xPred, pad.t); ctx.lineTo(xPred, h - pad.b); ctx.stroke(); ctx.restore();
+        ctx.fillStyle = "#fda4af"; ctx.font = "10px ui-monospace, Menlo, monospace";
+        ctx.fillText("Abedi Δt=0.2925s", xPred + 4, pad.t + 12);
+
+        ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2.0; ctx.beginPath();
+        sp.forEach(([t, s], i) => {
+          const x = xOf(t), y = yOf(s);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText(`Post-Merger Echo Comb (k=1..6 bounces) • SNR@0.2925s=${d.snr_at_predicted_dt.toFixed(2)}σ`, pad.l, 14);
+      }
+
+      renderMetrics("m-ligo", [
+        ["Real Merger SNR", `${d.merger_peak_snr.toFixed(1)}σ`, "pos"],
+        ["H1–L1 Time Lag", `${d.best_h1_l1_lag_ms >= 0 ? '+' : ''}${d.best_h1_l1_lag_ms.toFixed(2)} ms`, "neg"],
+        ["SNR @ 0.2925s", `${d.snr_at_predicted_dt >= 0 ? '+' : ''}${d.snr_at_predicted_dt.toFixed(2)}σ`, d.snr_at_predicted_dt > 4 ? "warn" : "neg"],
+        ["Best Comb (Post-p)", `${d.best_comb_snr.toFixed(2)}σ (p=${d.post_trial_p_value.toFixed(3)})`, d.post_trial_p_value < 0.01 ? "warn" : "pos"],
+        ["95% CL Horizon R", `< ${d.reflectivity_upper_bound_95.toFixed(2)}`, "warn"],
+      ]);
+      if (updateProb) runProbabilityEngine();
+    }
+
+    // =========================================================================
+    // REAL MODULE 2: ESA PLANCK PR3 CMB BOOT-FRAME
+    // =========================================================================
+    function runCmbPanel() {
+      const ec = Number(document.getElementById("cmb-ec").value);
+      document.getElementById("cmb-ec-lbl").textContent = ec <= 0.05 ? "Auto Best-Fit" : `ℓ_c = ${ec.toFixed(1)}`;
+      const t0 = performance.now();
+      const d = callWasmJson("run_planck_cmb", ec, state.seed);
+      const dt = performance.now() - t0;
+
+      document.getElementById("cmb-ms").textContent = `${dt.toFixed(1)} ms (WASM)`;
+      document.getElementById("cmb-verdict").textContent = d.verdict;
+      document.getElementById("sum-cmb").textContent = `D₂=${d.quadrupole_obs_uk2.toFixed(0)} μK² (p=${d.low_ell_deficit_p_value.toFixed(3)})`;
+
+      // Left: Full Acoustic Spectrum (log ell)
+      {
+        const { ctx, w, h } = setupCanvas("cv-cmb-full");
+        const pad = { l: 48, r: 16, t: 22, b: 26 };
+        drawAxes(ctx, pad, w, h, "Multipole ℓ (log scale, 2 → 2500)", "D_ℓ (μK²)");
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const sp = d.spectrum;
+        const lMin = Math.log10(2), lMax = Math.log10(2500);
+        const maxY = 6200;
+        const xOf = (l) => pad.l + ((Math.log10(Math.max(2, l)) - lMin) / (lMax - lMin)) * pw;
+        const yOf = (v) => pad.t + ph * (1 - Math.max(0, Math.min(maxY, v)) / maxY);
+
+        // LCDM Theory (violet) & Compact 3-Torus Box Model (gold dashed)
+        ctx.strokeStyle = "#a78bfa"; ctx.lineWidth = 1.8; ctx.beginPath();
+        sp.forEach(([l, , th], i) => { if (i === 0) ctx.moveTo(xOf(l), yOf(th)); else ctx.lineTo(xOf(l), yOf(th)); });
         ctx.stroke();
 
-        // Shade unobserved Northern blind zone above dec = +45°
-        const yBlind = cy - (45 / 90) * ry;
-        ctx.save();
-        ctx.clip();
-        ctx.fillStyle = "rgba(251, 113, 133, 0.08)";
-        ctx.fillRect(cx - rx, cy - ry, rx * 2, yBlind - (cy - ry));
-        ctx.restore();
+        ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 1.8; ctx.beginPath();
+        sp.forEach(([l, , , bx], i) => { if (i === 0) ctx.moveTo(xOf(l), yOf(bx)); else ctx.lineTo(xOf(l), yOf(bx)); });
+        ctx.stroke(); ctx.restore();
 
-        // Graticule
+        // Observed Planck PR3 dots
+        ctx.fillStyle = "#38bdf8";
+        for (const [l, obs] of sp) {
+          ctx.beginPath(); ctx.arc(xOf(l), yOf(obs), l <= 30 ? 2.6 : 2.0, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = "#e2e8f0"; ctx.font = "10.5px ui-monospace, Menlo, monospace";
+        ctx.fillText("Cyan=Planck PR3 Observed • Violet=Infinite ΛCDM • Gold=3-Torus Box", pad.l, 14);
+      }
+
+      // Right: Low-ell Zoom (ell=2..29) with error bars!
+      {
+        const { ctx, w, h } = setupCanvas("cv-cmb-low");
+        const pad = { l: 46, r: 14, t: 22, b: 26 };
+        drawAxes(ctx, pad, w, h, "Low-ℓ Multipole (2 → 29)", "D_ℓ (μK²)");
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const lz = d.low_ell_zoom;
+        const maxY = 2400;
+        const xOf = (l) => pad.l + ((l - 2) / 27) * pw;
+        const yOf = (v) => pad.t + ph * (1 - Math.max(0, Math.min(maxY, v)) / maxY);
+
+        ctx.strokeStyle = "#a78bfa"; ctx.lineWidth = 2; ctx.beginPath();
+        lz.forEach(([l, , th], i) => { if (i === 0) ctx.moveTo(xOf(l), yOf(th)); else ctx.lineTo(xOf(l), yOf(th)); });
+        ctx.stroke();
+
+        for (const [l, obs, , elo, ehi] of lz) {
+          const x = xOf(l);
+          ctx.strokeStyle = "rgba(56,189,248,0.45)"; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(x, yOf(obs - elo)); ctx.lineTo(x, yOf(obs + ehi)); ctx.stroke();
+          ctx.fillStyle = l === 2 ? "#fbbf24" : "#38bdf8";
+          ctx.beginPath(); ctx.arc(x, yOf(obs), l === 2 ? 4.5 : 2.8, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = "#fde68a"; ctx.font = "10.5px ui-monospace, Menlo, monospace";
+        ctx.fillText("Gold Dot = Quadrupole ℓ=2 (78% Deficit!)", pad.l + 4, 14);
+      }
+
+      renderMetrics("m-cmb", [
+        ["Quadrupole D₂", `${d.quadrupole_obs_uk2.toFixed(1)} vs ${d.quadrupole_lcdm_uk2.toFixed(0)} μK²`, "warn"],
+        ["Low-ℓ Deficit p", d.low_ell_deficit_p_value.toFixed(4), "warn"],
+        ["Best Box Cutoff ℓ_c", `${d.best_fit_cutoff_ell_c.toFixed(1)} (Δχ²=${d.delta_chi2_compact_box.toFixed(1)})`, "neg"],
+        ["Min Box Size L", `≈ ${d.min_box_size_gpc.toFixed(1)} Gpc`, "neg"],
+        ["High-ℓ χ²/dof", d.high_ell_reduced_chi2.toFixed(2), "pos"],
+      ]);
+    }
+
+    // =========================================================================
+    // REAL MODULE 3: 4π FULL-SKY UHECR FUSION (AUGER + TELESCOPE ARRAY)
+    // =========================================================================
+    function runFullSkyPanel(updateProb = false) {
+      const emin = Number(document.getElementById("fs-emin").value);
+      const scr = Number(document.getElementById("fs-scr").value);
+      document.getElementById("fs-emin-lbl").textContent = emin === 57 ? "57 EeV (Matched North+South)" : `${emin} EeV`;
+      document.getElementById("fs-scr-lbl").textContent = `${scr} skies`;
+
+      const t0 = performance.now();
+      let d, isCustom = false;
+      if (state.customCsvText) {
+        isCustom = true;
+        const r = callWasmWithStr("run_custom_auger_csv", state.customCsvText, emin, scr, state.seed);
+        d = {
+          auger_events: r.events_used, ta_events: 0, total_events: r.events_used,
+          e_min_eev: r.e_min_eev, dec_min_deg: r.dec_min_deg, dec_max_deg: r.dec_max_deg,
+          sky_coverage_pct: 50 * (Math.sin(r.dec_max_deg * Math.PI / 180) - Math.sin(r.dec_min_deg * Math.PI / 180)),
+          observed_k4_equatorial: r.observed_k4_equatorial, z_equatorial: r.z_equatorial,
+          observed_k4_galactic: r.observed_k4_galactic, z_galactic: r.z_galactic,
+          best_orient_z_pre_trial: r.best_orientation_z_pre_trial, post_trial_p_value: r.post_trial_p_value,
+          log_bayes_factor: r.log_bayes_factor, lattice_upper_bound_m: r.lattice_upper_bound_m,
+          verdict: `${r.dataset_name} — ${r.verdict}`,
+          sky_points: r.sky_points.map(([ra, dec, e, k4]) => [ra, dec, e, 0, k4]),
+        };
+      } else {
+        d = callWasmJson("run_fullsky_uhecr", emin, scr, state.seed);
+      }
+      const dt = performance.now() - t0;
+
+      document.getElementById("fs-ms").textContent = `${dt.toFixed(1)} ms (WASM)`;
+      document.getElementById("fs-verdict").textContent = d.verdict;
+      document.getElementById("sum-uhecr").textContent = `${d.sky_coverage_pct.toFixed(1)}% Sky | a<${d.lattice_upper_bound_m.toExponential(1)}m`;
+      state.liveLogBf.fullsky = d.log_bayes_factor;
+
+      // Left: True 4π Full-Sky Map (Cyan/Gold = Auger South, Violet/Magenta = TA North!)
+      {
+        const { ctx, w, h } = setupCanvas("cv-fs-sky");
+        const pad = { l: 20, r: 20, t: 24, b: 20 };
+        const cx = w / 2, cy = pad.t + (h - pad.t - pad.b) / 2;
+        const rx = (w - pad.l - pad.r) * 0.48, ry = (h - pad.t - pad.b) * 0.47;
+
+        ctx.save();
+        ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(10, 17, 36, 0.88)"; ctx.fill();
+        ctx.strokeStyle = "rgba(16, 185, 129, 0.45)"; ctx.stroke();
+
         ctx.strokeStyle = "rgba(148,163,184,0.14)";
-        for (const lat of [-60, -30, 0, 30, 45]) {
-          const y = cy - (lat / 90) * ry;
-          const hw = rx * Math.cos((lat * Math.PI) / 180);
+        for (const lat of [-60, -30, 0, 30, 60]) {
+          const y = cy - (lat / 90) * ry, hw = rx * Math.cos(lat * Math.PI / 180);
           ctx.beginPath(); ctx.moveTo(cx - hw, y); ctx.lineTo(cx + hw, y); ctx.stroke();
         }
         ctx.beginPath(); ctx.moveTo(cx, cy - ry); ctx.lineTo(cx, cy + ry); ctx.stroke();
 
-        // Plot REAL cosmic ray arrival events
-        for (const [ra, dec, e, k4] of res.sky_points) {
+        for (const [ra, dec, e, obs] of d.sky_points) {
           const lon = ((ra - 180) / 180) * Math.PI;
           const lat = (dec / 90) * (Math.PI / 2);
           const x = cx + (lon / Math.PI) * rx * Math.cos(lat);
           const y = cy - (lat / (Math.PI / 2)) * ry;
-          const t = Math.max(0, Math.min(1, (k4 - 0.333) / 0.667));
-          const r = Math.round(52 + t * 200);
-          const g = Math.round(211 - t * 85);
-          const b = Math.round(153 - t * 90);
-          const rad = Math.min(4.8, 1.5 + Math.max(0, (e - 32) / 55) * 2.4);
-          ctx.fillStyle = `rgba(${r},${g},${b},0.84)`;
-          ctx.beginPath();
-          ctx.arc(x, y, rad, 0, Math.PI * 2);
-          ctx.fill();
+          const rad = Math.min(4.8, 1.8 + Math.max(0, (e - 50) / 55) * 2.2);
+          if (obs === 1) {
+            ctx.fillStyle = "rgba(232, 121, 249, 0.92)"; // Telescope Array North (Magenta)
+            ctx.beginPath();
+            ctx.moveTo(x, y - rad - 0.8); ctx.lineTo(x + rad + 0.8, y);
+            ctx.lineTo(x, y + rad + 0.8); ctx.lineTo(x - rad - 0.8, y);
+            ctx.closePath(); ctx.fill();
+          } else {
+            ctx.fillStyle = "rgba(56, 189, 248, 0.82)"; // Pierre Auger South (Cyan)
+            ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+          }
         }
         ctx.restore();
-
-        ctx.fillStyle = "#cbd5e1";
-        ctx.font = "10.5px ui-monospace, Menlo, monospace";
-        ctx.fillText(`REAL UHECR Sky (${res.events_used} events ≥ ${res.e_min_eev.toFixed(0)} EeV, max ${res.e_max_eev.toFixed(1)} EeV)`, 14, 15);
-        ctx.fillStyle = "#fda4af";
-        ctx.fillText("North Blind Zone (>+45°)", cx - 68, yBlind - 5);
+        ctx.fillStyle = "#e2e8f0"; ctx.font = "10.5px ui-monospace, Menlo, monospace";
+        ctx.fillText(`4π Sky: Cyan=Auger South (${d.auger_events}) • Magenta=TA North (${d.ta_events}) • ${d.sky_coverage_pct.toFixed(1)}%`, 12, 15);
       }
 
-      // Right: Exposure-Matched Null Distribution of 64-Orientation Max|Z|
+      // Right: Equatorial vs Galactic vs 64-Orient Z Summary Bar Chart
       {
-        const { ctx, w, h } = setupCanvas("cv-auger-null");
-        const pad = { l: 42, r: 16, t: 24, b: 28 };
-        drawAxes(ctx, pad, w, h, "64-Orientation Blind Scan Max |Z| (σ)", "Scrambled Skies");
-        const pw = w - pad.l - pad.r;
-        const ph = h - pad.t - pad.b;
+        const { ctx, w, h } = setupCanvas("cv-fs-k4");
+        const pad = { l: 48, r: 16, t: 24, b: 32 };
+        drawAxes(ctx, pad, w, h, "Cubic-Lattice Orientation Tests (5σ Discovery Line)", "|Z| Score (σ)");
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const maxZ = 6.0;
+        const yOf = (z) => pad.t + ph * (1 - Math.min(maxZ, z) / maxZ);
 
-        const hist = res.null_max_z_hist;
-        const maxC = Math.max(...hist.map(x => x[1]), 1);
-        const barW = pw / Math.max(1, hist.length);
+        // 5-sigma discovery line
+        const y5 = yOf(5.0);
+        ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = "#fb7185";
+        ctx.beginPath(); ctx.moveTo(pad.l, y5); ctx.lineTo(w - pad.r, y5); ctx.stroke(); ctx.restore();
+        ctx.fillStyle = "#fda4af"; ctx.font = "10px ui-monospace, Menlo, monospace";
+        ctx.fillText("5σ Discovery Threshold", pad.l + 4, y5 - 4);
 
-        ctx.fillStyle = "rgba(56, 189, 248, 0.55)";
-        hist.forEach(([zMid, cnt], i) => {
-          const bh = (cnt / maxC) * ph * 0.9;
-          ctx.fillRect(pad.l + i * barW + 1, h - pad.b - bh, Math.max(1, barW - 2), bh);
+        const bars = [
+          ["Equatorial", Math.abs(d.z_equatorial), "#38bdf8"],
+          ["Galactic", Math.abs(d.z_galactic), "#a78bfa"],
+          ["64-Orient Max", Math.abs(d.best_orient_z_pre_trial), "#f59e0b"],
+        ];
+        const bw = pw / (bars.length * 2);
+        bars.forEach(([lbl, val, col], idx) => {
+          const x = pad.l + (idx * 2 + 0.5) * bw;
+          const y = yOf(val);
+          ctx.fillStyle = col;
+          ctx.fillRect(x, y, bw, h - pad.b - y);
+          ctx.fillStyle = "#f1f5f9"; ctx.font = "11px ui-monospace, Menlo, monospace";
+          ctx.fillText(`${val.toFixed(2)}σ`, x + 4, y - 5);
+          ctx.fillStyle = "#94a3b8"; ctx.font = "10px ui-monospace, Menlo, monospace";
+          ctx.fillText(lbl, x - 4, h - 16);
         });
-
-        // Vertical marker for the REAL OBSERVED SKY
-        const obsZ = Math.abs(res.best_orientation_z_pre_trial);
-        const xObs = pad.l + (Math.min(obsZ, 5.0) / 5.0) * pw;
-        ctx.strokeStyle = "#fbbf24";
-        ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.moveTo(xObs, pad.t); ctx.lineTo(xObs, h - pad.b); ctx.stroke();
-
-        ctx.fillStyle = "#fde68a";
-        ctx.font = "11px ui-monospace, Menlo, monospace";
-        const tag = `REAL SKY: ${obsZ.toFixed(2)}σ (p_post=${res.post_trial_p_value.toFixed(3)})`;
-        ctx.fillText(tag, Math.min(w - ctx.measureText(tag).width - 12, Math.max(pad.l + 4, xObs - 70)), pad.t + 14);
-
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "10px ui-monospace, Menlo, monospace";
-        for (const zt of [0, 1, 2, 3, 4, 5]) {
-          ctx.fillText(`${zt}σ`, pad.l + (zt / 5) * pw - 6, h - 15);
-        }
-        ctx.fillText(`Null Distribution (${res.scrambles} RA-Scrambled Isotropic Skies)`, pad.l, 15);
+        ctx.fillStyle = "#6ee7b7";
+        ctx.fillText(`Post-Trial p = ${d.post_trial_p_value.toFixed(3)} • Zero O_h Lattice Signal`, pad.l, 15);
       }
 
-      const pCls = res.post_trial_p_value < 0.001 ? "warn" : "pos";
-      document.getElementById("auger-verdict-text").textContent = `${res.dataset_name} — ${res.verdict}`;
-      renderMetrics("m-auger", [
-        ["Real Events Used", `${res.events_used.toLocaleString()} / ${res.total_catalog_events.toLocaleString()}`, "pos"],
-        ["Equatorial K₄ / Z", `${res.observed_k4_equatorial.toFixed(4)} (${res.z_equatorial >= 0 ? '+' : ''}${res.z_equatorial.toFixed(2)}σ)`, "neg"],
-        ["Galactic K₄ / Z", `${res.observed_k4_galactic.toFixed(4)} (${res.z_galactic >= 0 ? '+' : ''}${res.z_galactic.toFixed(2)}σ)`, "neg"],
-        ["64-Orient Post-Trial p", res.post_trial_p_value.toFixed(4), pCls],
-        ["Orient-Avg ln(B₁₀)", `${res.log_bayes_factor >= 0 ? '+' : ''}${res.log_bayes_factor.toFixed(3)}`, "neg"],
-        ["95% CL Grid Bound a", `< ${res.lattice_upper_bound_m.toExponential(2)} m`, "warn"],
+      renderMetrics("m-fs", [
+        ["Combined Events", `${d.total_events} (${d.auger_events}S + ${d.ta_events}N)`, "pos"],
+        ["Sky Coverage", `${d.sky_coverage_pct.toFixed(1)}% (${d.dec_min_deg.toFixed(0)}°..+${d.dec_max_deg.toFixed(0)}°)`, "pos"],
+        ["Eq / Gal Z", `${d.z_equatorial >= 0 ? '+' : ''}${d.z_equatorial.toFixed(2)}σ / ${d.z_galactic >= 0 ? '+' : ''}${d.z_galactic.toFixed(2)}σ`, "neg"],
+        ["64-Orient Post-p", d.post_trial_p_value.toFixed(4), "pos"],
+        ["95% CL Grid a", `< ${d.lattice_upper_bound_m.toExponential(2)} m`, "warn"],
       ]);
-    }
-
-    function runRealAugerPanel(updateProbAfter = true) {
-      if (!wasm) return;
-      const emin = Number(document.getElementById("aug-emin").value);
-      const scr = Number(document.getElementById("aug-scr").value);
-      document.getElementById("aug-emin-lbl").textContent = `${emin} EeV`;
-      document.getElementById("aug-scr-lbl").textContent = `${scr} skies`;
-
-      const t0 = performance.now();
-      const res = state.customCsvText
-        ? callCustomCsvWasm(state.customCsvText, emin, scr, state.seed)
-        : callWasmJson("run_real_auger", emin, scr, state.seed);
-      const dt = performance.now() - t0;
-
-      document.getElementById("auger-runtime").textContent = `${dt.toFixed(1)} ms (WASM)`;
-      state.augerLogBf = res.log_bayes_factor;
-      drawAuger(res);
-      if (updateProbAfter) runProbabilityEngine();
+      if (updateProb && !isCustom) runProbabilityEngine();
     }
 
     // =========================================================================
-    // SECTION 3: SYNTHETIC 6-EXPERIMENT WORKBENCH
+    // REAL MODULE 4: NIST BEACON QUANTUM ENTROPY PRNG GLITCH SCANNER
+    // =========================================================================
+    function renderQrng(d, dtMs) {
+      document.getElementById("qrng-ms").textContent = `${dtMs.toFixed(1)} ms (WASM)`;
+      document.getElementById("qrng-verdict").textContent = `${d.source_label} — ${d.verdict}`;
+      const isGlitch = d.log_bayes_factor_prng_glitch > 5.0;
+      document.getElementById("qrng-banner").className = "verdict-banner " + (isGlitch ? "strong" : "real-ok");
+
+      // Left: FFT Spectral Peaks vs NIST 95% Threshold = 1.0
+      {
+        const { ctx, w, h } = setupCanvas("cv-qrng-fft");
+        const pad = { l: 44, r: 14, t: 22, b: 26 };
+        drawAxes(ctx, pad, w, h, "Normalized Bitstream Frequency", "Peak / NIST 95%");
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const bins = d.fft_bins;
+        let maxY = 1.6;
+        for (const [, m] of bins) if (m > maxY) maxY = m * 1.1;
+        const yOf = (v) => pad.t + ph * (1 - v / maxY);
+
+        ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = "#f59e0b";
+        ctx.beginPath(); ctx.moveTo(pad.l, yOf(1.0)); ctx.lineTo(w - pad.r, yOf(1.0)); ctx.stroke(); ctx.restore();
+        ctx.fillStyle = "#fbbf24"; ctx.font = "10px ui-monospace, Menlo, monospace";
+        ctx.fillText("NIST 95% Peak Threshold (1.0)", pad.l + 4, yOf(1.0) - 4);
+
+        const bw = pw / bins.length;
+        bins.forEach(([, m], i) => {
+          ctx.fillStyle = m > 1.35 ? "#fb7185" : "#38bdf8";
+          const y = yOf(m);
+          ctx.fillRect(pad.l + i * bw + 1, y, Math.max(1, bw - 2), h - pad.b - y);
+        });
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText(`Radix-2 FFT Spectral Test (Z = ${d.fft_z >= 0 ? '+' : ''}${d.fft_z.toFixed(2)}σ)`, pad.l, 14);
+      }
+
+      // Right: Lag 1..32 Autocorrelation Bars
+      {
+        const { ctx, w, h } = setupCanvas("cv-qrng-lag");
+        const pad = { l: 42, r: 14, t: 22, b: 26 };
+        drawAxes(ctx, pad, w, h, "Bit Lag k (1 → 32)", "Autocorr Z (σ)");
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const lags = d.lag_z_scores;
+        let maxZ = 4.2;
+        for (const [, z] of lags) maxZ = Math.max(maxZ, Math.abs(z) * 1.15);
+        const yOf = (z) => pad.t + ph * (0.5 - (z / maxZ) * 0.48);
+
+        ctx.strokeStyle = "rgba(148,163,184,0.3)";
+        ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(w - pad.r, yOf(0)); ctx.stroke();
+        for (const bnd of [3.0, -3.0]) {
+          ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = "rgba(251,113,133,0.6)";
+          ctx.beginPath(); ctx.moveTo(pad.l, yOf(bnd)); ctx.lineTo(w - pad.r, yOf(bnd)); ctx.stroke(); ctx.restore();
+        }
+        const bw = pw / lags.length;
+        lags.forEach(([, z], i) => {
+          ctx.fillStyle = Math.abs(z) > 3.0 ? "#fb7185" : "#34d399";
+          const y0 = yOf(0), y1 = yOf(z);
+          ctx.fillRect(pad.l + i * bw + 1, Math.min(y0, y1), Math.max(2, bw - 2), Math.abs(y1 - y0));
+        });
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText(`Lag-32 Correlation • Max Lag(${d.max_autocorr_lag}) = ${d.max_autocorr_z.toFixed(2)}σ`, pad.l, 14);
+      }
+
+      renderMetrics("m-qrng", [
+        ["Bits Audited", d.total_bits.toLocaleString(), "neg"],
+        ["Monobit / Runs Z", `${d.monobit_z.toFixed(2)}σ / ${d.runs_z.toFixed(2)}σ`, isGlitch ? "bad" : "pos"],
+        ["FFT Spectral Z", `${d.fft_z >= 0 ? '+' : ''}${d.fft_z.toFixed(2)}σ`, Math.abs(d.fft_z) > 3 ? "bad" : "pos"],
+        ["Max Autocorr Z", `${d.max_autocorr_z.toFixed(2)}σ (lag ${d.max_autocorr_lag})`, d.max_autocorr_z > 3.5 ? "bad" : "pos"],
+        ["LZ78 Incompress.", d.lz78_incompressibility_ratio.toFixed(3), d.lz78_incompressibility_ratio < 0.85 ? "bad" : "pos"],
+      ]);
+    }
+
+    function runQrngPanel(glitch = false, updateProb = false) {
+      const t0 = performance.now();
+      const d = callWasmJson("run_quantum_rng", glitch ? 1 : 0);
+      const dt = performance.now() - t0;
+      if (!glitch) {
+        state.liveLogBf.qrng = d.log_bayes_factor_prng_glitch;
+        document.getElementById("sum-qrng").textContent = `PASS (${d.total_bits.toLocaleString()} bits)`;
+      }
+      renderQrng(d, dt);
+      if (updateProb) runProbabilityEngine();
+    }
+
+    async function fetchLiveNistPulses() {
+      const btn = document.getElementById("qrng-live-btn");
+      btn.textContent = "⏳ Fetching live NIST Beacon…";
+      try {
+        const resp = await fetch("https://beacon.nist.gov/beacon/2.0/pulse/last");
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const j = await resp.json();
+        const p = j.pulse;
+        // Fetch 4 recent pulses cleanly for 2,048 brand-new live quantum/beacon bits
+        let hex = p.outputValue || "";
+        for (let k = 1; k <= 3; k++) {
+          const r2 = await fetch(`https://beacon.nist.gov/beacon/2.0/chain/${p.chainIndex}/pulse/${p.pulseIndex - k}`);
+          if (r2.ok) {
+            const j2 = await r2.json();
+            hex += (j2.pulse && j2.pulse.outputValue) || "";
+          }
+        }
+        const t0 = performance.now();
+        const d = callWasmWithStr("run_quantum_rng_hex", hex);
+        const dt = performance.now() - t0;
+        d.source_label = `LIVE NIST Beacon v2 Pulse #${p.pulseIndex} (${p.timeStamp})`;
+        renderQrng(d, dt);
+        btn.textContent = `✓ Live Pulse #${p.pulseIndex} Audited!`;
+      } catch (err) {
+        btn.textContent = "⚡ Fetch Live Pulse from beacon.nist.gov";
+        document.getElementById("qrng-verdict").textContent =
+          `Live NIST CORS/Network note (${err.message}) — displaying verified embedded 16,384-bit NIST Beacon v2 dataset.`;
+      }
+    }
+
+    // =========================================================================
+    // REAL MODULE 5: KING/WEBB 2012 KECK + VLT ALPHA DRIFT & 3D DIPOLE
+    // =========================================================================
+    function runAlphaPanel(updateProb = false) {
+      const scat = document.getElementById("alpha-scatter").checked ? 1 : 0;
+      const excl = document.getElementById("alpha-outliers").checked ? 1 : 0;
+      const t0 = performance.now();
+      const d = callWasmJson("run_alpha_drift", scat, excl);
+      const dt = performance.now() - t0;
+
+      document.getElementById("alpha-ms").textContent = `${dt.toFixed(1)} ms (WASM)`;
+      document.getElementById("alpha-verdict").textContent = d.verdict;
+      document.getElementById("sum-alpha").textContent = `Dipole ${d.dipole_sigma.toFixed(2)}σ | Drift ${d.drift_z_score.toFixed(1)}σ`;
+      state.liveLogBf.alpha = d.log_bayes_factor_drift;
+
+      // Left: da/a vs Redshift z
+      {
+        const { ctx, w, h } = setupCanvas("cv-alpha-z");
+        const pad = { l: 48, r: 14, t: 22, b: 26 };
+        drawAxes(ctx, pad, w, h, "Absorber Redshift z (0 → 4.2, ~12 Gyr)", "Δα/α (×10⁻⁵)");
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const xOf = (z) => pad.l + (Math.min(4.3, z) / 4.3) * pw;
+        const yOf = (v) => pad.t + ph * (0.5 - (Math.max(-6, Math.min(6, v)) / 6) * 0.48);
+
+        ctx.strokeStyle = "rgba(148,163,184,0.35)";
+        ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(w - pad.r, yOf(0)); ctx.stroke();
+
+        for (const [z, da, , isKeck] of d.points) {
+          ctx.fillStyle = isKeck ? "rgba(56,189,248,0.72)" : "rgba(245,158,11,0.72)";
+          ctx.beginPath(); ctx.arc(xOf(z), yOf(da), 2.5, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // WLS linear drift line
+        const intercept = d.weighted_mean_1e5 - d.drift_slope_per_z_1e5 * 1.65;
+        ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(xOf(0.2), yOf(intercept + d.drift_slope_per_z_1e5 * 0.2));
+        ctx.lineTo(xOf(4.2), yOf(intercept + d.drift_slope_per_z_1e5 * 4.2));
+        ctx.stroke();
+
+        ctx.fillStyle = "#e2e8f0"; ctx.font = "10.5px ui-monospace, Menlo, monospace";
+        ctx.fillText("Cyan=Keck (North) • Gold=VLT (South) • Green=WLS Time Drift", pad.l, 14);
+      }
+
+      // Right: 3D Spatial Dipole da/a vs cos(theta)
+      {
+        const { ctx, w, h } = setupCanvas("cv-alpha-dip");
+        const pad = { l: 48, r: 14, t: 22, b: 26 };
+        drawAxes(ctx, pad, w, h, `cos(θ) from Dipole Pole (RA ${d.dipole_pole_ra_deg.toFixed(0)}°, Dec ${d.dipole_pole_dec_deg.toFixed(0)}°)`, "Δα/α (×10⁻⁵)");
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const xOf = (c) => pad.l + ((c + 1) / 2) * pw;
+        const yOf = (v) => pad.t + ph * (0.5 - (Math.max(-6, Math.min(6, v)) / 6) * 0.48);
+
+        ctx.strokeStyle = "rgba(148,163,184,0.35)";
+        ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(w - pad.r, yOf(0)); ctx.stroke();
+
+        for (const [, da, , isKeck, cosTh] of d.points) {
+          ctx.fillStyle = isKeck ? "rgba(56,189,248,0.68)" : "rgba(245,158,11,0.68)";
+          ctx.beginPath(); ctx.arc(xOf(cosTh), yOf(da), 2.5, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.strokeStyle = "#fb7185"; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(xOf(-1), yOf(d.weighted_mean_1e5 - d.dipole_amp_1e5));
+        ctx.lineTo(xOf(1), yOf(d.weighted_mean_1e5 + d.dipole_amp_1e5));
+        ctx.stroke();
+
+        ctx.fillStyle = "#fda4af"; ctx.font = "10.5px ui-monospace, Menlo, monospace";
+        ctx.fillText(`Dipole A=${d.dipole_amp_1e5.toFixed(2)}×10⁻⁵ (Δχ²=${d.dipole_delta_chi2.toFixed(1)}, ${d.dipole_sigma.toFixed(2)}σ)`, pad.l, 14);
+      }
+
+      renderMetrics("m-alpha", [
+        ["Real Absorbers", `${d.total_absorbers} (${d.keck_count} Keck / ${d.vlt_count} VLT)`, "pos"],
+        ["Keck / VLT Mean", `${d.keck_mean_1e5.toFixed(2)} / +${d.vlt_mean_1e5.toFixed(2)} ×10⁻⁵`, "warn"],
+        ["12-Gyr Drift Z", `${d.drift_z_score >= 0 ? '+' : ''}${d.drift_z_score.toFixed(2)}σ`, "neg"],
+        ["3D Dipole Amp", `${d.dipole_amp_1e5.toFixed(3)}×10⁻⁵ (${d.dipole_sigma.toFixed(2)}σ)`, "warn"],
+        ["Dipole Pole", `RA ${d.dipole_pole_ra_deg.toFixed(1)}°, Dec ${d.dipole_pole_dec_deg.toFixed(1)}°`, "neg"],
+      ]);
+      if (updateProb) runProbabilityEngine();
+    }
+
+    // =========================================================================
+    // REAL MODULE 6: 2MRS 10,000-GALAXY 3D COSMIC WEB 32^3 FFT
+    // =========================================================================
+    function runWebPanel(updateProb = false) {
+      const box = Number(document.getElementById("web-box").value);
+      const scr = Number(document.getElementById("web-scr").value);
+      document.getElementById("web-box-lbl").textContent = `${box} Mpc/h`;
+      document.getElementById("web-scr-lbl").textContent = `${scr} skies`;
+
+      const t0 = performance.now();
+      const d = callWasmJson("run_cosmic_web_fft", box, scr, state.seed);
+      const dt = performance.now() - t0;
+
+      document.getElementById("web-ms").textContent = `${dt.toFixed(1)} ms (WASM 3D FFT)`;
+      document.getElementById("web-verdict").textContent = d.verdict;
+      document.getElementById("sum-web").textContent = `${d.galaxies_in_box.toLocaleString()} Gal | Z=${d.anisotropy_z_score.toFixed(1)}σ`;
+      state.liveLogBf.web = d.log_bayes_factor;
+
+      // Left: Real Local Universe Cosmic Web XY Slice (|z| < 35 Mpc/h)
+      {
+        const { ctx, w, h } = setupCanvas("cv-web-slice");
+        const pad = 26;
+        const size = Math.min(w - pad * 2, h - pad * 2);
+        const cx = w / 2, cy = h / 2 + 4;
+        const halfL = d.box_size_mpch * 0.5;
+
+        ctx.strokeStyle = "rgba(56,189,248,0.22)";
+        ctx.strokeRect(cx - size / 2, cy - size / 2, size, size);
+        ctx.strokeStyle = "rgba(148,163,184,0.14)";
+        ctx.beginPath(); ctx.moveTo(cx - size / 2, cy); ctx.lineTo(cx + size / 2, cy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, cy - size / 2); ctx.lineTo(cx, cy + size / 2); ctx.stroke();
+
+        for (const [x, y, z] of d.web_slice) {
+          const px = cx + (x / halfL) * (size * 0.49);
+          const py = cy - (y / halfL) * (size * 0.49);
+          const t = (z + 35) / 70;
+          ctx.fillStyle = `rgba(${Math.round(56 + t * 180)},${Math.round(200 - t * 60)},248,0.75)`;
+          ctx.fillRect(px, py, 2.2, 2.2);
+        }
+        // Milky Way center dot
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#e2e8f0"; ctx.font = "10.5px ui-monospace, Menlo, monospace";
+        ctx.fillText(`Real 2MRS Local Cosmic Web Slice (|z|<35 Mpc/h, Gold=Milky Way)`, 12, 15);
+      }
+
+      // Right: 3D Power Spectrum P_axis(k) vs P_diag(k) (log10 P)
+      {
+        const { ctx, w, h } = setupCanvas("cv-web-pk");
+        const pad = { l: 48, r: 14, t: 22, b: 26 };
+        drawAxes(ctx, pad, w, h, "Wavenumber k (h/Mpc)", "log₁₀ P(k)");
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const sh = d.pk_shells;
+        const kMin = sh[0][0], kMax = sh[sh.length - 1][0];
+        let minP = 10, maxP = -10;
+        for (const [, pi, pa, pd] of sh) {
+          for (const v of [pi, pa, pd]) {
+            const lv = Math.log10(Math.max(1, v));
+            if (lv < minP) minP = lv;
+            if (lv > maxP) maxP = lv;
+          }
+        }
+        minP -= 0.2; maxP += 0.2;
+        const xOf = (k) => pad.l + ((k - kMin) / Math.max(1e-6, kMax - kMin)) * pw;
+        const yOf = (v) => pad.t + ph * (1 - (Math.log10(Math.max(1, v)) - minP) / Math.max(0.1, maxP - minP));
+
+        for (const [ci, col, lw] of [[1, "rgba(148,163,184,0.65)", 1.5], [2, "#f59e0b", 2.2], [3, "#38bdf8", 2.2]]) {
+          ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+          sh.forEach((pt, i) => {
+            const x = xOf(pt[0]), y = yOf(pt[ci]);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#e2e8f0"; ctx.font = "10.5px ui-monospace, Menlo, monospace";
+        ctx.fillText("Gold=P_axis(k) • Cyan=P_diag(k) • Gray=Isotropic P(k)", pad.l, 14);
+      }
+
+      renderMetrics("m-web", [
+        ["Galaxies in Box", `${d.galaxies_in_box.toLocaleString()} / ${d.total_galaxies_catalog.toLocaleString()}`, "pos"],
+        ["3D FFT Grid", `${d.grid_dim}³ (${(d.grid_dim**3).toLocaleString()} voxels)`, "neg"],
+        ["P_axis / P_diag", d.observed_axis_diag_ratio.toFixed(3), "neg"],
+        ["Null Expected", `${d.null_axis_diag_mean.toFixed(3)} ± ${d.null_axis_diag_std.toFixed(3)}`, ""],
+        ["Anisotropy Z (p)", `${d.anisotropy_z_score >= 0 ? '+' : ''}${d.anisotropy_z_score.toFixed(2)}σ (p=${d.p_value.toFixed(3)})`, "pos"],
+      ]);
+      if (updateProb) runProbabilityEngine();
+    }
+
+    // =========================================================================
+    // SECTION 3: SYNTHETIC 6-WORKBENCH CALIBRATION
     // =========================================================================
     function drawGzk(data) {
       const { ctx, w, h } = setupCanvas("cv-gzk");
       const pad = { l: 36, r: 16, t: 22, b: 22 };
-      const cx = pad.l + (w - pad.l - pad.r) / 2;
-      const cy = pad.t + (h - pad.t - pad.b) / 2;
-      const rx = (w - pad.l - pad.r) * 0.48;
-      const ry = (h - pad.t - pad.b) * 0.46;
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
-      ctx.stroke();
-
+      const cx = pad.l + (w - pad.l - pad.r) / 2, cy = pad.t + (h - pad.t - pad.b) / 2;
+      const rx = (w - pad.l - pad.r) * 0.48, ry = (h - pad.t - pad.b) * 0.46;
+      ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.72)"; ctx.fill(); ctx.strokeStyle = "rgba(56, 189, 248, 0.35)"; ctx.stroke();
       for (const [ra, dec, energy, k4] of data.sky_sample) {
-        const lon = ((ra - 180) / 180) * Math.PI;
-        const lat = (dec / 90) * (Math.PI / 2);
-        const x = cx + (lon / Math.PI) * rx * Math.cos(lat);
-        const y = cy - (lat / (Math.PI / 2)) * ry;
+        const lon = ((ra - 180) / 180) * Math.PI, lat = (dec / 90) * (Math.PI / 2);
+        const x = cx + (lon / Math.PI) * rx * Math.cos(lat), y = cy - (lat / (Math.PI / 2)) * ry;
         const t = Math.max(0, Math.min(1, (k4 - 0.333) / 0.667));
         ctx.fillStyle = `rgba(${Math.round(56 + t * 195)},${Math.round(189 - t * 75)},${Math.round(248 - t * 180)},0.85)`;
-        ctx.beginPath();
-        ctx.arc(x, y, Math.min(4.2, 1.8 + Math.log10(Math.max(50, energy) / 40) * 2.2), 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(x, y, Math.min(4.2, 1.8 + Math.log10(Math.max(50, energy) / 40) * 2.2), 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
-
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "10.5px ui-monospace, Menlo, monospace";
-      ctx.fillText("Synthetic Sky • Cyan=Diagonal [1,1,1] • Gold/Red=Axis [1,0,0]", 12, 14);
+      ctx.fillStyle = "#94a3b8"; ctx.font = "10.5px ui-monospace, Menlo, monospace";
       ctx.fillText(`Z(C₄)=${data.z_score_c4 >= 0 ? '+' : ''}${data.z_score_c4.toFixed(2)}σ`, w - 115, 14);
-
       const zCls = Math.abs(data.z_score_c4) >= 5 ? "warn" : "neg";
       renderMetrics("m-gzk", [
-        ["Mean K₄ (Iso=0.6)", data.mean_k4.toFixed(5), zCls],
-        ["Z-Score (C₄)", `${data.z_score_c4 >= 0 ? '+' : ''}${data.z_score_c4.toFixed(2)}σ`, zCls],
+        ["Mean K₄", data.mean_k4.toFixed(5), zCls],
+        ["Z (C₄)", `${data.z_score_c4 >= 0 ? '+' : ''}${data.z_score_c4.toFixed(2)}σ`, zCls],
         ["ln(B₁₀)", `${data.log_bayes_factor >= 0 ? '+' : ''}${data.log_bayes_factor.toFixed(2)}`, data.log_bayes_factor > 3 ? "warn" : "neg"],
-        ["5σ Min Events", data.five_sigma_min_events > 1e9 ? ">10⁹" : data.five_sigma_min_events.toLocaleString(), ""],
+        ["5σ Min N", data.five_sigma_min_events > 1e9 ? ">10⁹" : data.five_sigma_min_events.toLocaleString(), ""],
       ]);
     }
 
     function drawBell(data) {
       const { ctx, w, h } = setupCanvas("cv-bell");
-      const split = Math.round(w * 0.60);
-      const pad = { l: 42, r: 12, t: 22, b: 26 };
+      const split = Math.round(w * 0.60), pad = { l: 42, r: 12, t: 22, b: 26 };
       drawAxes(ctx, pad, split, h, "Total Entangled Pairs", "CHSH |S|");
-      const pw = split - pad.l - pad.r;
-      const ph = h - pad.t - pad.b;
+      const pw = split - pad.l - pad.r, ph = h - pad.t - pad.b;
       const yOf = (s) => pad.t + ph * (1 - (Math.max(1.0, Math.min(3.2, s)) - 1.0) / 2.2);
-
-      for (const [val, label, col] of [[2.0, "Bell = 2.0", "#fb7185"], [2.8284, "Tsirelson = 2√2", "#34d399"]]) {
-        const y = yOf(val);
+      for (const [val, lbl, col] of [[2.0, "Bell=2.0", "#fb7185"], [2.8284, "2√2", "#34d399"]]) {
         ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = col;
-        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(split - pad.r, y); ctx.stroke();
-        ctx.restore();
-        ctx.fillStyle = col; ctx.font = "10px ui-monospace, Menlo, monospace";
-        ctx.fillText(label, pad.l + 4, y - 4);
+        ctx.beginPath(); ctx.moveTo(pad.l, yOf(val)); ctx.lineTo(split - pad.r, yOf(val)); ctx.stroke(); ctx.restore();
+        ctx.fillStyle = col; ctx.font = "10px ui-monospace, Menlo, monospace"; ctx.fillText(lbl, pad.l + 4, yOf(val) - 4);
       }
-
-      const trace = data.convergence_trace;
-      const maxN = trace[trace.length - 1][0] || 1;
+      const tr = data.convergence_trace, maxN = tr[tr.length - 1][0] || 1;
       for (const [ci, col, lw] of [[1, "#fb7185", 1.8], [2, "#34d399", 2.2], [3, "#f59e0b", 1.8]]) {
         ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
-        trace.forEach((pt, idx) => {
-          const x = pad.l + (pt[0] / maxN) * pw, y = yOf(pt[ci]);
-          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
+        tr.forEach((pt, i) => { const x = pad.l + (pt[0] / maxN) * pw, y = yOf(pt[ci]); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
         ctx.stroke();
       }
-      ctx.fillStyle = "#94a3b8"; ctx.font = "10px ui-monospace, Menlo, monospace";
-      ctx.fillText("Green=ER=EPR • Gold=Quant • Red=LHV", pad.l, 14);
-
-      const rPad = { l: split + 32, r: 14, t: 22, b: 26 };
-      const rw = w - rPad.l - rPad.r, rh = h - rPad.t - rPad.b;
+      const rPad = { l: split + 32, r: 14, t: 22, b: 26 }, rw = w - rPad.l - rPad.r, rh = h - rPad.t - rPad.b;
       ctx.strokeStyle = "rgba(148,163,184,0.35)";
       ctx.beginPath(); ctx.moveTo(rPad.l, rPad.t); ctx.lineTo(rPad.l, h - rPad.b); ctx.lineTo(w - rPad.r, h - rPad.b); ctx.stroke();
       for (const [ci, col] of [[1, "#38bdf8"], [2, "#a78bfa"]]) {
         ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath();
-        data.lazy_duality_curve.forEach((pt, i) => {
-          const x = rPad.l + pt[0] * rw, y = rPad.t + (1 - pt[ci]) * rh;
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
+        data.lazy_duality_curve.forEach((pt, i) => { const x = rPad.l + pt[0] * rw, y = rPad.t + (1 - pt[ci]) * rh; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
         ctx.stroke();
       }
-      ctx.fillStyle = "#94a3b8";
-      ctx.fillText("V(cyan) vs D(violet)", rPad.l, 14);
-
       const qCls = Math.abs(data.quant_deviation_z) >= 5 ? "warn" : "pos";
       renderMetrics("m-bell", [
         ["LHV |S|", data.lhv_s.toFixed(4), "bad"],
-        ["ER=EPR Heap |S|", data.epr_heap_s.toFixed(4), "pos"],
+        ["ER=EPR |S|", data.epr_heap_s.toFixed(4), "pos"],
         [`Quant (${data.angle_quant_bits}b)`, data.quantized_s.toFixed(4), qCls],
         ["Quant ΔZ", `${data.quant_deviation_z >= 0 ? '+' : ''}${data.quant_deviation_z.toFixed(2)}σ`, qCls],
       ]);
@@ -1250,41 +1756,22 @@
       const { ctx, w, h } = setupCanvas("cv-holo");
       const pad = { l: 46, r: 16, t: 22, b: 26 };
       drawAxes(ctx, pad, w, h, "Frequency (MHz)", "Cross-PSD");
-      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
-      const bins = data.spectrum_bins;
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b, bins = data.spectrum_bins;
       const maxF = bins[bins.length - 1][0] || 1;
       let maxY = 0.55, minY = -0.15;
-      for (const [, c, t] of bins) {
-        if (c > maxY) maxY = c * 1.15;
-        if (t > maxY) maxY = t * 1.15;
-        if (c < minY) minY = c * 1.15;
-      }
-      const xOf = (f) => pad.l + (f / maxF) * pw;
-      const yOf = (v) => pad.t + ph * (1 - (v - minY) / (maxY - minY));
-
-      ctx.strokeStyle = "rgba(148,163,184,0.35)";
-      ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(w - pad.r, yOf(0)); ctx.stroke();
-
-      const xFc = xOf(data.light_crossing_mhz);
+      for (const [, c, t] of bins) { maxY = Math.max(maxY, c * 1.15, t * 1.15); minY = Math.min(minY, c * 1.15); }
+      const xOf = (f) => pad.l + (f / maxF) * pw, yOf = (v) => pad.t + ph * (1 - (v - minY) / (maxY - minY));
+      ctx.strokeStyle = "rgba(148,163,184,0.35)"; ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(w - pad.r, yOf(0)); ctx.stroke();
       ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = "#f59e0b";
-      ctx.beginPath(); ctx.moveTo(xFc, pad.t); ctx.lineTo(xFc, h - pad.b); ctx.stroke(); ctx.restore();
-      ctx.fillStyle = "#fbbf24"; ctx.font = "10px ui-monospace, Menlo, monospace";
-      ctx.fillText(`f_c=${data.light_crossing_mhz.toFixed(2)} MHz`, xFc + 4, pad.t + 12);
-
+      ctx.beginPath(); ctx.moveTo(xOf(data.light_crossing_mhz), pad.t); ctx.lineTo(xOf(data.light_crossing_mhz), h - pad.b); ctx.stroke(); ctx.restore();
       for (const [ci, col, lw] of [[2, "rgba(167,139,250,0.75)", 1.6], [1, "#38bdf8", 2.1]]) {
         ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
-        bins.forEach((b, i) => {
-          const x = xOf(b[0]), y = yOf(b[ci]);
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
+        bins.forEach((b, i) => { if (i === 0) ctx.moveTo(xOf(b[0]), yOf(b[ci])); else ctx.lineTo(xOf(b[0]), yOf(b[ci])); });
         ctx.stroke();
       }
-      ctx.fillStyle = "#94a3b8";
-      ctx.fillText("Cyan=Welch Cross-PSD • Violet=Hogan Template", pad.l, 14);
-
       const sCls = data.snr_sigma >= 5 ? "warn" : "neg";
       renderMetrics("m-holo", [
-        ["In-Band Cross-PSD", `${data.mean_inband_cross_psd >= 0 ? '+' : ''}${data.mean_inband_cross_psd.toFixed(4)}`, sCls],
+        ["Cross-PSD", `${data.mean_inband_cross_psd >= 0 ? '+' : ''}${data.mean_inband_cross_psd.toFixed(4)}`, sCls],
         ["SNR", `${data.snr_sigma >= 0 ? '+' : ''}${data.snr_sigma.toFixed(2)}σ`, sCls],
         ["Coherence γ²", data.peak_coherence.toFixed(4), ""],
         ["ln(B₁₀)", `${data.log_bayes_factor >= 0 ? '+' : ''}${data.log_bayes_factor.toFixed(2)}`, data.log_bayes_factor > 3 ? "warn" : "neg"],
@@ -1293,55 +1780,35 @@
 
     function drawDiamond(data) {
       const { ctx, w, h } = setupCanvas("cv-dia");
-      const split = Math.round(w * 0.56);
-      const pad = { l: 42, r: 12, t: 22, b: 26 };
+      const split = Math.round(w * 0.56), pad = { l: 42, r: 12, t: 22, b: 26 };
       drawAxes(ctx, pad, split, h, "Shear σ²", "Clock ū*");
-      const pw = split - pad.l - pad.r, ph = h - pad.t - pad.b;
-      const curve = data.shear_curve;
-      const maxSh = curve[curve.length - 1][0] || 10;
-      const maxClk = Math.max(data.max_clock_bound * 1.6, curve[curve.length - 1][1]);
-      const xOf = (sh) => pad.l + (sh / maxSh) * pw;
-      const yOf = (c) => pad.t + ph * (1 - Math.min(c, maxClk) / maxClk);
-
-      const yB = yOf(data.max_clock_bound);
+      const pw = split - pad.l - pad.r, ph = h - pad.t - pad.b, curve = data.shear_curve;
+      const maxSh = curve[curve.length - 1][0] || 10, maxClk = Math.max(data.max_clock_bound * 1.6, curve[curve.length - 1][1]);
+      const xOf = (sh) => pad.l + (sh / maxSh) * pw, yOf = (c) => pad.t + ph * (1 - Math.min(c, maxClk) / maxClk);
       ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = "#fb7185";
-      ctx.beginPath(); ctx.moveTo(pad.l, yB); ctx.lineTo(split - pad.r, yB); ctx.stroke(); ctx.restore();
-      ctx.fillStyle = "#fda4af"; ctx.font = "10px ui-monospace, Menlo, monospace";
-      ctx.fillText(`Bound ℓ(D)=${data.max_clock_bound.toFixed(1)}`, pad.l + 4, yB - 4);
-
+      ctx.beginPath(); ctx.moveTo(pad.l, yOf(data.max_clock_bound)); ctx.lineTo(split - pad.r, yOf(data.max_clock_bound)); ctx.stroke(); ctx.restore();
       ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2.2; ctx.beginPath();
-      curve.forEach(([sh, c], i) => {
-        if (i === 0) ctx.moveTo(xOf(sh), yOf(c)); else ctx.lineTo(xOf(sh), yOf(c));
-      });
+      curve.forEach(([sh, c], i) => { if (i === 0) ctx.moveTo(xOf(sh), yOf(c)); else ctx.lineTo(xOf(sh), yOf(c)); });
       ctx.stroke();
-
       ctx.fillStyle = data.admitted ? "#34d399" : "#fb7185";
       ctx.beginPath(); ctx.arc(xOf(data.shear_sq), yOf(data.clock_constant), 5, 0, Math.PI * 2); ctx.fill();
 
-      const cx = split + (w - split) / 2, cy = h / 2 + 6;
-      const rad = Math.min((w - split) * 0.40, h * 0.38);
-      ctx.strokeStyle = "rgba(148,163,184,0.22)";
-      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+      const cx = split + (w - split) / 2, cy = h / 2 + 6, rad = Math.min((w - split) * 0.40, h * 0.38);
+      ctx.strokeStyle = "rgba(148,163,184,0.22)"; ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
       const pts = data.spiral_points;
-      let maxMag = 1e-9;
-      for (const [, re, im] of pts) { const m = Math.hypot(re, im); if (m > maxMag) maxMag = m; }
+      let maxM = 1e-9; for (const [, re, im] of pts) maxM = Math.max(maxM, Math.hypot(re, im));
       ctx.strokeStyle = "#a78bfa"; ctx.lineWidth = 2; ctx.beginPath();
       pts.forEach(([, re, im], i) => {
-        const mag = Math.hypot(re, im);
-        const rS = (Math.log10(1 + (mag / maxMag) * 99) / 2) * rad;
-        const ang = Math.atan2(im, re);
+        const rS = (Math.log10(1 + (Math.hypot(re, im) / maxM) * 99) / 2) * rad, ang = Math.atan2(im, re);
         const x = cx + Math.cos(ang) * rS, y = cy - Math.sin(ang) * rS;
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
       ctx.stroke();
-      ctx.fillStyle = "#94a3b8";
-      ctx.fillText("Li₂(e^{-2i/s})/(2s²) Spiral", split + 10, 14);
-
       renderMetrics("m-dia", [
         ["Clock ū*", data.clock_constant.toFixed(3), data.admitted ? "pos" : "bad"],
         ["Projector P_D", data.admitted ? "ADMITTED" : "PROJECTED OUT", data.admitted ? "pos" : "bad"],
-        ["1-Loop S (106/45)", data.one_loop_entropy.toFixed(2), "neg"],
-        ["ER=EPR Residual", data.er_epr_residual.toExponential(1), "pos"],
+        ["1-Loop S", data.one_loop_entropy.toFixed(2), "neg"],
+        ["ER=EPR Err", data.er_epr_residual.toExponential(1), "pos"],
       ]);
     }
 
@@ -1351,64 +1818,46 @@
       drawAxes(ctx, pad, w, h, "Boundary Erasure Probability p", "Bulk Fidelity");
       const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
       const xOf = (p) => pad.l + p * pw, yOf = (f) => pad.t + (1 - f) * ph;
-
       ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = "#f59e0b";
       ctx.beginPath(); ctx.moveTo(xOf(0.5), pad.t); ctx.lineTo(xOf(0.5), h - pad.b); ctx.stroke(); ctx.restore();
-      ctx.fillStyle = "#fbbf24"; ctx.font = "10px ui-monospace, Menlo, monospace";
-      ctx.fillText("p_c = 0.50 Cliff", xOf(0.5) + 5, pad.t + 14);
-
       ctx.strokeStyle = "rgba(148,163,184,0.5)"; ctx.lineWidth = 1.5; ctx.beginPath();
       data.erasure_curve.forEach(([p, , u], i) => { if (i === 0) ctx.moveTo(xOf(p), yOf(u)); else ctx.lineTo(xOf(p), yOf(u)); });
       ctx.stroke();
-
       ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2.5; ctx.beginPath();
       data.erasure_curve.forEach(([p, fid], i) => { if (i === 0) ctx.moveTo(xOf(p), yOf(fid)); else ctx.lineTo(xOf(p), yOf(fid)); });
       ctx.stroke();
-
       renderMetrics("m-qecc", [
         ["e₈ Self-Dual", data.adinkra_self_dual_verified ? "VERIFIED" : "FAIL", "pos"],
-        ["1-Bit Recovery", `${(data.adinkra_single_bit_recovery_rate * 100).toFixed(1)}%`, "pos"],
+        ["1-Bit Fix", `${(data.adinkra_single_bit_recovery_rate * 100).toFixed(1)}%`, "pos"],
         ["HaPPY p_c", data.critical_erasure_threshold_p.toFixed(3), "warn"],
-        ["Boundary Qubits", `${data.happy_boundary_qubits}`, "neg"],
+        ["Boundary Q", `${data.happy_boundary_qubits}`, "neg"],
       ]);
     }
 
     function drawInfo(data) {
       const { ctx, w, h } = setupCanvas("cv-info");
-      const split = Math.round(w * 0.52);
-      const pad = { l: 42, r: 12, t: 22, b: 26 };
+      const split = Math.round(w * 0.52), pad = { l: 42, r: 12, t: 22, b: 26 };
       drawAxes(ctx, pad, split, h, "Radius r / r_s", "Clock Rate");
-      const pw = split - pad.l - pad.r, ph = h - pad.t - pad.b;
-      const dil = data.dilation_curve;
+      const pw = split - pad.l - pad.r, ph = h - pad.t - pad.b, dil = data.dilation_curve;
       const maxR = dil[dil.length - 1][0] || 10;
-      const xOf = (r) => pad.l + ((r - 1.0) / (maxR - 1.0)) * pw;
-      const yOf = (v) => pad.t + (1 - v) * ph;
-
+      const xOf = (r) => pad.l + ((r - 1.0) / (maxR - 1.0)) * pw, yOf = (v) => pad.t + (1 - v) * ph;
       ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 3; ctx.beginPath();
       dil.forEach(([r, , gr], i) => { if (i === 0) ctx.moveTo(xOf(r), yOf(gr)); else ctx.lineTo(xOf(r), yOf(gr)); });
       ctx.stroke();
-
       ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.8; ctx.beginPath();
       dil.forEach(([r, sim], i) => { if (i === 0) ctx.moveTo(xOf(r), yOf(sim)); else ctx.lineTo(xOf(r), yOf(sim)); });
       ctx.stroke();
-      ctx.fillStyle = "#94a3b8"; ctx.font = "10px ui-monospace, Menlo, monospace";
-      ctx.fillText("Gold=GR • Cyan=CPU Throttle", pad.l, 14);
-
-      const rPad = { l: split + 38, r: 14, t: 22, b: 26 };
-      const rw = w - rPad.l - rPad.r, rh = h - rPad.t - rPad.b;
+      const rPad = { l: split + 38, r: 14, t: 22, b: 26 }, rw = w - rPad.l - rPad.r, rh = h - rPad.t - rPad.b;
       drawAxes(ctx, rPad, w, h, "Tick", "Active Bits");
-      const tl = data.timeline;
-      const maxB = Math.max(...tl.map(x => x[1]), 1);
+      const tl = data.timeline, maxB = Math.max(...tl.map(x => x[1]), 1);
       ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2; ctx.beginPath();
       tl.forEach(([, bits], i) => {
-        const x = rPad.l + (i / Math.max(1, tl.length - 1)) * rw;
-        const y = rPad.t + (1 - bits / maxB) * rh;
+        const x = rPad.l + (i / Math.max(1, tl.length - 1)) * rw, y = rPad.t + (1 - bits / maxB) * rh;
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
       ctx.stroke();
-
       renderMetrics("m-info", [
-        ["Lazy Compression", `${data.compression_ratio.toFixed(1)}×`, "pos"],
+        ["Compression", `${data.compression_ratio.toFixed(1)}×`, "pos"],
         ["GR Dilation R²", data.schwarzschild_r_squared.toFixed(4), "pos"],
         ["Horizons", `${data.black_holes_formed}`, "warn"],
         ["Landauer Heat", `${data.cumulative_landauer_heat_kt.toFixed(0)} kT`, "neg"],
@@ -1416,7 +1865,6 @@
     }
 
     function renderDetectorSuite() {
-      if (!wasm) return;
       const t0 = performance.now();
       const rep = callWasmJson("run_full_suite", state.mode, state.samples, 0.25, state.seed);
       const dt = performance.now() - t0;
@@ -1461,12 +1909,8 @@
         </tr>`;
       }).join("");
 
-      drawGzk(rep.gzk);
-      drawBell(rep.bell);
-      drawHolometer(rep.holometer);
-      drawDiamond(rep.null_cone);
-      drawQecc(rep.qecc);
-      drawInfo(rep.infodynamics);
+      drawGzk(rep.gzk); drawBell(rep.bell); drawHolometer(rep.holometer);
+      drawDiamond(rep.null_cone); drawQecc(rep.qecc); drawInfo(rep.infodynamics);
     }
 
     function wireControls() {
@@ -1485,41 +1929,82 @@
           runProbabilityEngine();
         });
       });
-
       for (const id of ["p-fpost", "p-fint", "p-nsim", "p-lazy", "p-stealth", "p-kipping"]) {
         document.getElementById(id).addEventListener("input", runProbabilityEngine);
       }
 
-      // Section 2 Real Auger + Custom CSV Upload
-      document.getElementById("aug-emin").addEventListener("change", () => runRealAugerPanel(true));
-      document.getElementById("aug-emin").addEventListener("input", (e) => {
-        document.getElementById("aug-emin-lbl").textContent = `${e.target.value} EeV`;
+      // Section 2 Real Modules Controls
+      document.getElementById("ligo-r").addEventListener("change", () => runLigoPanel(true));
+      document.getElementById("ligo-r").addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        document.getElementById("ligo-r-lbl").textContent = v === 0 ? "0.00 (Pure Real)" : `${v.toFixed(2)} (Injected)`;
       });
-      document.getElementById("aug-scr").addEventListener("change", () => runRealAugerPanel(true));
-      document.getElementById("aug-scr").addEventListener("input", (e) => {
-        document.getElementById("aug-scr-lbl").textContent = `${e.target.value} skies`;
+      document.getElementById("ligo-pure-btn").addEventListener("click", () => {
+        document.getElementById("ligo-r").value = 0;
+        document.getElementById("ligo-pure-btn").classList.add("active");
+        document.getElementById("ligo-inj-btn").classList.remove("active");
+        runLigoPanel(true);
       });
-      document.getElementById("aug-csv-file").addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          state.customCsvText = String(reader.result || "");
-          state.customCsvName = file.name;
-          document.getElementById("aug-src-lbl").textContent = file.name;
-          runRealAugerPanel(true);
-        };
-        reader.readAsText(file);
-      });
-      document.getElementById("aug-reset-btn").addEventListener("click", () => {
-        state.customCsvText = null;
-        state.customCsvName = null;
-        document.getElementById("aug-src-lbl").textContent = "Pierre Auger 2022";
-        document.getElementById("aug-emin").value = 32;
-        runRealAugerPanel(true);
+      document.getElementById("ligo-inj-btn").addEventListener("click", () => {
+        document.getElementById("ligo-r").value = 0.25;
+        document.getElementById("ligo-inj-btn").classList.add("active");
+        document.getElementById("ligo-pure-btn").classList.remove("active");
+        runLigoPanel(false);
       });
 
-      // Section 3 Detector Modes + Reroll
+      document.getElementById("cmb-ec").addEventListener("input", runCmbPanel);
+
+      document.getElementById("fs-emin").addEventListener("change", () => runFullSkyPanel(true));
+      document.getElementById("fs-emin").addEventListener("input", (e) => {
+        document.getElementById("fs-emin-lbl").textContent = `${e.target.value} EeV`;
+      });
+      document.getElementById("fs-scr").addEventListener("change", () => runFullSkyPanel(true));
+      document.getElementById("fs-scr").addEventListener("input", (e) => {
+        document.getElementById("fs-scr-lbl").textContent = `${e.target.value} skies`;
+      });
+      document.getElementById("fs-csv-file").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          state.customCsvText = String(r.result || "");
+          document.getElementById("fs-src-lbl").textContent = f.name;
+          runFullSkyPanel(true);
+        };
+        r.readAsText(f);
+      });
+      document.getElementById("fs-reset-btn").addEventListener("click", () => {
+        state.customCsvText = null;
+        document.getElementById("fs-src-lbl").textContent = "Auger + TA Fusion";
+        document.getElementById("fs-emin").value = 57;
+        runFullSkyPanel(true);
+      });
+
+      document.getElementById("qrng-real-btn").addEventListener("click", () => {
+        document.getElementById("qrng-real-btn").classList.add("active");
+        document.getElementById("qrng-glitch-btn").classList.remove("active");
+        runQrngPanel(false, true);
+      });
+      document.getElementById("qrng-glitch-btn").addEventListener("click", () => {
+        document.getElementById("qrng-glitch-btn").classList.add("active");
+        document.getElementById("qrng-real-btn").classList.remove("active");
+        runQrngPanel(true, false);
+      });
+      document.getElementById("qrng-live-btn").addEventListener("click", fetchLiveNistPulses);
+
+      document.getElementById("alpha-scatter").addEventListener("change", () => runAlphaPanel(true));
+      document.getElementById("alpha-outliers").addEventListener("change", () => runAlphaPanel(true));
+
+      document.getElementById("web-box").addEventListener("change", () => runWebPanel(true));
+      document.getElementById("web-box").addEventListener("input", (e) => {
+        document.getElementById("web-box-lbl").textContent = `${e.target.value} Mpc/h`;
+      });
+      document.getElementById("web-scr").addEventListener("change", () => runWebPanel(true));
+      document.getElementById("web-scr").addEventListener("input", (e) => {
+        document.getElementById("web-scr-lbl").textContent = `${e.target.value} skies`;
+      });
+
+      // Section 3 Calibration & Workbenches
       document.querySelectorAll(".mode-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
@@ -1530,74 +2015,59 @@
       });
       document.getElementById("btn-reroll").addEventListener("click", () => {
         state.seed = Math.floor(Math.random() * 90000000) + 10000000;
-        runRealAugerPanel(true);
+        runAllReal();
         renderDetectorSuite();
       });
 
-      // Individual Workbench Controls
-      const runGzkP = () => {
-        const n = Number(document.getElementById("gzk-n").value), eta = Number(document.getElementById("gzk-eta").value);
+      const wire = (ids, fn) => ids.forEach(id => document.getElementById(id).addEventListener("input", fn));
+      wire(["gzk-n", "gzk-eta"], () => {
+        const n = +document.getElementById("gzk-n").value, eta = +document.getElementById("gzk-eta").value;
         document.getElementById("gzk-n-lbl").textContent = n.toLocaleString();
         document.getElementById("gzk-eta-lbl").textContent = eta.toFixed(2);
         drawGzk(callWasmJson("run_gzk", n, eta, state.seed));
-      };
-      document.getElementById("gzk-n").addEventListener("input", runGzkP);
-      document.getElementById("gzk-eta").addEventListener("input", runGzkP);
-
-      const runBellP = () => {
-        const n = Number(document.getElementById("bell-n").value), b = Number(document.getElementById("bell-bits").value);
+      });
+      wire(["bell-n", "bell-bits"], () => {
+        const n = +document.getElementById("bell-n").value, b = +document.getElementById("bell-bits").value;
         document.getElementById("bell-n-lbl").textContent = n.toLocaleString();
         document.getElementById("bell-bits-lbl").textContent = `${b} bit`;
         drawBell(callWasmJson("run_bell", n, b, state.seed));
-      };
-      document.getElementById("bell-n").addEventListener("input", runBellP);
-      document.getElementById("bell-bits").addEventListener("input", runBellP);
-
-      const runHoloP = () => {
-        const l = Number(document.getElementById("holo-l").value), a = Number(document.getElementById("holo-a").value), s = Number(document.getElementById("holo-s").value);
+      });
+      wire(["holo-l", "holo-a", "holo-s"], () => {
+        const l = +document.getElementById("holo-l").value, a = +document.getElementById("holo-a").value, s = +document.getElementById("holo-s").value;
         document.getElementById("holo-l-lbl").textContent = `${l} m`;
         document.getElementById("holo-a-lbl").textContent = a.toFixed(2);
         document.getElementById("holo-s-lbl").textContent = `${s}`;
         drawHolometer(callWasmJson("run_holometer", l, a, s, state.seed));
-      };
-      document.getElementById("holo-l").addEventListener("input", runHoloP);
-      document.getElementById("holo-a").addEventListener("input", runHoloP);
-      document.getElementById("holo-s").addEventListener("input", runHoloP);
-
-      const runDiaP = () => {
-        const s = Number(document.getElementById("dia-s").value), sh = Number(document.getElementById("dia-sh").value), l = Number(document.getElementById("dia-l").value);
+      });
+      wire(["dia-s", "dia-sh", "dia-l"], () => {
+        const s = +document.getElementById("dia-s").value, sh = +document.getElementById("dia-sh").value, l = +document.getElementById("dia-l").value;
         document.getElementById("dia-s-lbl").textContent = `${s}`;
         document.getElementById("dia-sh-lbl").textContent = sh.toFixed(1);
         document.getElementById("dia-l-lbl").textContent = l.toFixed(1);
         drawDiamond(callWasmJson("run_diamond", s, 0.1, sh, l));
-      };
-      document.getElementById("dia-s").addEventListener("input", runDiaP);
-      document.getElementById("dia-sh").addEventListener("input", runDiaP);
-      document.getElementById("dia-l").addEventListener("input", runDiaP);
-
-      const runQeccP = () => {
-        const d = Number(document.getElementById("qecc-d").value), t = Number(document.getElementById("qecc-t").value);
+      });
+      wire(["qecc-d", "qecc-t"], () => {
+        const d = +document.getElementById("qecc-d").value, t = +document.getElementById("qecc-t").value;
         document.getElementById("qecc-d-lbl").textContent = `${d} (${Math.pow(5, d)} qubits)`;
         document.getElementById("qecc-t-lbl").textContent = `${t}`;
         drawQecc(callWasmJson("run_qecc", d, t, state.seed));
-      };
-      document.getElementById("qecc-d").addEventListener("input", runQeccP);
-      document.getElementById("qecc-t").addEventListener("input", runQeccP);
-
-      const runInfoP = () => {
-        const d = Number(document.getElementById("info-d").value), s = Number(document.getElementById("info-s").value);
+      });
+      wire(["info-d", "info-s"], () => {
+        const d = +document.getElementById("info-d").value, s = +document.getElementById("info-s").value;
         document.getElementById("info-d-lbl").textContent = `${d}³ (${d*d*d} shards)`;
         document.getElementById("info-s-lbl").textContent = `${s}`;
         drawInfo(callWasmJson("run_infodynamics", d, s, state.seed));
-      };
-      document.getElementById("info-d").addEventListener("input", runInfoP);
-      document.getElementById("info-s").addEventListener("input", runInfoP);
-
-      window.addEventListener("resize", () => {
-        if (!wasm) return;
-        runRealAugerPanel(true);
-        renderDetectorSuite();
       });
+    }
+
+    function runAllReal() {
+      runLigoPanel(false);
+      runCmbPanel();
+      runFullSkyPanel(false);
+      runQrngPanel(false, false);
+      runAlphaPanel(false);
+      runWebPanel(false);
+      runProbabilityEngine();
     }
 
     async function boot() {
@@ -1611,12 +2081,12 @@
         const inst = await WebAssembly.instantiate(buf, {});
         wasm = inst.instance;
         badge.className = "pill status-ok";
-        badge.innerHTML = `<span class="dot"></span>RUST WASM LIVE (${kb} KB)`;
-        runRealAugerPanel(true);
+        badge.innerHTML = `<span class="dot"></span>RUST WASM v3 LIVE (${kb} KB)`;
+        runAllReal();
         renderDetectorSuite();
       } catch (err) {
         badge.className = "pill status-err";
-        badge.textContent = `WASM load error: ${err.message}`;
+        badge.textContent = `WASM error: ${err.message}`;
       }
     }
 

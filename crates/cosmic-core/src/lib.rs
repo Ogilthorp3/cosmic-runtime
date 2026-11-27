@@ -363,4 +363,82 @@ mod tests {
         assert!(consensus.real_data_shift_pp < 0.0, "Real null data should pull down naive-grid odds");
         assert!(consensus.to_json().starts_with('{'));
     }
+
+    #[test]
+    fn ligo_gw150914_detects_real_merger_and_injected_echo_comb() {
+        use crate::experiments::ligo_echoes::run_ligo_echo_test;
+        let real = run_ligo_echo_test(0.0);
+        assert!(real.merger_peak_snr > 8.0, "Expected strong real GW150914 merger SNR, got {}", real.merger_peak_snr);
+        assert!(
+            (real.best_h1_l1_lag_ms - 6.9).abs() < 2.5,
+            "Expected H1-L1 light travel lag near +6.9 ms, got {:.2} ms",
+            real.best_h1_l1_lag_ms
+        );
+        assert!(real.to_json().starts_with('{'));
+
+        let inj = run_ligo_echo_test(0.30);
+        assert!(
+            inj.snr_at_predicted_dt > real.snr_at_predicted_dt + 2.5,
+            "Injected echo comb at 0.2925s should boost SNR: real={}, inj={}",
+            real.snr_at_predicted_dt,
+            inj.snr_at_predicted_dt
+        );
+    }
+
+    #[test]
+    fn planck_pr3_real_cmb_reproduces_quadrupole_deficit_and_lcdm_peaks() {
+        use crate::experiments::planck_cmb::run_planck_cmb_test;
+        let cmb = run_planck_cmb_test(0.0, 2026);
+        assert!(cmb.total_points > 140);
+        assert!((cmb.quadrupole_obs_uk2 - 225.9).abs() < 5.0);
+        assert!(cmb.quadrupole_ratio < 0.30);
+        assert!(cmb.high_ell_reduced_chi2 > 0.3 && cmb.high_ell_reduced_chi2 < 3.5);
+        assert!(cmb.to_json().starts_with('{'));
+    }
+
+    #[test]
+    fn fullsky_uhecr_fuses_real_auger_and_telescope_array_both_hemispheres() {
+        use crate::experiments::fullsky_uhecr::run_fullsky_uhecr_test;
+        let fs = run_fullsky_uhecr_test(57.0, 120, 2026);
+        assert!(fs.auger_events > 300);
+        assert_eq!(fs.ta_events, 72);
+        assert!(fs.dec_min_deg < -80.0 && fs.dec_max_deg > 75.0);
+        assert!(fs.sky_coverage_pct > 95.0);
+        assert!(fs.to_json().starts_with('{'));
+    }
+
+    #[test]
+    fn quantum_rng_passes_real_nist_beacon_and_catches_flawed_prng() {
+        use crate::experiments::quantum_rng::run_quantum_rng_test;
+        let real = run_quantum_rng_test(None, false);
+        assert_eq!(real.total_bits, 16_384);
+        assert!(real.monobit_z.abs() < 4.0);
+        assert!(real.lz78_incompressibility_ratio > 0.90);
+
+        let flawed = run_quantum_rng_test(None, true);
+        assert!(flawed.max_autocorr_z > 5.0 || flawed.fft_z.abs() > 4.0);
+        assert!(flawed.log_bayes_factor_prng_glitch > 10.0);
+        assert!(real.to_json().starts_with('{'));
+    }
+
+    #[test]
+    fn alpha_drift_ingests_real_king_webb_2012_keck_vlt_catalog() {
+        use crate::experiments::alpha_drift::run_alpha_drift_test;
+        let a = run_alpha_drift_test(true, true);
+        assert!(a.total_absorbers >= 290);
+        assert!(a.keck_count >= 135 && a.vlt_count >= 150);
+        assert!(a.keck_mean_1e5 < 0.0 && a.vlt_mean_1e5 > 0.0, "Famous Keck<0 / VLT>0 split");
+        assert!(a.dipole_amp_1e5 > 0.5);
+        assert!(a.to_json().starts_with('{'));
+    }
+
+    #[test]
+    fn cosmic_web_3d_fft_ingests_real_10000_2mrs_galaxies() {
+        use crate::experiments::cosmic_web_fft::run_cosmic_web_fft_test;
+        let web = run_cosmic_web_fft_test(220.0, 12, 2026);
+        assert_eq!(web.total_galaxies_catalog, 10_000);
+        assert!(web.galaxies_in_box > 5_000);
+        assert_eq!(web.pk_shells.len(), 12);
+        assert!(web.to_json().starts_with('{'));
+    }
 }

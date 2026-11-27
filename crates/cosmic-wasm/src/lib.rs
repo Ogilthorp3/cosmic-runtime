@@ -1,15 +1,21 @@
-//! Zero-dependency WebAssembly FFI bridge for `cosmic-core`.
+//! Zero-dependency WebAssembly FFI bridge for `cosmic-core` v3.0.
 //!
 //! Exports pure C-ABI functions returning a packed `u64` = `(ptr << 32) | len` pointing to
 //! a UTF-8 JSON string in WASM linear memory. JavaScript decodes it with `TextDecoder` and
 //! releases the buffer via `wasm_free(ptr, len)`.
 
+use cosmic_core::experiments::alpha_drift::run_alpha_drift_test;
 use cosmic_core::experiments::bayesian::{run_full_proof_suite, SimulationMode};
 use cosmic_core::experiments::bell_chsh::run_bell_chsh_test;
+use cosmic_core::experiments::cosmic_web_fft::run_cosmic_web_fft_test;
+use cosmic_core::experiments::fullsky_uhecr::run_fullsky_uhecr_test;
 use cosmic_core::experiments::gzk_lattice::run_gzk_lattice_test;
 use cosmic_core::experiments::holometer::run_holometer_test;
 use cosmic_core::experiments::infodynamics::run_infodynamics_test;
+use cosmic_core::experiments::ligo_echoes::run_ligo_echo_test;
+use cosmic_core::experiments::planck_cmb::run_planck_cmb_test;
 use cosmic_core::experiments::qecc_adinkra::run_qecc_adinkra_test;
+use cosmic_core::experiments::quantum_rng::run_quantum_rng_test;
 use cosmic_core::experiments::real_auger::analyze_real_auger;
 use cosmic_core::experiments::sim_probability::{run_simulation_probability_mc, SimProbParams};
 use cosmic_core::null_cone::analyze_null_cone;
@@ -41,47 +47,7 @@ pub extern "C" fn wasm_free(ptr: u32, len: u32) {
     }
 }
 
-/// Runs the complete falsification & Bayesian evidence pipeline.
-#[no_mangle]
-pub extern "C" fn run_full_suite(mode_code: u32, sample_scale: u32, prior_sim: f64, seed: u32) -> u64 {
-    let mode = match mode_code {
-        1 => SimulationMode::LatticeAnomaly,
-        2 => SimulationMode::HolographicAnomaly,
-        _ => SimulationMode::RealWorldBaseline,
-    };
-    let report = run_full_proof_suite(mode, sample_scale as usize, prior_sim, seed as u64);
-    leak_json(report.to_json())
-}
-
-/// Runs the exposure-corrected O_h cubic-lattice scan on the embedded REAL Pierre Auger 2022 catalog (2,635 events).
-#[no_mangle]
-pub extern "C" fn run_real_auger(e_min_eev: f64, scrambles: u32, seed: u32) -> u64 {
-    let res = analyze_real_auger(None, e_min_eev, scrambles as usize, seed as u64);
-    leak_json(res.to_json())
-}
-
-/// Runs the exposure-corrected O_h cubic-lattice scan on a user-uploaded CSV string in WASM memory.
-#[no_mangle]
-pub extern "C" fn run_custom_auger_csv(
-    ptr: u32,
-    len: u32,
-    e_min_eev: f64,
-    scrambles: u32,
-    seed: u32,
-) -> u64 {
-    let csv = if ptr == 0 || len == 0 {
-        ""
-    } else {
-        unsafe {
-            let slice = std::slice::from_raw_parts(ptr as *const u8, len as usize);
-            std::str::from_utf8(slice).unwrap_or("")
-        }
-    };
-    let res = analyze_real_auger(Some(csv), e_min_eev, scrambles as usize, seed as u64);
-    leak_json(res.to_json())
-}
-
-/// Runs the 100,000-world Hierarchical Monte Carlo P(We Are in a Simulation | Real Data) estimator.
+/// 1. 100,000-world Hierarchical Monte Carlo P(We Are in a Simulation | All Real Data).
 #[no_mangle]
 #[allow(clippy::too_many_arguments)]
 pub extern "C" fn run_sim_probability(
@@ -106,42 +72,121 @@ pub extern "C" fn run_sim_probability(
         apply_kipping_penalty: apply_kipping != 0,
         real_naive_log_bf,
     };
-    let rep = run_simulation_probability_mc(params, seed as u64);
-    leak_json(rep.to_json())
+    leak_json(run_simulation_probability_mc(params, seed as u64).to_json())
+}
+
+/// 2. Real LIGO GW150914 H1×L1 Black Hole Merger & Horizon Echo Comb Detector.
+#[no_mangle]
+pub extern "C" fn run_ligo_echoes(inject_reflectivity: f64) -> u64 {
+    leak_json(run_ligo_echo_test(inject_reflectivity).to_json())
+}
+
+/// 3. Real ESA Planck PR3 (2018) CMB Boot-Frame & Compact 3-Torus Box Test.
+#[no_mangle]
+pub extern "C" fn run_planck_cmb(test_cutoff_ell_c: f64, seed: u32) -> u64 {
+    leak_json(run_planck_cmb_test(test_cutoff_ell_c, seed as u64).to_json())
+}
+
+/// 4. Real 4*pi Full-Sky UHECR Fusion (2,635 Pierre Auger South + 72 Telescope Array North).
+#[no_mangle]
+pub extern "C" fn run_fullsky_uhecr(e_min_eev: f64, scrambles: u32, seed: u32) -> u64 {
+    leak_json(run_fullsky_uhecr_test(e_min_eev, scrambles as usize, seed as u64).to_json())
+}
+
+/// 5. Real NIST Randomness Beacon v2 Quantum Entropy / PRNG-Glitch Scanner (embedded or flawed control).
+#[no_mangle]
+pub extern "C" fn run_quantum_rng(inject_glitch: u32) -> u64 {
+    leak_json(run_quantum_rng_test(None, inject_glitch != 0).to_json())
+}
+
+/// 5b. Live-ingested hex string Quantum Entropy Scanner (e.g., fetched live from beacon.nist.gov).
+#[no_mangle]
+pub extern "C" fn run_quantum_rng_hex(ptr: u32, len: u32) -> u64 {
+    let hex = if ptr == 0 || len == 0 {
+        ""
+    } else {
+        unsafe {
+            let slice = std::slice::from_raw_parts(ptr as *const u8, len as usize);
+            std::str::from_utf8(slice).unwrap_or("")
+        }
+    };
+    leak_json(run_quantum_rng_test(Some(hex), false).to_json())
+}
+
+/// 6. Real King, Webb, Murphy et al. (2012) 295-Quasar Fine-Structure Constant Drift & 3D Dipole Test.
+#[no_mangle]
+pub extern "C" fn run_alpha_drift(include_scatter: u32, exclude_outliers: u32) -> u64 {
+    leak_json(run_alpha_drift_test(include_scatter != 0, exclude_outliers != 0).to_json())
+}
+
+/// 7. Real 10,000-Galaxy 2MRS 3D Cosmic Web Octree/Chunking 32^3 Radix-2 FFT.
+#[no_mangle]
+pub extern "C" fn run_cosmic_web_fft(box_size_mpch: f64, null_scrambles: u32, seed: u32) -> u64 {
+    leak_json(run_cosmic_web_fft_test(box_size_mpch, null_scrambles as usize, seed as u64).to_json())
+}
+
+/// 8. Real Pierre Auger 2022 Catalog standalone + custom CSV upload.
+#[no_mangle]
+pub extern "C" fn run_real_auger(e_min_eev: f64, scrambles: u32, seed: u32) -> u64 {
+    leak_json(analyze_real_auger(None, e_min_eev, scrambles as usize, seed as u64).to_json())
+}
+
+#[no_mangle]
+pub extern "C" fn run_custom_auger_csv(
+    ptr: u32,
+    len: u32,
+    e_min_eev: f64,
+    scrambles: u32,
+    seed: u32,
+) -> u64 {
+    let csv = if ptr == 0 || len == 0 {
+        ""
+    } else {
+        unsafe {
+            let slice = std::slice::from_raw_parts(ptr as *const u8, len as usize);
+            std::str::from_utf8(slice).unwrap_or("")
+        }
+    };
+    leak_json(analyze_real_auger(Some(csv), e_min_eev, scrambles as usize, seed as u64).to_json())
+}
+
+/// 9. Synthetic Detector Calibration Suite & Individual Physics Workbenches.
+#[no_mangle]
+pub extern "C" fn run_full_suite(mode_code: u32, sample_scale: u32, prior_sim: f64, seed: u32) -> u64 {
+    let mode = match mode_code {
+        1 => SimulationMode::LatticeAnomaly,
+        2 => SimulationMode::HolographicAnomaly,
+        _ => SimulationMode::RealWorldBaseline,
+    };
+    leak_json(run_full_proof_suite(mode, sample_scale as usize, prior_sim, seed as u64).to_json())
 }
 
 #[no_mangle]
 pub extern "C" fn run_gzk(n_events: u32, lattice_eta: f64, seed: u32) -> u64 {
-    let res = run_gzk_lattice_test(n_events as usize, lattice_eta, seed as u64);
-    leak_json(res.to_json())
+    leak_json(run_gzk_lattice_test(n_events as usize, lattice_eta, seed as u64).to_json())
 }
 
 #[no_mangle]
 pub extern "C" fn run_bell(trials_per_setting: u32, quant_bits: u32, seed: u32) -> u64 {
-    let res = run_bell_chsh_test(trials_per_setting as usize, quant_bits as u8, seed as u64);
-    leak_json(res.to_json())
+    leak_json(run_bell_chsh_test(trials_per_setting as usize, quant_bits as u8, seed as u64).to_json())
 }
 
 #[no_mangle]
 pub extern "C" fn run_holometer(arm_length_m: f64, holo_amp: f64, segments: u32, seed: u32) -> u64 {
-    let res = run_holometer_test(arm_length_m, holo_amp, segments as usize, seed as u64);
-    leak_json(res.to_json())
+    leak_json(run_holometer_test(arm_length_m, holo_amp, segments as usize, seed as u64).to_json())
 }
 
 #[no_mangle]
 pub extern "C" fn run_diamond(area_s: f64, epsilon: f64, shear_sq: f64, max_clock: f64) -> u64 {
-    let res = analyze_null_cone(area_s, epsilon, shear_sq, max_clock);
-    leak_json(res.to_json())
+    leak_json(analyze_null_cone(area_s, epsilon, shear_sq, max_clock).to_json())
 }
 
 #[no_mangle]
 pub extern "C" fn run_qecc(tree_depth: u32, trials: u32, seed: u32) -> u64 {
-    let res = run_qecc_adinkra_test(tree_depth as u8, trials as usize, seed as u64);
-    leak_json(res.to_json())
+    leak_json(run_qecc_adinkra_test(tree_depth as u8, trials as usize, seed as u64).to_json())
 }
 
 #[no_mangle]
 pub extern "C" fn run_infodynamics(grid_dim: u32, steps: u32, seed: u32) -> u64 {
-    let res = run_infodynamics_test(grid_dim, steps as usize, seed as u64);
-    leak_json(res.to_json())
+    leak_json(run_infodynamics_test(grid_dim, steps as usize, seed as u64).to_json())
 }

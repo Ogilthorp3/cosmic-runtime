@@ -1,8 +1,14 @@
+pub mod alpha_drift;
 pub mod bayesian;
 pub mod bell_chsh;
+pub mod cosmic_web_fft;
+pub mod fullsky_uhecr;
 pub mod gzk_lattice;
 pub mod holometer;
 pub mod infodynamics;
+pub mod ligo_echoes;
+pub mod planck_cmb;
 pub mod qecc_adinkra;
+pub mod quantum_rng;
 pub mod real_auger;
 pub mod sim_probability;

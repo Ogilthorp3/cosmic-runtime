@@ -23,11 +23,10 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Build Rust WebAssembly binary
         run: cargo build --target wasm32-unknown-unknown --release -p cosmic-wasm
-      - name: Run CLI demo, real Auger data, Monte Carlo P(Sim) & benchmark smoke tests
+      - name: Run CLI real-all (7 real datasets), Monte Carlo P(Sim) & benchmark smoke tests
         run: |
+          cargo run --release --bin crun -- real-all
           cargo run --release --bin crun -- demo
-          cargo run --release --bin crun -- auger --emin 32 --scrambles 200
-          cargo run --release --bin crun -- prob --preset consensus --worlds 50000
           cargo run --release --bin crun -- prove --mode baseline --samples 5000
           cargo run --release --bin crun -- prove --mode lattice --samples 5000
           cargo run --release --bin crun -- bench

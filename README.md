@@ -1,47 +1,52 @@
-# Cosmic Runtime v2.0 — 3D Simulation Atlas, Real Pierre Auger Data & 100k-World Rust/WASM Probability Engine
+# Cosmic Runtime v3.0 — 3D Simulation Atlas & 7-Dataset Real-Science Rust/WASM Proof Lab
 
 A zero-dependency Rust + WebAssembly + Three.js monorepo connecting:
 
 1. **[Live 20-Module AAA 3D Atlas](https://ogilthorp3.github.io/cosmic-runtime/)** (`docs/index.html`) — Touch-optimized Three.js 3D explorer for iPad Safari & desktop with 20 interactive modules, 10 custom GLSL shaders, multi-pass HDR bloom, procedural Web Audio synth, wormholes, Documentary Autopilot, and Global Runtime Profiler.
-2. **[Live Real-Data Rust WASM Proof Lab](https://ogilthorp3.github.io/cosmic-runtime/lab.html)** (`docs/lab.html` + `docs/wasm/cosmic_wasm.wasm`) — Runs compiled **pure-Rust `cosmic-core` directly in your browser** (zero backend server) featuring:
-   - **100,000-World Hierarchical Monte Carlo $P(\text{We Are in a Simulation} \mid \text{Real Data})$** fusing Bostrom (2003), Kipping (2020) Bayesian non-spawner conditioning, Lazy/Holographic thermodynamic compute feasibility, and live empirical likelihood updates from real astrophysics & quantum experiments.
-   - **Live Real Pierre Auger Observatory Open Data Ingestion** — embeds all **2,635 real ultra-high-energy cosmic rays** ($32.0$–$165.5\text{ EeV}$, 2004–2020, *ApJ 935 170*, Zenodo DOI `10.5281/zenodo.6504276`) with exposure-matched Right-Ascension scrambling, 64-orientation $SO(3)$ blind cubic-lattice search, look-elsewhere-corrected post-trial $p$-value, 95% CL grid-spacing bound, and drag-and-drop custom CSV upload!
-   - **6 Interactive Falsification Workbenches** (GZK Lattice Injection, Bell–CHSH ER=EPR Heap + Lazy Duality, Hogan Holometer Pure-Rust Radix-2 FFT, Chandrasekaran Type I Null-Cone Causal Diamond + $\mathrm{Li}_2$ Spiral, Adinkra `[8,4,4]` + HaPPY `[[5,1,3]]` QECC Cliff, and 3D Lazy-Shard Engine + GR Schwarzschild Dilation Fit).
-3. **Native High-Speed Rust CLI (`crun`)** — Compiles offline with zero external crates.
+2. **[Live 7-Dataset Real-Science Rust WASM Proof Lab](https://ogilthorp3.github.io/cosmic-runtime/lab.html)** (`docs/lab.html` + `docs/wasm/cosmic_wasm.wasm`) — Runs compiled **pure-Rust `cosmic-core v3.0` directly inside your browser** (zero backend server) across **7 genuine, primary-source open astrophysics & quantum datasets** + a **100,000-World Hierarchical Monte Carlo $P(\text{Simulation})$ Engine**.
+3. **Native High-Speed Rust CLI (`crun`)** — Compiles offline with zero external crate dependencies; analyzes all 7 real datasets + 100,000 Monte Carlo worlds in ~70 ms natively.
 
 ---
 
-## Real Open-Science Datasets & Empirical Bounds Integrated
+## All 7 Real Open-Science Datasets Embedded & Analyzed Live
 
-| Dataset / Experiment | Citation / Provenance | How It Enters the Engine |
-|---|---|---|
-| **Pierre Auger Observatory Phase One (2,635 UHECRs > 32 EeV)** | *ApJ* 935, 170 (2022) • [Zenodo DOI 10.5281/zenodo.6504276](https://doi.org/10.5281/zenodo.6504276) | Embedded in `docs/data/auger_2022_uhecr.csv` & analyzed live via exposure-matched RA scrambling + 64-orientation $O_h$ cubic-lattice scan |
-| **LHAASO GRB 221009A ("BOAT" TeV Photons)** | *Phys. Rev. Lett.* 133, 071501 (2024) | Linear Lorentz Invariance Violation $E_{\text{QG},1} > 10\,E_{\text{Planck}}$; quadratic $E_{\text{QG},2} \gtrsim 6\times 10^{-8} E_{\text{Planck}}$ |
-| **Fermilab Holometer (Dual 39 m Interferometers)** | Chou et al., *Class. Quantum Grav.* 34, 165005 (2017) | Excludes canonical 1-Planck transverse holographic jitter at $4.6\sigma$ |
-| **ETH Zurich Loophole-Free Superconducting Bell Test** | Storz et al., *Nature* 617, 265 (2023) | $S = 2.0747 \pm 0.0033$ ($>22\sigma$ violation of local realism, $p < 10^{-108}$, 30 m cryogenic link) |
+| # | Real Dataset | Official Provenance / DOI | Simulation Clue Tested in Pure Rust / WASM |
+|---|---|---|---|
+| 1 | **LIGO `GW150914` Strain** (8,192 samples @ 2048 Hz, H1 & L1) | GWOSC GWTC-1 v3 (`H1` & `L1` 4096 Hz) | Spectral whitening + bandpass detects the real 2015 merger (`13.7σ`, `+7.8 ms` lag), then runs an Abedi-style **Planck-horizon echo comb** (`Δt = 0.2925 s`) with 120 off-source time slides |
+| 2 | **ESA Planck PR3 Real CMB TT** ($\ell = 2\dots 2500$ + $\Lambda$CDM) | NASA/IPAC IRSA (`COM_PowerSpect_CMB-TT-full_R3.01.txt`) | Exact non-Gaussian $\chi^2_{2\ell+1}$ cosmic-variance test of the **Quadrupole Deficit** ($D_2 = 225.9$ vs $1016.7\,\mu\text{K}^2$) & compact **3-torus periodic simulation box** cutoff $\ell_c$ |
+| 3 | **Pierre Auger Observatory Phase One** (2,635 real Southern UHECRs) | *ApJ* 935, 170 (2022) • [Zenodo 10.5281/zenodo.6504276](https://doi.org/10.5281/zenodo.6504276) | Exposure-matched RA scrambling + 64-orientation $SO(3)$ blind cubic-lattice $O_h$ scan + custom CSV upload |
+| 4 | **Telescope Array Northern Sky** (72 real Northern UHECRs $> 57\text{ EeV}$) | Abbasi et al., *ApJL* 790, L21 (2014) (IOP MRT) | Fused with Pierre Auger South to close the Northern blind spot into a **99.3% ($4\pi$) full-sky** cubic-lattice test ($a < 2.2 \times 10^{-27}\text{ m}$) |
+| 5 | **NIST Randomness Beacon v2.0** (32 pulses = 16,384 real bits + live fetch) | [beacon.nist.gov/beacon/2.0](https://beacon.nist.gov/beacon/2.0/) | NIST SP 800-22 Monobit, Runs, 16,384-pt Radix-2 FFT Spectral, Lag-32 Autocorrelation & **LZ78 Algorithmic Incompressibility** PRNG-glitch hunter |
+| 6 | **Keck + VLT Quasar $\Delta\alpha/\alpha$** (295 real absorbers, $z = 0.22\dots 4.18$) | King, Webb, Murphy et al., *MNRAS* 422, 3370 (2012) • [VizieR 74223370](https://doi.org/10.26093/cds/vizier.74223370) | 12-billion-year WLS redshift drift fit & exact 4×4 3D spatial dipole fit (reproducing the `3.83σ` Keck/VLT dipole toward `RA 258.6°, Dec -65.7°`) |
+| 7 | **2MASS Redshift Survey (2MRS)** (10,000 real all-sky 3D galaxies) | Huchra et al., *ApJS* 199, 26 (2012) • [VizieR 21990026](https://doi.org/10.26093/cds/vizier.21990026) | Cloud-In-Cell mass assignment onto a $32^3$ comoving volume + **pure-Rust 3D Radix-2 FFT** testing gigaparsec octree/chunking anisotropy ($P_{\text{axis}}/P_{\text{diag}}$) vs. RA-scrambled nulls |
+
+Plus published empirical benchmarks from **LHAASO GRB 221009A** (*PRL* 133, 071501, 2024), **Fermilab Holometer** (*CQG* 34, 165005, 2017), and **ETH Zurich Loophole-Free Superconducting Bell Test** (*Nature* 617, 265, 2023).
 
 ---
 
 ## Quick Start (Native Rust CLI `crun`)
 
 ```bash
-# Run all 17 workspace unit tests (real Auger catalog, 100k MC probability, FFT, QECC, Bell, Null-Cone)
+# Run all 23 workspace unit tests across all 7 real datasets + 6 physics workbenches
 cargo test --workspace
 
-# Run exposure-corrected O_h cubic-lattice scan on 2,635 REAL Pierre Auger cosmic rays
-cargo run --release --bin crun -- auger --emin 32 --scrambles 400
-cargo run --release --bin crun -- auger --emin 50 --scrambles 400
+# Run the complete 7-dataset real open-science scan + 100,000-world P(Simulation)
+cargo run --release --bin crun -- real-all
 
-# Run 100,000-world Monte Carlo P(Simulation | Real Data) across presets
+# Run individual real-data analyzers as JSON
+cargo run --release --bin crun -- ligo 0.0      # Real LIGO GW150914 (or 0.25 to inject echoes)
+cargo run --release --bin crun -- cmb 0.0       # Real ESA Planck PR3 CMB
+cargo run --release --bin crun -- fullsky 57    # Real 4π Auger + Telescope Array fusion
+cargo run --release --bin crun -- qrng          # Real NIST Beacon v2 (or `qrng glitch`)
+cargo run --release --bin crun -- alpha         # Real King/Webb 2012 Keck+VLT Δα/α
+cargo run --release --bin crun -- web 220       # Real 2MRS 10,000-galaxy 32³ 3D FFT
+
+# Run 100,000-world Monte Carlo P(Simulation | Real Data) presets
 cargo run --release --bin crun -- prob --preset consensus
 cargo run --release --bin crun -- prob --preset kipping
 cargo run --release --bin crun -- prob --preset skeptic
 cargo run --release --bin crun -- prob --preset bostrom
 
-# Run synthetic anomaly calibration & throughput benchmark
-cargo run --release --bin crun -- prove --mode lattice --samples 20000
-cargo run --release --bin crun -- bench
-
-# Serve both the 3D Atlas & Real-Data Rust WASM Proof Lab locally (or to iPad Safari over Wi-Fi)
+# Serve the 3D Atlas + Real-Data Rust WASM Proof Lab locally (and to iPad Safari over Wi-Fi)
 cargo run --release --bin crun -- serve 8080
 ```

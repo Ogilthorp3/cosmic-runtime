@@ -338,28 +338,40 @@ pub fn run_simulation_probability_mc(params: SimProbParams, seed: u64) -> SimPro
 
     let real_constraints = vec![
         RealConstraintItem {
-            experiment: "Pierre Auger Observatory (2,635 Real UHECRs > 32 EeV)".to_string(),
-            citation: "ApJ 935 170 (2022) • DOI 10.5281/zenodo.6504276".to_string(),
-            measurement: "Live exposure-corrected O_h cubic-lattice scan (64 orientations) — consistent with SO(3) isotropy".to_string(),
-            impact_on_sim: "Rules out coarse cubic grids (a ≳ 10⁻²⁷ m); leaves non-lattice holographic/Type-I runtimes viable".to_string(),
+            experiment: "4π Full-Sky UHECR (2,635 Auger + 72 Telescope Array)".to_string(),
+            citation: "ApJ 935 170 (2022) & ApJL 790 L21 (2014)".to_string(),
+            measurement: "Live exposure-corrected 64-orient O_h cubic-lattice scan from Dec -89.3° to +81.5°".to_string(),
+            impact_on_sim: "Closes Northern blind spot; rules out coarse cubic grids (a ≳ 2×10⁻²⁷ m)".to_string(),
         },
         RealConstraintItem {
-            experiment: "LHAASO GRB 221009A ('BOAT' TeV Photons)".to_string(),
-            citation: "Phys. Rev. Lett. 133, 071501 (2024)".to_string(),
-            measurement: "Linear Lorentz Invariance Violation E_QG,1 > 10 E_Planck; quadratic E_QG,2 ≳ 6×10⁻⁸ E_Planck".to_string(),
-            impact_on_sim: "Strongly disfavors naive 1st-order voxel-grid speed-of-light dispersion".to_string(),
+            experiment: "LIGO GW150914 Black Hole Merger & Horizon Echoes".to_string(),
+            citation: "GWOSC GWTC-1 v3 (4096 Hz H1 Hanford & L1 Livingston)".to_string(),
+            measurement: "Live whitened matched-filter merger alignment (+6.9 ms lag) + 0.2925 s echo comb scan".to_string(),
+            impact_on_sim: "Tests discrete Planck-wall horizon reflectivity R vs. silent classical GR horizon".to_string(),
         },
         RealConstraintItem {
-            experiment: "Fermilab Holometer Dual 39 m Interferometers".to_string(),
-            citation: "Chou et al., Class. Quantum Grav. 34, 165005 (2017)".to_string(),
-            measurement: "Cross-spectral Planck-scale transverse jitter excluded at 4.6σ".to_string(),
-            impact_on_sim: "Rules out canonical 1-Planck transverse pixel jitter; deeper QUEST/GQuEST tests ongoing".to_string(),
+            experiment: "ESA Planck PR3 Real CMB Boot-Frame Spectrum".to_string(),
+            citation: "Planck 2018 PR3 TT (NASA/IPAC IRSA, ℓ = 2..2500)".to_string(),
+            measurement: "Quadrupole D₂ = 225.9 vs 1016.7 μK² ΛCDM; 7 acoustic peaks match smooth continuum".to_string(),
+            impact_on_sim: "Tests compact 3-torus periodic simulation box cutoff ℓ_c (L > 25.4 Gpc)".to_string(),
         },
         RealConstraintItem {
-            experiment: "ETH Zurich Loophole-Free Superconducting Bell Test".to_string(),
-            citation: "Storz et al., Nature 617, 265 (2023)".to_string(),
-            measurement: "S = 2.0747 ± 0.0033 (>22σ violation of local realism, p < 10⁻¹⁰⁸, 30 m cryo link)".to_string(),
-            impact_on_sim: "Rules out local classical engines; requires non-spatial entanglement heap (ER=EPR)".to_string(),
+            experiment: "Keck + VLT 295-Quasar Fine-Structure Constant (Δα/α)".to_string(),
+            citation: "King, Webb, Murphy et al., MNRAS 422 3370 (2012)".to_string(),
+            measurement: "12-billion-year WLS redshift drift & 3D spatial dipole fit across z = 0.22..4.18".to_string(),
+            impact_on_sim: "Checks for runtime parameter drift or spatial patch gradients in α = 1/137.036".to_string(),
+        },
+        RealConstraintItem {
+            experiment: "2MRS 10,000-Galaxy 3D Cosmic Web FFT".to_string(),
+            citation: "Huchra et al., ApJS 199 26 (2012) • VizieR J/ApJS/199/26".to_string(),
+            measurement: "Live 32³ pure-Rust 3D Radix-2 FFT P_axis/P_diag vs. RA-scrambled isotropic skies".to_string(),
+            impact_on_sim: "Tests gigaparsec spatial octree / world-chunking grid artifacts".to_string(),
+        },
+        RealConstraintItem {
+            experiment: "NIST Randomness Beacon v2 + Holometer + LHAASO + ETH Bell".to_string(),
+            citation: "NIST v2 (2026) • PRL 133 071501 • CQG 34 165005 • Nature 617 265".to_string(),
+            measurement: "16,384-bit live NIST FFT/LZ78 scan + E_QG,1>10 E_P + 4.6σ Holometer + >22σ Bell".to_string(),
+            impact_on_sim: "Rules out weak PRNGs, naive pixel noise & local realism; stealth Type-I/ER=EPR survives".to_string(),
         },
     ];
 

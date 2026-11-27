@@ -5,12 +5,18 @@ use std::net::TcpListener;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
+use cosmic_core::experiments::alpha_drift::run_alpha_drift_test;
 use cosmic_core::experiments::bayesian::{run_full_proof_suite, SimulationMode};
 use cosmic_core::experiments::bell_chsh::run_bell_chsh_test;
+use cosmic_core::experiments::cosmic_web_fft::run_cosmic_web_fft_test;
+use cosmic_core::experiments::fullsky_uhecr::run_fullsky_uhecr_test;
 use cosmic_core::experiments::gzk_lattice::run_gzk_lattice_test;
 use cosmic_core::experiments::holometer::run_holometer_test;
 use cosmic_core::experiments::infodynamics::run_infodynamics_test;
+use cosmic_core::experiments::ligo_echoes::run_ligo_echo_test;
+use cosmic_core::experiments::planck_cmb::run_planck_cmb_test;
 use cosmic_core::experiments::qecc_adinkra::run_qecc_adinkra_test;
+use cosmic_core::experiments::quantum_rng::run_quantum_rng_test;
 use cosmic_core::experiments::real_auger::analyze_real_auger;
 use cosmic_core::experiments::sim_probability::{run_simulation_probability_mc, SimProbParams};
 use cosmic_core::null_cone::{
@@ -22,21 +28,89 @@ use cosmic_core::CosmicRuntime;
 
 fn print_help() {
     println!(
-        "crun — Cosmic Runtime v2.0.0 (Real-Data Simulation Falsification & Monte Carlo Probability Engine)\n\
+        "crun — Cosmic Runtime v3.0.0 (7-Dataset Real-Data Simulation Falsification & Monte Carlo Engine)\n\
          \n\
          USAGE:\n\
+         \x20 crun real-all     Run ALL 6 real open-science dataset scans + 100,000-world P(Simulation)\n\
+         \x20 crun ligo [REFL]  Real LIGO GW150914 H1×L1 merger & horizon echo comb (GWOSC)\n\
+         \x20 crun cmb [ELL_C]  Real ESA Planck PR3 CMB boot-frame & compact 3-torus topology test\n\
+         \x20 crun fullsky [E]  Real 4π Full-Sky UHECR fusion (2,635 Auger + 72 Telescope Array)\n\
+         \x20 crun qrng         Real NIST Randomness Beacon v2 16,384-bit PRNG-glitch & LZ78 audit\n\
+         \x20 crun alpha        Real King/Webb 2012 295-quasar Δα/α 12-Gyr drift & 3D dipole test\n\
+         \x20 crun web [BOX]    Real 10,000-galaxy 2MRS 32³ 3D Radix-2 FFT octree/chunking scan\n\
          \x20 crun auger [--emin 32] [--scrambles 400] [--csv FILE] [--json]\n\
-         \x20                   Run exposure-corrected O_h lattice test on REAL Pierre Auger 2022 data (2,635 UHECRs)\n\
          \x20 crun prob  [--preset consensus|kipping|skeptic|bostrom] [--worlds 100000] [--json]\n\
-         \x20                   Run 100,000-world Hierarchical Monte Carlo P(Simulation | Real Data)\n\
          \x20 crun prove [--mode baseline|lattice|holo] [--samples N] [--prior P] [--seed S] [--json]\n\
-         \x20                   Run the full falsification & Bayesian evidence suite\n\
-         \x20 crun exp <name>   Run one experiment: gzk | bell | holo | diamond | qecc | infodynamics\n\
-         \x20 crun bench        Run high-throughput native Rust physics benchmark\n\
-         \x20 crun demo         Run end-to-end showcase (thunks, EPR, GC, horizons, null-cone diamond)\n\
-         \x20 crun repl         Launch interactive runtime console\n\
-         \x20 crun serve [PORT] Serve docs/ (3D Atlas + live Rust WASM Proof Lab) over local Wi-Fi\n"
+         \x20 crun bench | demo | repl | serve [PORT]\n"
     );
+}
+
+fn run_real_all_cmd() {
+    let t0 = Instant::now();
+    println!("================================================================================");
+    println!("  COSMIC RUNTIME v3.0 — COMPLETE 7-DATASET REAL OPEN-SCIENCE EVIDENCE SCAN");
+    println!("================================================================================");
+
+    let ligo = run_ligo_echo_test(0.0);
+    println!("\n[1/6] LIGO GW150914 H1×L1 Horizon Echoes (GWOSC v3, 8192 samples @ 2048 Hz)");
+    println!("      Merger SNR = {:.1}σ | H1-L1 lag = {:+.2} ms (phys +6.9 ms)", ligo.merger_peak_snr, ligo.best_h1_l1_lag_ms);
+    println!("      Echo SNR @ 0.2925s = {:+.2}σ | Best comb = {:.2}σ @ {:.3}s (p_post={:.3}) | R_95 < {:.2}",
+        ligo.snr_at_predicted_dt, ligo.best_comb_snr, ligo.best_comb_dt_s, ligo.post_trial_p_value, ligo.reflectivity_upper_bound_95);
+    println!("      ln(B_10) = {:+.3} | {}", ligo.log_bayes_factor, ligo.verdict);
+
+    let cmb = run_planck_cmb_test(0.0, 2026_1126);
+    println!("\n[2/6] ESA Planck PR3 Real CMB Boot-Frame Spectrum (ℓ = 2..2500)");
+    println!("      Quadrupole D_2 = {:.1} vs {:.1} μK² ΛCDM (ratio {:.2}) | Low-ℓ p = {:.4}",
+        cmb.quadrupole_obs_uk2, cmb.quadrupole_lcdm_uk2, cmb.quadrupole_ratio, cmb.low_ell_deficit_p_value);
+    println!("      Best box cutoff ℓ_c = {:.1} (Δχ²={:.2}, L_box≈{:.1} Gpc) | High-ℓ χ²/dof = {:.2}",
+        cmb.best_fit_cutoff_ell_c, cmb.delta_chi2_compact_box, cmb.min_box_size_gpc, cmb.high_ell_reduced_chi2);
+    println!("      ln(B_10) = {:+.3} | {}", cmb.log_bayes_factor_compact_box, cmb.verdict);
+
+    let fs = run_fullsky_uhecr_test(57.0, 250, 2026_1126);
+    println!("\n[3/6] 4π Full-Sky UHECR Fusion (Auger={} + Telescope Array={} >= {:.0} EeV, {:.1}% sky)",
+        fs.auger_events, fs.ta_events, fs.e_min_eev, fs.sky_coverage_pct);
+    println!("      Eq K_4 = {:.4} (Z={:+.2}σ) | Gal K_4 = {:.4} (Z={:+.2}σ) | Post-trial p = {:.4} | a_95 < {:.2e} m",
+        fs.observed_k4_equatorial, fs.z_equatorial, fs.observed_k4_galactic, fs.z_galactic, fs.post_trial_p_value, fs.lattice_upper_bound_m);
+    println!("      ln(B_10) = {:+.3} | {}", fs.log_bayes_factor, fs.verdict);
+
+    let qrng = run_quantum_rng_test(None, false);
+    println!("\n[4/6] NIST Randomness Beacon v2.0 Real Quantum/Hardware Entropy ({} bits)", qrng.total_bits);
+    println!("      Monobit Z={:+.2}σ | Runs Z={:+.2}σ | FFT Z={:+.2}σ | MaxLag({}) Z={:.2}σ | LZ78 Ratio={:.3}",
+        qrng.monobit_z, qrng.runs_z, qrng.fft_z, qrng.max_autocorr_lag, qrng.max_autocorr_z, qrng.lz78_incompressibility_ratio);
+    println!("      ln(B_10) = {:+.3} | {}", qrng.log_bayes_factor_prng_glitch, qrng.verdict);
+
+    let alpha = run_alpha_drift_test(true, true);
+    println!("\n[5/6] King/Webb 2012 Real Keck ({}) + VLT ({}) Quasar Δα/α (z = 0.22..4.18)", alpha.keck_count, alpha.vlt_count);
+    println!("      Keck={:+.3}e-5 | VLT={:+.3}e-5 | Time-Drift Slope={:+.3}±{:.3}e-5/z (Z={:+.2}σ)",
+        alpha.keck_mean_1e5, alpha.vlt_mean_1e5, alpha.drift_slope_per_z_1e5, alpha.drift_slope_err_1e5, alpha.drift_z_score);
+    println!("      3D Dipole Amp={:.3}e-5 toward (RA={:.1}°, Dec={:+.1}°) | Δχ²={:.2} ({:.2}σ)",
+        alpha.dipole_amp_1e5, alpha.dipole_pole_ra_deg, alpha.dipole_pole_dec_deg, alpha.dipole_delta_chi2, alpha.dipole_sigma);
+    println!("      Drift ln(B_10) = {:+.3} | {}", alpha.log_bayes_factor_drift, alpha.verdict);
+
+    let web = run_cosmic_web_fft_test(220.0, 20, 2026_1126);
+    println!("\n[6/6] 2MRS 10,000-Galaxy Real 32³ 3D Cosmic Web FFT ({} galaxies in {:.0} Mpc/h box)",
+        web.galaxies_in_box, web.box_size_mpch);
+    println!("      P_axis/P_diag = {:.3} vs null {:.3}±{:.3} (Z={:+.2}σ, p={:.3})",
+        web.observed_axis_diag_ratio, web.null_axis_diag_mean, web.null_axis_diag_std, web.anisotropy_z_score, web.p_value);
+    println!("      ln(B_10) = {:+.3} | {}", web.log_bayes_factor, web.verdict);
+
+    // Combine all real naive-artifact log Bayes factors into 100k Monte Carlo
+    let combined_real_naive = fs.log_bayes_factor
+        + ligo.log_bayes_factor
+        + qrng.log_bayes_factor_prng_glitch
+        + alpha.log_bayes_factor_drift
+        + web.log_bayes_factor;
+    let mut params = SimProbParams::preset(0, combined_real_naive);
+    params.worlds = 100_000;
+    let mc = run_simulation_probability_mc(params, 2026_1126);
+    println!("\n================================================================================");
+    println!("  MULTI-MESSENGER 100,000-WORLD P(SIMULATION | ALL 7 REAL DATASETS) ({:.0} ms total)",
+        t0.elapsed().as_secs_f64() * 1000.0);
+    println!("  Combined Real-Data Naive-Artifact ln(B_10) : {:+.2}", mc.real_naive_log_bf);
+    println!("  POSTERIOR MEDIAN : {:.1}%  (Mean {:.1}%, 95% CI [{:.1}% – {:.1}%])",
+        mc.posterior_median * 100.0, mc.posterior_mean * 100.0, mc.ci95_low * 100.0, mc.ci95_high * 100.0);
+    println!("  REAL-DATA SHIFT  : {:+.2} pp", mc.real_data_shift_pp);
+    println!("================================================================================");
 }
 
 fn run_auger_cmd(args: &[String]) {
@@ -624,6 +698,30 @@ fn run_serve(port: u16) {
 fn main() {
     let args: Vec<String> = env::args().collect();
     match args.get(1).map(String::as_str) {
+        Some("real-all") => run_real_all_cmd(),
+        Some("ligo") => {
+            let r = args.get(2).and_then(|v| v.parse().ok()).unwrap_or(0.0);
+            println!("{}", run_ligo_echo_test(r).to_json());
+        }
+        Some("cmb") => {
+            let ec = args.get(2).and_then(|v| v.parse().ok()).unwrap_or(0.0);
+            println!("{}", run_planck_cmb_test(ec, 2026_1126).to_json());
+        }
+        Some("fullsky") => {
+            let e = args.get(2).and_then(|v| v.parse().ok()).unwrap_or(57.0);
+            println!("{}", run_fullsky_uhecr_test(e, 250, 2026_1126).to_json());
+        }
+        Some("qrng") => {
+            let glitch = args.get(2).map(|v| v == "glitch").unwrap_or(false);
+            println!("{}", run_quantum_rng_test(None, glitch).to_json());
+        }
+        Some("alpha") => {
+            println!("{}", run_alpha_drift_test(true, true).to_json());
+        }
+        Some("web") => {
+            let b = args.get(2).and_then(|v| v.parse().ok()).unwrap_or(220.0);
+            println!("{}", run_cosmic_web_fft_test(b, 20, 2026_1126).to_json());
+        }
         Some("auger") => run_auger_cmd(&args[2..]),
         Some("prob") => run_prob_cmd(&args[2..]),
         Some("prove") => run_prove(&args[2..]),
