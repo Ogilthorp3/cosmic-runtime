@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>COSMIC RUNTIME — Unified Simulation Theory &amp; 20-Module AAA 3D Atlas</title>
+  <title>COSMIC RUNTIME v4.0 — Simulation Investigation Hub (20 3D Clues + 7 Real-Data Rust Lab)</title>
   <style>
     :root {
       --bg: #03060d;
@@ -204,6 +204,11 @@
     body.mode-scene .hub-only {
       opacity: 0 !important;
       pointer-events: none !important;
+    }
+
+    body.mode-hub .top-actions .scene-only,
+    body.mode-scene .top-actions .hub-only {
+      display: none !important;
     }
 
     /* =========================================================================
@@ -1309,6 +1314,243 @@
       #runtime-profiler { top: auto; bottom: 118px; right: 12px; width: 220px; }
     }
 
+    /* =========================================================================
+       V4.0 UNIFIED INVESTIGATION PLATFORM (LIVE WASM METER, MISSIONS & LAB DRAWER)
+       ========================================================================= */
+    .hero-sim-meter {
+      margin: 18px 0 18px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(56, 189, 248, 0.12) 55%, rgba(167, 139, 250, 0.12));
+      border: 1px solid rgba(56, 232, 255, 0.36);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    .meter-left {
+      text-align: center;
+      padding-right: 16px;
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
+      min-width: 170px;
+    }
+    .meter-kicker {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #6ee7b7;
+      font-weight: 700;
+    }
+    .meter-num {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 42px;
+      font-weight: 900;
+      line-height: 1.05;
+      margin: 4px 0;
+      background: linear-gradient(135deg, #38bdf8, #a78bfa 55%, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .meter-ci {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 10.5px;
+      color: #94a3b8;
+    }
+    .meter-right { display: flex; flex-direction: column; gap: 10px; }
+    .meter-explain { font-size: 13px; line-height: 1.5; color: #dbeafe; }
+    .meter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .meter-chip {
+      cursor: pointer;
+      border: 1px solid rgba(56, 232, 255, 0.3);
+      background: rgba(5, 10, 24, 0.72);
+      color: #cbd5e1;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      transition: all 0.16s;
+    }
+    .meter-chip:hover { border-color: #34d399; color: #fff; background: rgba(16, 185, 129, 0.2); transform: translateY(-1px); }
+    .meter-whatif {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .whatif-btn {
+      cursor: pointer;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      background: rgba(251, 191, 36, 0.14);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 10px;
+      transition: all 0.16s;
+    }
+    .whatif-btn.active {
+      background: rgba(251, 191, 36, 0.3);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.3);
+    }
+
+    /* Gamified Detective Missions */
+    .missions-section {
+      margin-top: 22px;
+      padding: 20px 22px;
+      border-radius: 20px;
+      background: rgba(7, 13, 28, 0.84);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .missions-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .missions-progress {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      color: #6ee7b7;
+    }
+    .missions-bar {
+      width: 130px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .missions-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      transition: width 0.3s ease;
+    }
+    .missions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+    }
+    .mission-card {
+      background: rgba(11, 18, 38, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 14px;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.2s, transform 0.16s;
+    }
+    .mission-card:hover { border-color: rgba(56, 232, 255, 0.5); transform: translateY(-2px); }
+    .mission-card.done { border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.08); }
+    .mission-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .mission-tag {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 10.5px;
+      color: #38e8ff;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+    .mission-status {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.15);
+      color: #94a3b8;
+    }
+    .mission-card.done .mission-status { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+    .mission-title { font-size: 15px; font-weight: 800; color: #f8fafc; margin-top: 3px; }
+    .mission-desc { font-size: 12.5px; color: #94a3b8; line-height: 1.48; }
+    .mission-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+    .m-btn {
+      flex: 1;
+      min-width: 118px;
+      cursor: pointer;
+      border: 1px solid rgba(56, 232, 255, 0.35);
+      background: rgba(56, 232, 255, 0.12);
+      color: #e0f2fe;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 7px 9px;
+      border-radius: 9px;
+      transition: all 0.15s;
+    }
+    .m-btn:hover { background: rgba(56, 232, 255, 0.25); }
+    .m-btn.real {
+      border-color: rgba(16, 185, 129, 0.48);
+      background: rgba(16, 185, 129, 0.14);
+      color: #a7f3d0;
+    }
+    .m-btn.real:hover { background: rgba(16, 185, 129, 0.28); }
+
+    /* Unified In-Page Rust Lab Overlay */
+    #lab-overlay {
+      position: fixed;
+      top: var(--lab-top, 68px);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 65;
+      background: #040712;
+      display: none;
+      flex-direction: column;
+      border-top: 1px solid rgba(16, 185, 129, 0.42);
+    }
+    body.lab-open #lab-overlay { display: flex; }
+    body.lab-open .top-bar {
+      z-index: 80;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+      background: rgba(4, 7, 18, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(16, 185, 129, 0.35);
+      pointer-events: auto;
+    }
+    body.lab-open #btn-constellation,
+    body.lab-open #btn-scene-real,
+    body.lab-open #btn-audio,
+    body.lab-open #btn-tour,
+    body.lab-open #btn-profiler,
+    body.lab-open #btn-gfx,
+    body.lab-open #btn-orbit,
+    body.lab-open #btn-toggle-ui,
+    body.lab-open #scene-counter { display: none !important; }
+    body.lab-open #btn-back-hub { display: inline-flex !important; }
+    body.lab-open #landing-overlay,
+    body.lab-open #info-drawer,
+    body.lab-open .nav-dock,
+    body.lab-open .telemetry,
+    body.lab-open .gesture-hint,
+    body.lab-open #runtime-profiler,
+    body.lab-open #tour-caption-bar,
+    body.lab-open #hub-node-inspector { pointer-events: none; visibility: hidden; }
+    #lab-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #040712;
+      flex: 1;
+    }
+
+    @media (max-width: 780px) {
+      .hero-sim-meter { grid-template-columns: 1fr; }
+      .meter-left { border-right: none; border-bottom: 1px solid rgba(255, 255, 255, 0.12); padding-right: 0; padding-bottom: 12px; }
+    }
+
     #offline-msg {
       display: none;
       position: fixed;
@@ -1358,13 +1600,14 @@
       </div>
     </div>
     <div class="top-actions">
-      <button class="icon-btn hub-return scene-only" id="btn-back-hub">⌂ Main Hub</button>
+      <button class="icon-btn hub-return scene-only" id="btn-back-hub">⌂ Hub &amp; 20 Clues</button>
       <div class="scene-counter scene-only" id="scene-counter">01 / 20</div>
-      <button class="icon-btn hub-only" id="btn-constellation">3D Constellation</button>
+      <button class="icon-btn hub-only" id="btn-constellation">🌌 3D Constellation</button>
+      <button class="icon-btn" id="btn-open-lab" style="border-color:rgba(16,185,129,0.6);color:#6ee7b7;background:rgba(16,185,129,0.14);" title="Switch to Live 7-Dataset Real-Science Rust WASM Lab">⚡ Real-Data Lab</button>
+      <button class="icon-btn scene-only" id="btn-scene-real" style="border-color:rgba(251,191,36,0.55);color:#fde68a;background:rgba(251,191,36,0.12);" title="Test this 3D concept against real physics data">🔬 Test Real Data</button>
       <button class="icon-btn" id="btn-audio" title="Toggle Procedural Web Audio Synth">SFX: OFF</button>
       <button class="icon-btn" id="btn-tour" title="Start Cinematic Documentary Autopilot">▶ Tour</button>
       <button class="icon-btn" id="btn-profiler" title="Toggle Global Runtime Debugger">⌘ Profiler</button>
-      <a class="icon-btn" href="lab.html" style="text-decoration:none;border-color:rgba(16,185,129,0.55);color:#6ee7b7;background:rgba(16,185,129,0.12);" title="Open Live Rust WebAssembly Simulation Proof Lab">⚡ Rust Proof Lab</a>
       <button class="icon-btn active" id="btn-gfx" title="Cycle Post-Processing Quality">GFX: ULTRA</button>
       <button class="icon-btn active" id="btn-orbit" title="Toggle Auto-Orbit">Orbit</button>
       <button class="icon-btn scene-only" id="btn-toggle-ui" title="Hide or Show Panels">Hide UI</button>
@@ -1379,16 +1622,42 @@
       <div class="hero-spacer"></div>
 
       <section class="hero-card">
-        <div class="hero-eyebrow"><span class="pulse-dot"></span> Grand Unified Simulation Architecture</div>
-        <h1 class="hero-title">One Runtime. Twenty Perspectives.</h1>
+        <div class="hero-eyebrow"><span class="pulse-dot"></span> Interactive Simulation Investigation Hub • 20 3D Clues + 7 Real Space &amp; Quantum Datasets</div>
+        <h1 class="hero-title">Are We Living in a Cosmic Video Game?</h1>
         <p class="hero-lead">
-          What happens when you synthesize Rizwan Virk’s game-engine analogies, distributed-systems physics, and two millennia of philosophers and physicists into a single coherent architecture? You get a layered model where <strong>spacetime is an optimized locality index</strong>, <strong>quantum indeterminacy is lazy evaluation</strong>, <strong>entanglement is shared heap memory</strong>, <strong>entropy compression acts as garbage collection</strong>, and <strong>consciousness functions as the query pointer</strong> that brings frames into focus.
+          Don’t just debate the Simulation Hypothesis—<strong>investigate reality yourself</strong>. Whether you’re a curious teenager or a theoretical physicist, explore <strong>20 interactive 3D clues</strong> (Minecraft-style lazy rendering, black-hole lag, quantum entanglement, <em>The Matrix</em>, and causal diamonds) and run our live compiled Rust engine directly on <strong>real LIGO black-hole collisions, ESA Planck Big Bang maps, 2,707 real cosmic rays, 10,000 galaxies, and live NIST quantum bits</strong>.
         </p>
 
+        <!-- LIVE RUST WASM PROBABILITY SCOREBOARD RIGHT ON THE HOMEPAGE -->
+        <div class="hero-sim-meter">
+          <div class="meter-left">
+            <div class="meter-kicker">Live Rust WASM • 100k Worlds</div>
+            <div class="meter-num" id="home-prob-num">14.1%</div>
+            <div class="meter-ci" id="home-prob-ci">95% CI: [0.6% – 45.9%]</div>
+          </div>
+          <div class="meter-right">
+            <div class="meter-explain" id="home-prob-explain">
+              <strong>Current real-data estimate:</strong> Real cosmic-ray, LIGO, Planck, and quantum-RNG tests rule out cheap “pixel-grid” simulations (pulling odds down <strong>−9.5 pp</strong>), leaving smarter holographic/lazy architectures open.
+            </div>
+            <div class="meter-whatif">
+              <button class="whatif-btn" id="btn-home-whatif">🤖 What if humans build a conscious universe sim in 2045?</button>
+              <button class="m-btn real" style="flex:0 1 auto;" id="btn-meter-open-lab">Open Full 100k Monte Carlo &amp; 7 Real Datasets →</button>
+            </div>
+            <div class="meter-chips">
+              <button class="meter-chip" data-lab-anchor="real-ligo">🌊 LIGO GW150914 (13.7σ)</button>
+              <button class="meter-chip" data-lab-anchor="real-cmb">🌌 Planck CMB (D₂ −78%)</button>
+              <button class="meter-chip" data-lab-anchor="real-uhecr">☄️ 4π Sky (2,707 UHECRs)</button>
+              <button class="meter-chip" data-lab-anchor="real-qrng">⚛️ NIST Quantum Bits</button>
+              <button class="meter-chip" data-lab-anchor="real-alpha">✨ 295 Quasars (Δα/α)</button>
+              <button class="meter-chip" data-lab-anchor="real-web">🕸️ 10,000 Galaxies 3D FFT</button>
+            </div>
+          </div>
+        </div>
+
         <div class="hero-actions">
-          <button class="cta-primary" id="btn-start-tour">Launch Guided 3D Tour (Module 01) →</button>
-          <button class="cta-secondary" id="btn-enter-3d-hub">Fly Through 3D Constellation Hub</button>
-          <a class="cta-secondary" href="lab.html" style="text-decoration:none;border-color:rgba(16,185,129,0.55);color:#6ee7b7;background:rgba(16,185,129,0.12);">⚡ Live Rust Proof Lab (7 Real Datasets + 100k Monte Carlo P(Sim)) →</a>
+          <button class="cta-primary" id="btn-start-tour">Launch Guided 3D Tour (20 Modules) →</button>
+          <button class="cta-secondary" id="btn-enter-3d-hub">🌌 Fly Through 3D Constellation</button>
+          <button class="cta-secondary" id="btn-hero-open-lab" style="border-color:rgba(16,185,129,0.6);color:#6ee7b7;background:rgba(16,185,129,0.14);">⚡ Open Real-Data Rust Proof Lab →</button>
         </div>
 
         <div class="stack-header">The Unified 5-Layer Simulation Stack (Tap Any Layer to Jump In)</div>
@@ -1437,6 +1706,88 @@
             <div class="law-pill" data-jump="5">
               <strong>3. Stationary Compute Cost (δ𝒞 = 0)</strong>
               Evolution minimizes newly committed classical bits: stay lazy as a quantum thunk until forced, follow extremal paths, and GC unused distinctions.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GAMIFIED DETECTIVE MISSIONS FOR CURIOUS EXPLORERS -->
+      <section class="missions-section">
+        <div class="missions-head">
+          <div>
+            <div class="pillar-badge" style="color:#34d399">Start Here • Interactive Investigation Quests</div>
+            <h2 class="pillar-title">6 Real Clues You Can Test Right Now</h2>
+          </div>
+          <div class="missions-progress">
+            <span id="missions-progress-lbl">Detective Progress: 0 / 6</span>
+            <div class="missions-bar"><div class="missions-bar-fill" id="missions-bar-fill"></div></div>
+          </div>
+        </div>
+        <div class="missions-grid" id="missions-grid">
+          <div class="mission-card" data-mission="0">
+            <div>
+              <div class="mission-top"><span class="mission-tag">Mission 01 • Quantum Laziness</span><span class="mission-status">UNEXPLORED</span></div>
+              <div class="mission-title">🎮 Does Reality Use Minecraft Chunk Loading?</div>
+              <p class="mission-desc">Video games save GPU power by only rendering what’s inside your camera view. See how quantum particles stay blurry waves until measured—then test Bell entanglement in Rust!</p>
+            </div>
+            <div class="mission-actions">
+              <button class="m-btn" data-m-scene="0" data-m-id="0">🌌 3D Clue #01</button>
+              <button class="m-btn real" data-m-lab="sec-bench" data-m-id="0">⚡ Bell-CHSH Lab</button>
+            </div>
+          </div>
+          <div class="mission-card" data-mission="1">
+            <div>
+              <div class="mission-top"><span class="mission-tag">Mission 02 • Space Pixels</span><span class="mission-status">UNEXPLORED</span></div>
+              <div class="mission-title">☄️ Can Cosmic Rays Expose a 3D Pixel Grid?</div>
+              <p class="mission-desc">If space were built out of tiny invisible cubes, ultra-fast cosmic rays slamming into Earth would line up with the grid axes. Scan 2,707 real cosmic rays across 99.3% of the sky!</p>
+            </div>
+            <div class="mission-actions">
+              <button class="m-btn" data-m-scene="12" data-m-id="1">🌌 3D Clue #13</button>
+              <button class="m-btn real" data-m-lab="real-uhecr" data-m-id="1">⚡ 4π Real Sky</button>
+            </div>
+          </div>
+          <div class="mission-card" data-mission="2">
+            <div>
+              <div class="mission-top"><span class="mission-tag">Mission 03 • Black-Hole Lag</span><span class="mission-status">UNEXPLORED</span></div>
+              <div class="mission-title">🌊 Do Black Holes Echo Like a Glitched Wall?</div>
+              <p class="mission-desc">A smooth black hole swallows everything silently—but a pixelated boundary could bounce back repeating echoes. Inspect the real 2015 LIGO black-hole collision wave yourself!</p>
+            </div>
+            <div class="mission-actions">
+              <button class="m-btn" data-m-scene="15" data-m-id="2">🌌 3D Clue #16</button>
+              <button class="m-btn real" data-m-lab="real-ligo" data-m-id="2">⚡ Real LIGO Data</button>
+            </div>
+          </div>
+          <div class="mission-card" data-mission="3">
+            <div>
+              <div class="mission-top"><span class="mission-tag">Mission 04 • Boot Frame</span><span class="mission-status">UNEXPLORED</span></div>
+              <div class="mission-title">📺 Was the Big Bang Booted Inside a Box?</div>
+              <p class="mission-desc">In ESA Planck’s real baby photo of the universe, the very biggest ripples are strangely 78% smaller than expected—just like waves trapped inside a finite game map!</p>
+            </div>
+            <div class="mission-actions">
+              <button class="m-btn" data-m-scene="19" data-m-id="3">🌌 3D Clue #20</button>
+              <button class="m-btn real" data-m-lab="real-cmb" data-m-id="3">⚡ Real Planck CMB</button>
+            </div>
+          </div>
+          <div class="mission-card" data-mission="4">
+            <div>
+              <div class="mission-top"><span class="mission-tag">Mission 05 • Hackable RNG</span><span class="mission-status">UNEXPLORED</span></div>
+              <div class="mission-title">🎲 Is Quantum Randomness Actually a Fake PRNG?</div>
+              <p class="mission-desc">Normal computers can’t roll truly random dice—they use secret formulas. Scan 16,384 real NIST hardware/quantum bits (or pull a live pulse right now!) to hunt for hidden patterns.</p>
+            </div>
+            <div class="mission-actions">
+              <button class="m-btn" data-m-scene="8" data-m-id="4">🌌 3D Clue #09</button>
+              <button class="m-btn real" data-m-lab="real-qrng" data-m-id="4">⚡ Live NIST Scan</button>
+            </div>
+          </div>
+          <div class="mission-card" data-mission="5">
+            <div>
+              <div class="mission-top"><span class="mission-tag">Mission 06 • Source Code Patch</span><span class="mission-status">UNEXPLORED</span></div>
+              <div class="mission-title">✨ Did the Devs Patch Physics Constant 1/137?</div>
+              <p class="mission-desc">Measure 295 ancient quasars from 12 billion years ago to see if nature’s core constant α ever drifted—and run a real 3D FFT across 10,000 galaxies hunting for giant map chunks!</p>
+            </div>
+            <div class="mission-actions">
+              <button class="m-btn" data-m-scene="16" data-m-id="5">🌌 3D Clue #17</button>
+              <button class="m-btn real" data-m-lab="real-alpha" data-m-id="5">⚡ Quasars + 3D Web</button>
             </div>
           </div>
         </div>
@@ -1588,6 +1939,11 @@
     </div>
     <div class="tour-text" id="tour-caption-text"></div>
     <div class="tour-progress-bg"><div class="tour-progress-fill" id="tour-progress-fill"></div></div>
+  </div>
+
+  <!-- Unified Full-Viewport Real-Data Rust WASM Lab Overlay -->
+  <div id="lab-overlay" aria-hidden="true">
+    <iframe id="lab-iframe" title="Cosmic Runtime Real-Data Rust WASM Proof Lab" loading="lazy"></iframe>
   </div>
 
   <div id="offline-msg">
@@ -6259,6 +6615,9 @@
         renderChapterUI(activeSceneIdx);
         resetCameraToActive();
         soundEngine.setSceneMood(activeSceneIdx, false);
+        if (viewMode === "scene" && !document.body.classList.contains("lab-open")) {
+          history.replaceState(null, "", `#module-${String(activeSceneIdx + 1).padStart(2, "0")}`);
+        }
       }
 
       function enterScene(idx) {
@@ -6606,7 +6965,11 @@
       });
       document.getElementById("btn-tour-stop").addEventListener("click", stopTour);
 
+      let labOverlayOpen = false;
+      let labIframeLoaded = false;
+
       function animate() {
+        if (labOverlayOpen) return;
         requestAnimationFrame(animate);
         const t = clock.getElapsedTime();
 
@@ -6660,6 +7023,191 @@
       }
 
       animate();
+
+      // =========================================================================
+      // V4.0 UNIFIED HUB CONTROLLER: IN-PAGE LAB OVERLAY, DETECTIVE MISSIONS & LIVE HOME WASM
+      // =========================================================================
+      const sceneToLabAnchor = {
+        0: "sec-bench", 1: "real-web", 2: "sec-prob", 3: "sec-bench", 4: "sec-prob",
+        5: "sec-bench", 6: "sec-bench", 7: "sec-bench", 8: "real-qrng", 9: "sec-prob",
+        10: "sec-prob", 11: "sec-bench", 12: "real-uhecr", 13: "real-web", 14: "sec-prob",
+        15: "real-ligo", 16: "real-alpha", 17: "real-web", 18: "sec-prob", 19: "real-cmb"
+      };
+
+      const btnOpenLab = document.getElementById("btn-open-lab");
+      const labIframe = document.getElementById("lab-iframe");
+      const labOverlayEl = document.getElementById("lab-overlay");
+      const topBarEl = document.querySelector(".top-bar");
+      let pendingLabAnchor = "";
+
+      function syncLabOverlayTop() {
+        if (!labOverlayOpen || !topBarEl) return;
+        const h = Math.max(54, Math.ceil(topBarEl.getBoundingClientRect().bottom));
+        document.documentElement.style.setProperty("--lab-top", `${h}px`);
+      }
+      window.addEventListener("resize", syncLabOverlayTop);
+
+      labIframe.addEventListener("load", () => {
+        if (pendingLabAnchor && labIframe.contentWindow) {
+          const target = pendingLabAnchor;
+          pendingLabAnchor = "";
+          setTimeout(() => {
+            if (labIframe.contentWindow) {
+              labIframe.contentWindow.postMessage({ type: "scrollTo", anchor: target }, "*");
+            }
+          }, 120);
+        }
+      });
+
+      function openLabOverlay(anchor = "") {
+        stopTour();
+        const targetSrc = `lab.html?embed=1${anchor ? "#" + anchor : ""}`;
+        if (!labIframeLoaded) {
+          pendingLabAnchor = anchor;
+          labIframe.src = targetSrc;
+          labIframeLoaded = true;
+        } else if (anchor && labIframe.contentWindow) {
+          labIframe.contentWindow.postMessage({ type: "scrollTo", anchor }, "*");
+        }
+        labOverlayOpen = true;
+        document.body.classList.add("lab-open");
+        syncLabOverlayTop();
+        requestAnimationFrame(syncLabOverlayTop);
+        labOverlayEl.setAttribute("aria-hidden", "false");
+        btnOpenLab.classList.add("active");
+        btnOpenLab.textContent = "✕ Close Lab";
+        if (anchor) history.replaceState(null, "", `#lab:${anchor}`);
+        else history.replaceState(null, "", "#lab");
+      }
+
+      function closeLabOverlay() {
+        if (!labOverlayOpen) return;
+        labOverlayOpen = false;
+        document.body.classList.remove("lab-open");
+        labOverlayEl.setAttribute("aria-hidden", "true");
+        btnOpenLab.classList.remove("active");
+        btnOpenLab.textContent = "⚡ Real-Data Lab";
+        history.replaceState(null, "", viewMode === "scene" ? `#module-${String(activeSceneIdx + 1).padStart(2, "0")}` : "#hub");
+        requestAnimationFrame(animate);
+      }
+
+      btnOpenLab.addEventListener("click", () => {
+        if (labOverlayOpen) closeLabOverlay();
+        else openLabOverlay(viewMode === "scene" ? (sceneToLabAnchor[activeSceneIdx] || "") : "");
+      });
+      document.getElementById("btn-hero-open-lab").addEventListener("click", () => openLabOverlay("sec-prob"));
+      document.getElementById("btn-meter-open-lab").addEventListener("click", () => openLabOverlay("sec-prob"));
+      document.getElementById("btn-scene-real").addEventListener("click", () => {
+        openLabOverlay(sceneToLabAnchor[activeSceneIdx] || "sec-real");
+      });
+      document.getElementById("brand-home").addEventListener("click", () => closeLabOverlay());
+      document.getElementById("btn-back-hub").addEventListener("click", () => closeLabOverlay());
+      document.getElementById("btn-constellation").addEventListener("click", () => closeLabOverlay());
+
+      document.querySelectorAll(".meter-chip[data-lab-anchor]").forEach((btn) => {
+        btn.addEventListener("click", () => openLabOverlay(btn.dataset.labAnchor));
+      });
+
+      // Listen for 3D scene launch messages from embedded lab.html
+      window.addEventListener("message", (ev) => {
+        if (!ev.data || typeof ev.data !== "object") return;
+        if (ev.data.type === "openScene" && Number.isInteger(ev.data.idx)) {
+          closeLabOverlay();
+          enterScene(ev.data.idx);
+        } else if (ev.data.type === "closeLab") {
+          closeLabOverlay();
+        }
+      });
+
+      // Detective Missions Progress (persisted in localStorage)
+      const STORAGE_KEY = "cosmic_runtime_missions_v4";
+      let completedMissions = new Set();
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        if (Array.isArray(saved)) completedMissions = new Set(saved);
+      } catch (_) {}
+
+      function refreshMissionsUI() {
+        const count = completedMissions.size;
+        document.getElementById("missions-progress-lbl").textContent =
+          count === 6 ? "🏆 All 6 Clues Investigated!" : `Detective Progress: ${count} / 6`;
+        document.getElementById("missions-bar-fill").style.width = `${(count / 6) * 100}%`;
+        document.querySelectorAll(".mission-card[data-mission]").forEach((card) => {
+          const id = Number(card.dataset.mission);
+          const done = completedMissions.has(id);
+          card.classList.toggle("done", done);
+          const st = card.querySelector(".mission-status");
+          if (st) st.textContent = done ? "✓ INVESTIGATED" : "UNEXPLORED";
+        });
+      }
+      function markMission(id) {
+        completedMissions.add(id);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...completedMissions])); } catch (_) {}
+        refreshMissionsUI();
+      }
+      document.getElementById("missions-grid").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        if (btn.dataset.mId !== undefined) markMission(Number(btn.dataset.mId));
+        if (btn.dataset.mScene !== undefined) {
+          closeLabOverlay();
+          enterScene(Number(btn.dataset.mScene));
+        } else if (btn.dataset.mLab) {
+          openLabOverlay(btn.dataset.mLab);
+        }
+      });
+      refreshMissionsUI();
+
+      // Lightweight Live Rust WASM Probability Meter right on the Homepage Hero
+      let homeWasm = null;
+      let whatIfActive = false;
+      const homeDec = new TextDecoder("utf-8");
+      function updateHomeMeter() {
+        if (!homeWasm) return;
+        const kipping = whatIfActive ? 0 : 1;
+        const lazy = whatIfActive ? 0.78 : 0.48;
+        const nsim = whatIfActive ? 2.4 : 1.4;
+        const packed = homeWasm.exports.run_sim_probability(50000, 0.35, 0.28, nsim, lazy, 0.62, kipping, -10.86, 20261126);
+        const ptr = Number((packed >> 32n) & 0xffffffffn);
+        const len = Number(packed & 0xffffffffn);
+        const rep = JSON.parse(homeDec.decode(new Uint8Array(homeWasm.exports.memory.buffer, ptr, len)));
+        homeWasm.exports.wasm_free(ptr, len);
+
+        document.getElementById("home-prob-num").textContent = `${(rep.posterior_median * 100).toFixed(1)}%`;
+        document.getElementById("home-prob-ci").textContent =
+          `95% CI: [${(rep.ci95_low * 100).toFixed(1)}% – ${(rep.ci95_high * 100).toFixed(1)}%]`;
+        document.getElementById("home-prob-explain").innerHTML = whatIfActive
+          ? `<strong>2045 Universe-Sim Scenario:</strong> The day humanity proves conscious universe simulations work, Kipping’s non-spawner penalty vanishes and the median jumps to <strong>${(rep.posterior_median * 100).toFixed(1)}%</strong>!`
+          : `<strong>Current real-data estimate:</strong> Real cosmic-ray, LIGO, Planck, and quantum-RNG tests rule out cheap “pixel-grid” simulations (pulling odds down <strong>${rep.real_data_shift_pp.toFixed(1)} pp</strong>), leaving stealth holographic/lazy architectures open.`;
+      }
+      document.getElementById("btn-home-whatif").addEventListener("click", (e) => {
+        whatIfActive = !whatIfActive;
+        e.currentTarget.classList.toggle("active", whatIfActive);
+        e.currentTarget.textContent = whatIfActive
+          ? "↩ Back to Today’s Real-Data Baseline"
+          : "🤖 What if humans build a conscious universe sim in 2045?";
+        updateHomeMeter();
+      });
+      fetch("wasm/cosmic_wasm.wasm")
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+        .then((b) => WebAssembly.instantiate(b, {}))
+        .then((inst) => { homeWasm = inst.instance; updateHomeMeter(); })
+        .catch(() => {});
+
+      // Deep-link URL hash router (#module-01..#module-20, #lab, #lab:real-ligo, etc.)
+      function handleInitialHash() {
+        const h = (location.hash || "").replace(/^#/, "");
+        if (!h) return;
+        if (h === "lab") {
+          openLabOverlay("sec-prob");
+        } else if (h.startsWith("lab:")) {
+          openLabOverlay(h.slice(4));
+        } else if (h.startsWith("module-")) {
+          const n = parseInt(h.slice(7), 10);
+          if (n >= 1 && n <= 20) enterScene(n - 1);
+        }
+      }
+      handleInitialHash();
     })();
   </script>
 </body>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Cosmic Runtime v3.0 // 7-Dataset Real-Science Rust WASM Proof Lab</title>
+  <title>Cosmic Runtime v4.0 // Curious Explorer &amp; Real-Science Rust WASM Proof Lab</title>
   <style>
     :root {
       --bg: #040712;
@@ -436,23 +436,182 @@
 
     footer { margin-top: 40px; text-align: center; font-size: 12px; color: var(--muted); line-height: 1.75; }
     footer a { color: var(--cyan); text-decoration: none; }
+
+    /* =========================================================================
+       V4.0 CURIOUS EXPLORER MODE, EMBED SUB-BAR & 20-CLUE 3D LAUNCHER
+       ========================================================================= */
+    .embed-subbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 16px;
+      background: rgba(4, 7, 18, 0.93);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    body.embedded .topbar { display: none; }
+    body.embedded .embed-subbar { display: flex; }
+    body.embedded .section-block,
+    body.embedded .real-card { scroll-margin-top: 66px; }
+
+    .mode-pill-toggle {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid rgba(251, 191, 36, 0.6);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(56, 189, 248, 0.14));
+      color: #fde68a;
+      transition: all 0.18s;
+    }
+    .mode-pill-toggle:hover { transform: translateY(-1px); box-shadow: 0 0 16px rgba(251, 191, 36, 0.25); }
+    body.physicist-mode .mode-pill-toggle {
+      border-color: rgba(167, 139, 250, 0.6);
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.22), rgba(56, 189, 248, 0.16));
+      color: #ddd6fe;
+    }
+
+    /* Plain-English Curious Explorer Callout Boxes */
+    .explorer-box {
+      margin-top: 12px;
+      padding: 13px 15px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.08), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(251, 191, 36, 0.34);
+      border-left: 4px solid #fbbf24;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+    body.physicist-mode .explorer-box { display: none; }
+    .explorer-head {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fde68a;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .explorer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px 14px;
+    }
+    .explorer-item strong { color: #7dd3fc; }
+    .explorer-item.try strong { color: #6ee7b7; }
+    .explorer-item.bottom strong { color: #fde68a; }
+
+    .whatif-pill {
+      cursor: pointer;
+      border: 1px solid rgba(251, 191, 36, 0.6);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(251, 113, 133, 0.14));
+      color: #fde68a;
+      padding: 8px 13px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: all 0.16s;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .whatif-pill:hover { transform: translateY(-1px); box-shadow: 0 0 18px rgba(251, 191, 36, 0.28); }
+    .whatif-pill.active {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.38), rgba(251, 113, 133, 0.28));
+      border-color: #fbbf24;
+      color: #fff;
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.35);
+    }
+
+    .btn-3d-mini {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      transition: all 0.16s;
+    }
+    .btn-3d-mini:hover { background: rgba(56, 189, 248, 0.28); color: #fff; transform: translateY(-1px); }
+
+    /* All 20 Clues 3D Grid */
+    .clues20-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 11px;
+      margin-top: 14px;
+    }
+    .clue20-card {
+      background: rgba(7, 12, 28, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-top: 2px solid var(--c-accent, #38bdf8);
+      border-radius: 13px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 9px;
+      transition: border-color 0.18s, transform 0.16s;
+    }
+    .clue20-card:hover { border-color: var(--c-accent, #38bdf8); transform: translateY(-2px); }
+    .clue20-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10.5px; }
+    .clue20-num { color: var(--c-accent, #38bdf8); font-weight: 800; letter-spacing: 0.06em; }
+    .clue20-pillar { color: var(--muted); font-size: 10px; }
+    .clue20-title { font-size: 14.5px; font-weight: 800; color: #f8fafc; margin-top: 3px; }
+    .clue20-hook { font-size: 12px; color: #cbd5e1; line-height: 1.48; }
+    .clue20-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 2px; }
+    .clue20-src { font-size: 10.5px; color: var(--muted); font-family: var(--mono); }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="brand-title">Cosmic Runtime v3.0 // Real-Science Rust WASM Lab</div>
-      <div class="brand-sub">7 Real Primary-Source Datasets • 100,000-World Monte Carlo P(Simulation) • Pure Rust WebAssembly</div>
+      <div class="brand-title">Cosmic Runtime v4.0 // Real-Science Rust WASM Lab</div>
+      <div class="brand-sub">7 Real Primary-Source Datasets • 20 3D Simulation Clues • 100,000-World Monte Carlo P(Sim)</div>
     </div>
     <div class="top-links">
       <span id="wasm-status" class="pill status-ok"><span class="dot"></span>Loading Rust WASM…</span>
+      <button id="btn-mode-toggle" class="mode-pill-toggle" title="Switch between Plain-English Curious Explorer explanations and dense Physicist Mode">🎓 Curious Explorer: ON</button>
       <a class="pill" href="#sec-prob">🎲 100k P(Sim)</a>
       <a class="pill" href="#sec-real">🔭 7 Real Datasets</a>
+      <a class="pill" href="#sec-20clues">🌀 All 20 3D Clues</a>
       <a class="pill" href="#sec-bench">🧪 6 Workbenches</a>
-      <a class="pill primary" href="index.html">🌌 20-Module 3D Atlas</a>
+      <a class="pill primary" href="index.html">🌌 3D Investigation Hub</a>
       <a class="pill" href="https://github.com/Ogilthorp3/cosmic-runtime" target="_blank" rel="noopener">GitHub</a>
     </div>
   </header>
+
+  <div class="embed-subbar">
+    <div class="top-links">
+      <span id="embed-wasm-status" class="pill status-ok"><span class="dot"></span>Loading Rust WASM…</span>
+      <button id="btn-mode-toggle-embed" class="mode-pill-toggle" title="Switch between Plain-English Curious Explorer explanations and dense Physicist Mode">🎓 Curious Explorer: ON</button>
+    </div>
+    <div class="top-links">
+      <a class="pill" href="#sec-prob">🎲 100k P(Sim)</a>
+      <a class="pill" href="#sec-real">🔭 7 Real Datasets</a>
+      <a class="pill" href="#sec-20clues">🌀 All 20 3D Clues</a>
+      <a class="pill" href="#sec-bench">🧪 6 Workbenches</a>
+    </div>
+  </div>
 
   <main class="container">
     <!-- =======================================================================
@@ -462,14 +621,24 @@
       <div class="eyebrow"><span class="dot"></span> LIVE 100,000-WORLD MULTI-MESSENGER MONTE CARLO • COMPILED RUST WASM</div>
       <h1>What Is the Real Probability We Live in a Simulation?</h1>
       <p class="lead">
-        Computed live across <strong>100,000 sampled cosmic histories</strong> inside your browser by compiled <strong>Rust WebAssembly</strong> (<code>cosmic-core v3.0</code>, zero external crates). Fuses <strong>Bostrom (2003)</strong>, <strong>Kipping (2020)</strong> Bayesian non-spawner conditioning, <strong>Lazy/Holographic Thermodynamic Bounds</strong>, and live empirical likelihoods from <strong>all 7 real scientific datasets analyzed below</strong>.
+        Computed live across <strong>100,000 sampled cosmic histories</strong> inside your browser by compiled <strong>Rust WebAssembly</strong> (<code>cosmic-core v4.0</code>, zero external crates). Fuses <strong>Bostrom (2003)</strong>, <strong>Kipping (2020)</strong> Bayesian non-spawner conditioning, <strong>Lazy/Holographic Thermodynamic Bounds</strong>, and live empirical likelihoods from <strong>all 7 real scientific datasets analyzed below</strong>.
       </p>
+
+      <div class="explorer-box">
+        <div class="explorer-head">🎓 Curious Explorer Guide — How Do You Calculate the Odds of Living in a Simulation?</div>
+        <div class="explorer-grid">
+          <div class="explorer-item"><strong>🎮 The Analogy:</strong> Think of rolling <strong>100,000 possible futures</strong> of the universe. In some, civilizations go extinct before inventing supercomputers. In others, they boot up billions of realistic virtual worlds—which would mean simulated people wildly outnumber “base-reality” people.</div>
+          <div class="explorer-item"><strong>👀 What You’re Seeing:</strong> The gold dashed curve is pure philosophy before checking space telescopes. The glowing filled curve updates those odds with <strong>all 7 real physics datasets below</strong>. Notice how real data pushes cheap “pixel-grid” worlds down, leaving stealthy/lazy simulations as the main contenders!</div>
+          <div class="explorer-item try"><strong>🧪 Try This!</strong> Tap the yellow <strong>“🤖 What if humans build a conscious universe sim in 2045?”</strong> button below! Right now we haven’t built one yet, which lowers the odds (Kipping’s rule). Watch what happens the instant we prove it’s possible!</div>
+        </div>
+      </div>
 
       <div class="btn-row">
         <button class="preset-btn active" data-preset="0">⚖️ Balanced Scientific Consensus</button>
         <button class="preset-btn" data-preset="1">🔭 David Kipping Bayesian (2020)</button>
         <button class="preset-btn" data-preset="2">🔬 Hardcore Physicist Skeptic</button>
         <button class="preset-btn" data-preset="3">🧠 Bostrom / Virk Posthuman Optimist</button>
+        <button class="whatif-pill" id="btn-lab-whatif">🤖 What if humans build a conscious universe sim in 2045?</button>
       </div>
 
       <div class="prob-hero-grid">
@@ -551,9 +720,18 @@
               Our pure-Rust Radix-2 FFT whitener + 35–350 Hz bandpass detects the historic 2015 binary black-hole merger directly from raw GWOSC strain (~13.7σ, +7.8 ms H1–L1 light-travel lag), then sweeps a repeating echo comb across Δt ∈ [0.15, 0.50] s testing Abedi et al.’s Planck-wall horizon reflection prediction (<strong>0.2925 s</strong>) against 120 off-source time-slides.
             </p>
           </div>
-          <div style="display:flex;gap:6px;align-items:center;">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <span class="tag real">REAL LIGO STRAIN</span>
+            <button class="btn-3d-mini" data-launch-3d="15">🌌 3D Black Hole</button>
             <a class="pill" href="data/gw150914_h1_l1_2khz.csv" download>⬇ CSV</a>
+          </div>
+        </div>
+        <div class="explorer-box">
+          <div class="explorer-head">🎓 Curious Explorer — Do Black Holes Bounce Back Glitched Echoes?</div>
+          <div class="explorer-grid">
+            <div class="explorer-item"><strong>🎮 The Analogy:</strong> Drop a rock down a bottomless well and you hear one splash. Drop it into a tiled pool with a hard wall and you hear <em>repeating echoes</em>. If black-hole edges were hard pixelated walls instead of smooth Einstein horizons, gravitational waves would ping back!</div>
+            <div class="explorer-item try"><strong>🧪 Try This!</strong> First view <strong>100% Pure Real GW150914</strong> (real waves from two black holes smashing together 1.3 billion light-years away!). Then click <strong>“Test R=0.25 Echo Injection”</strong> to see the green spike shoot up right on the red dashed prediction line!</div>
+            <div class="explorer-item bottom"><strong>✅ Bottom Line:</strong> Our Rust code clearly catches the real 2015 merger (<strong>13.7σ</strong>), but finds <strong>no echoes</strong> above noise—ruling out bright hard-wall reflections (R &lt; 0.15).</div>
           </div>
         </div>
         <div class="controls-grid">
@@ -589,9 +767,18 @@
               A universe running inside a finite periodic 3-torus box cuts off modes larger than the box size, suppressing low-ℓ CMB power. Real Planck PR3 data famously shows a <strong>78% quadrupole deficit</strong> (D₂ = 225.9 vs. 1016.7 μK² ΛCDM). Our Rust engine evaluates exact non-Gaussian χ²<sub>2ℓ+1</sub> cosmic-variance Monte Carlo p-values and fits the compact-box IR cutoff ℓ_c across all 7 acoustic peaks.
             </p>
           </div>
-          <div style="display:flex;gap:6px;align-items:center;">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <span class="tag real">REAL PLANCK PR3</span>
+            <button class="btn-3d-mini" data-launch-3d="19">🌌 3D Causal Diamond</button>
             <a class="pill" href="data/planck_pr3_tt.csv" download>⬇ CSV</a>
+          </div>
+        </div>
+        <div class="explorer-box">
+          <div class="explorer-head">🎓 Curious Explorer — Was the Big Bang Booted Inside a Finite Game Box?</div>
+          <div class="explorer-grid">
+            <div class="explorer-item"><strong>🎮 The Analogy:</strong> A giant bass wave can’t fit inside a tiny shoebox. Similarly, if the universe were a wrap-around game map (like Pac-Man in 3D), the very largest cosmic ripples in the Big Bang’s baby photo (the CMB) would be mysteriously missing!</div>
+            <div class="explorer-item try"><strong>🧪 Try This!</strong> Look at the <strong>gold dot on the far left of the right plot</strong>—in real ESA satellite data, the biggest ripple (ℓ=2) really IS <strong>78% lower</strong> than standard infinite-space theory! Drag the <strong>ℓ_c slider</strong> to bend the gold dashed box curve right through it.</div>
+            <div class="explorer-item bottom"><strong>✅ Bottom Line:</strong> Genuinely intriguing (~4.2% chance by pure luck in an infinite universe), though cosmic variance means we can’t call it proof yet—any box must be at least ~31 billion parsecs wide.</div>
           </div>
         </div>
         <div class="controls-grid">
@@ -623,8 +810,17 @@
           </div>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <span class="tag real">4π REAL FULL SKY</span>
+            <button class="btn-3d-mini" data-launch-3d="12">🌌 3D Lattice Test</button>
             <a class="pill" href="data/auger_2022_uhecr.csv" download>⬇ Auger</a>
             <a class="pill" href="data/ta_2014_uhecr.csv" download>⬇ TA North</a>
+          </div>
+        </div>
+        <div class="explorer-box">
+          <div class="explorer-head">🎓 Curious Explorer — Can Giant Space Bullets Reveal Invisible 3D Pixels?</div>
+          <div class="explorer-grid">
+            <div class="explorer-item"><strong>🎮 The Analogy:</strong> Walk diagonally across Minecraft blocks and your path zig-zags along the grid. Physicists (Beane et al.) realized that ultra-high-energy cosmic rays—subatomic particles packing the punch of a fastball—would subtly line up with X/Y/Z axes if space were a Minecraft voxel grid!</div>
+            <div class="explorer-item try"><strong>🧪 Try This!</strong> Slide <strong>Min Energy E_min</strong> up to <strong>70 EeV</strong> to filter for only the most extreme cosmic rays ever recorded across Argentina (cyan) + Utah (magenta), or upload your own CSV!</div>
+            <div class="explorer-item bottom"><strong>✅ Bottom Line:</strong> Across <strong>99.3% of the entire sky</strong> and 64 rotated cube orientations, all bars sit way below the red 5σ discovery line—if space has pixels, they’re smaller than <strong>2.2 × 10⁻²⁷ meters</strong>!</div>
           </div>
         </div>
         <div class="controls-grid">
@@ -668,9 +864,18 @@
               Runs 5 NIST SP 800-22 &amp; algorithmic-complexity tests (Monobit, Runs, 16,384-pt Radix-2 FFT Spectral, Lag 1–32 Autocorrelation, and LZ78 Kolmogorov Incompressibility) on real NIST Beacon v2 hardware/quantum entropy — plus a one-click live fetch from <code>beacon.nist.gov</code> and a flawed 16-bit PRNG control to verify instant &gt;10σ glitch detection.
             </p>
           </div>
-          <div style="display:flex;gap:6px;align-items:center;">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <span class="tag real">REAL NIST BEACON</span>
+            <button class="btn-3d-mini" data-launch-3d="8">🌌 3D Codecs &amp; AI</button>
             <a class="pill" href="data/nist_beacon_real.txt" download>⬇ Pulses</a>
+          </div>
+        </div>
+        <div class="explorer-box">
+          <div class="explorer-head">🎓 Curious Explorer — Is Nature’s Dice Roll Actually a Hackable Computer Formula?</div>
+          <div class="explorer-grid">
+            <div class="explorer-item"><strong>🎮 The Analogy:</strong> Video games fake randomness using math shortcuts (PRNGs) that secretly repeat or compress like a ZIP file. If the universe’s quantum dice were running on a cheap PRNG, our FFT + LZ78 scanner would spot hidden rhythms immediately!</div>
+            <div class="explorer-item try"><strong>🧪 Try This!</strong> Click <strong>“🐛 Test Flawed 16-Bit PRNG Glitch Control”</strong> to watch the red alarms light up (&gt;10σ!). Then click <strong>“⚡ Fetch Live Pulse from beacon.nist.gov”</strong> to pull brand-new randomness generated seconds ago!</div>
+            <div class="explorer-item bottom"><strong>✅ Bottom Line:</strong> Real NIST hardware/quantum pulses pass all 5 randomness &amp; compression tests cleanly—meaning if we are simulated, the engine uses cryptographically strong (or true hardware) randomness!</div>
           </div>
         </div>
         <div class="btn-row">
@@ -699,9 +904,18 @@
               Ingests all <strong>295 real Keck (Hawaii, North) + VLT (Chile, South) quasar absorption systems</strong> from z = 0.22 to z = 4.18. Solves exact Weighted Least Squares cosmic-time drift and the 4×4 3D dipole normal equations in pure Rust — reproducing the famous ~3.8σ Keck/VLT hemisphere dipole toward (RA ≈ 259°, Dec ≈ −66°)!
             </p>
           </div>
-          <div style="display:flex;gap:6px;align-items:center;">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <span class="tag real">295 REAL QUASARS</span>
+            <button class="btn-3d-mini" data-launch-3d="16">🌌 3D Relativity CRDT</button>
             <a class="pill" href="data/king_webb_2012_alpha.csv" download>⬇ CSV</a>
+          </div>
+        </div>
+        <div class="explorer-box">
+          <div class="explorer-head">🎓 Curious Explorer — Did the Universe’s Developers Ever Patch Physics Setting 1/137?</div>
+          <div class="explorer-grid">
+            <div class="explorer-item"><strong>🎮 The Analogy:</strong> Every game has global config constants (like gravity or electric force). Light from distant quasars took up to <strong>12 billion years</strong> to reach Earth—so reading their atomic barcodes is like inspecting the universe’s ancient patch notes!</div>
+            <div class="explorer-item try"><strong>🧪 Try This!</strong> Look at the right plot: Hawaii’s Keck telescope (cyan, Northern sky) leans negative while Chile’s VLT (gold, Southern sky) leans positive—creating a real <strong>3.83σ “sky gradient”</strong> that astrophysicists still fiercely debate (new physics vs. telescope wavelength calibration)!</div>
+            <div class="explorer-item bottom"><strong>✅ Bottom Line:</strong> Over 12 billion years, α changed by less than 1 part in 100,000—rock-solid physics, with one spicy unsolved telescope-dipole mystery still being tested by newer ESPRESSO spectrographs.</div>
           </div>
         </div>
         <div class="controls-grid">
@@ -735,9 +949,18 @@
               Maps <strong>10,000 real all-sky 3D galaxies</strong> onto a 32×32×32 voxel volume using Cloud-In-Cell mass assignment and computes a <strong>true 3D pure-Rust Radix-2 FFT</strong> inside your browser. Compares axis-aligned Fourier power P_axis(k) vs. diagonal power P_diag(k) against RA-scrambled 3D nulls to hunt for gigaparsec spatial chunking / octree harmonics!
             </p>
           </div>
-          <div style="display:flex;gap:6px;align-items:center;">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <span class="tag real">10,000 REAL GALAXIES</span>
+            <button class="btn-3d-mini" data-launch-3d="17">🌌 3D Dark Shadow Shards</button>
             <a class="pill" href="data/twomrs_2012_3d_galaxies.csv" download>⬇ CSV</a>
+          </div>
+        </div>
+        <div class="explorer-box">
+          <div class="explorer-head">🎓 Curious Explorer — Are 10,000 Real Galaxies Arranged in Giant Server Chunks?</div>
+          <div class="explorer-grid">
+            <div class="explorer-item"><strong>🎮 The Analogy:</strong> Open-world games divide maps into repeating square chunks (octrees). If the universe’s cosmic web were tiled into giant mega-chunks, a 3D Fourier scanner (FFT) would find stronger waves along X/Y/Z directions than diagonally!</div>
+            <div class="explorer-item try"><strong>🧪 Try This!</strong> The left box is a real map of <strong>thousands of neighboring galaxies</strong> around our Milky Way (gold dot in the center!). Drag <strong>Box Size L</strong> from 120 to 340 Mpc/h and watch Rust run a live 32,768-voxel 3D FFT in milliseconds!</div>
+            <div class="explorer-item bottom"><strong>✅ Bottom Line:</strong> Real galaxies weave organic filaments and voids with <strong>zero cubic chunking excess</strong>—the cosmic web doesn’t snap to any giant server grid!</div>
           </div>
         </div>
         <div class="controls-grid">
@@ -763,6 +986,24 @@
     </section>
 
     <!-- =======================================================================
+         SECTION 2B: ALL 20 SIMULATION CLUES & INTERACTIVE 3D WORLDS LAUNCHER
+         ======================================================================= -->
+    <section id="sec-20clues" class="section-block">
+      <div class="eyebrow violet">🌀 COMPLETE 20-CLUE SIMULATION ATLAS • LAUNCH ANY 3D WORLD IN ONE TAP</div>
+      <h2>All 20 Simulation Clues, Thought Experiments &amp; 3D Worlds</h2>
+      <p class="lead">
+        Every big clue ever proposed by physicists, computer scientists, and philosophers—from Minecraft-style quantum lazy loading and <em>The Matrix</em> to James Gates’s Adinkra error-correcting codes and 2026 null-cone quantum gravity. Tap any card to warp straight into its interactive 3D simulation!
+      </p>
+      <div class="btn-row" id="clues20-filters">
+        <button class="preset-btn active" data-pillar="all">🌌 All 20 Clues</button>
+        <button class="preset-btn" data-pillar="0">🎮 Pillar I: Game-Engine Metaphors (5)</button>
+        <button class="preset-btn" data-pillar="1">⚙️ Pillar II: Cosmic Runtime Arch (7)</button>
+        <button class="preset-btn" data-pillar="2">🧠 Pillar III: Physicists &amp; Philosophers (8)</button>
+      </div>
+      <div class="clues20-grid" id="clues20-grid"></div>
+    </section>
+
+    <!-- =======================================================================
          SECTION 3: SYNTHETIC 5σ DETECTOR CALIBRATION & 6 PHYSICS WORKBENCHES
          ======================================================================= -->
     <section id="sec-bench" class="section-block">
@@ -771,6 +1012,13 @@
       <p class="lead">
         Toggle between the empirical null baseline and injected 5σ simulation anomalies, or interactively stress-test Bell–CHSH ER=EPR heaps, Hogan Holometer FFTs, Chandrasekaran Type I null-cone causal diamonds, Adinkra/HaPPY holographic QECC, and our 3D lazy-shard engine.
       </p>
+      <div class="explorer-box">
+        <div class="explorer-head">🎓 Curious Explorer — Why Inject Fake Glitches into Our Own Lab?</div>
+        <div class="explorer-grid">
+          <div class="explorer-item"><strong>🎮 The Analogy:</strong> Before you trust a metal detector that stays silent on the beach, you toss a coin on the sand to make sure it actually beeps! Here we inject fake cubic-grid and holographic-blur glitches to prove our Rust math immediately triggers <strong>&gt;9σ red alerts</strong>.</div>
+          <div class="explorer-item try"><strong>🧪 Try This!</strong> Click <strong>“🧊 Inject Cubic-Lattice Anomaly (&gt;9σ)”</strong> or drag the <strong>Angle Bits</strong> slider in Workbench 02 down to <strong>3 bits</strong> to watch quantum entanglement visibly break when reality runs out of decimal precision!</div>
+        </div>
+      </div>
 
       <div class="btn-row">
         <button class="mode-btn active" data-mode="0">🌍 Empirical Null Baseline</button>
@@ -925,7 +1173,7 @@
     </section>
 
     <footer>
-      <strong>Cosmic Runtime v3.0</strong> — Pure-stdlib Rust + WebAssembly + Three.js + 7 Official Open-Science Datasets.<br/>
+      <strong>Cosmic Runtime v4.0</strong> — Pure-stdlib Rust + WebAssembly + Three.js + 7 Official Open-Science Datasets + 20 3D Simulation Clues.<br/>
       Native CLI: <code>cargo run --release --bin crun -- real-all</code> &nbsp;•&nbsp;
       <a href="https://github.com/Ogilthorp3/cosmic-runtime" target="_blank" rel="noopener">github.com/Ogilthorp3/cosmic-runtime</a>
     </footer>
@@ -1921,10 +2169,162 @@
       drawDiamond(rep.null_cone); drawQecc(rep.qecc); drawInfo(rep.infodynamics);
     }
 
+    // =========================================================================
+    // V4.0 CURIOUS EXPLORER MODE, EMBED BRIDGE & ALL 20 3D CLUES CATALOG
+    // =========================================================================
+    const IS_EMBEDDED = new URLSearchParams(location.search).get("embed") === "1";
+    if (IS_EMBEDDED) document.body.classList.add("embedded");
+
+    const CLUES_20 = [
+      { idx: 0, p: 0, title: "Conditional Rendering", src: "Rizwan Virk", hook: "Like Minecraft only drawing chunks in your camera view, quantum particles stay blurry waves until something measures them." },
+      { idx: 1, p: 0, title: "Pixels of Spacetime", src: "Rizwan Virk", hook: "Could space have an ultra-tiny 3D pixel size (Planck length) and a max clock speed of 1 pixel per tick (the speed of light c)?" },
+      { idx: 2, p: 0, title: "Recursive Nested Worlds", src: "Rizwan Virk", hook: "If one civilization runs realistic virtual worlds that later build their own worlds, how deep does the Inception stack go?" },
+      { idx: 3, p: 0, title: "Timelines & Branch Merges", src: "Rizwan Virk", hook: "Parallel quantum realities acting like Git code branches—what happens when two save-files merge back together?" },
+      { idx: 4, p: 0, title: "Players, NPCs & Maya", src: "Virk / Philosophy", hook: "Are all conscious beings running inside the world, or are some like external players logged into avatars behind a veil?" },
+      { idx: 5, p: 1, title: "Infodynamics & Garbage Collector", src: "Vopson / Landauer", hook: "Does the universe compress unused information like a memory garbage collector, venting waste heat whenever bits are erased?" },
+      { idx: 6, p: 1, title: "Entanglement Heap & Horizons", src: "ER=EPR / Holography", hook: "Two entangled particles across the galaxy don’t send faster-than-light texts—they point to the exact same memory address!" },
+      { idx: 7, p: 1, title: "String Theory as Type System", src: "String Theory UV", hook: "Tiny vibrating strings prevent divide-by-zero crashes at point particles, with hidden extra dimensions acting like private fields." },
+      { idx: 8, p: 1, title: "Codecs, Pointers & AI Minds", src: "L0 / L1 / L2 Stack", hook: "Compare human brains acting as live quantum/biological decoders against classical silicon AI running on forced bits." },
+      { idx: 15, p: 1, title: "Black Hole Runtime & Time Dilation", src: "Bekenstein / Hawking", hook: "Cram too much matter into one zone and the universe’s frame rate literally slows down (time dilation) until a black-hole hard limit forms." },
+      { idx: 16, p: 1, title: "Relativity as a CRDT", src: "Einstein / Lamport", hook: "There’s no single global clock in the cosmos—Einstein’s light cones sync events like a multiplayer game’s distributed netcode." },
+      { idx: 17, p: 1, title: "Dark Matter & Dark Energy", src: "Cosmology / Branes", hook: "Could invisible Dark Matter be a parallel “shadow server” sharing our gravity engine, and Dark Energy be idle vacuum pressure?" },
+      { idx: 9, p: 2, title: "The Simulation Trilemma & Cave", src: "Bostrom / Plato", hook: "Play with Nick Bostrom’s famous 3-way puzzle balancing extinction, disinterest, and ancestor simulations next to Plato’s Cave." },
+      { idx: 10, p: 2, title: "Virtual Realism & Desktop UI", src: "Chalmers / Hoffman", hook: "Evolution gave us a simplified “desktop icon” view of reality—like dragging a trash-can icon instead of seeing raw circuits." },
+      { idx: 11, p: 2, title: "Adinkra Error-Correcting Codes", src: "S. James Gates Jr.", hook: "Deep inside supersymmetry physics equations, physicist James Gates found math identical to browser error-correcting codes!" },
+      { idx: 12, p: 2, title: "Cosmic Ray Lattice Test (GZK)", src: "Beane / Davoudi", hook: "The classic falsifiable test: shoot ultra-fast cosmic rays across space and check if they line up with an invisible 3D pixel cube." },
+      { idx: 13, p: 2, title: "It from Bit & Emergent Hypergraph", src: "Wheeler / Wolfram", hook: "What if matter and spacetime aren’t solid stuff at all—just an evolving web of yes/no bits updating by simple rewrite rules?" },
+      { idx: 14, p: 2, title: "Simulacra, Hyperreality & Matrix", src: "Baudrillard / Matrix", hook: "Explore the 4 stages of copies becoming more real than the original—from Plato’s shadows to The Matrix and modern AI feeds." },
+      { idx: 18, p: 2, title: "The Copy / Upload Paradox", src: "Parfit / Moravec", hook: "If you scan your brain and boot a perfect digital twin on a server, did YOU teleport in—or did you just clone a copy?" },
+      { idx: 19, p: 2, title: "Null-Cone Causal Diamonds", src: "Chandrasekaran (2026)", hook: "Frontier 2026 quantum gravity: light-cone diamonds automatically cap memory to finite bits and glue wormholes via entanglement." },
+    ];
+    const PILLAR_INFO = [
+      { name: "Pillar I • Game Metaphors", color: "#fbbf24" },
+      { name: "Pillar II • Cosmic Runtime", color: "#38bdf8" },
+      { name: "Pillar III • Thinkers & Tests", color: "#34d399" },
+    ];
+
+    function launch3D(idx) {
+      if (IS_EMBEDDED && window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "openScene", idx }, "*");
+      } else {
+        location.href = `index.html#module-${String(idx + 1).padStart(2, "0")}`;
+      }
+    }
+
+    function render20Clues(pillarFilter = "all") {
+      const grid = document.getElementById("clues20-grid");
+      if (!grid) return;
+      const items = pillarFilter === "all" ? CLUES_20 : CLUES_20.filter(c => String(c.p) === String(pillarFilter));
+      grid.innerHTML = items.map(c => {
+        const pi = PILLAR_INFO[c.p];
+        const num = String(c.idx + 1).padStart(2, "0");
+        return `<div class="clue20-card" style="--c-accent:${pi.color}">
+          <div>
+            <div class="clue20-top">
+              <span class="clue20-num">CLUE #${num}</span>
+              <span class="clue20-pillar">${pi.name}</span>
+            </div>
+            <div class="clue20-title">${c.title}</div>
+            <p class="clue20-hook">${c.hook}</p>
+          </div>
+          <div class="clue20-foot">
+            <span class="clue20-src">${c.src}</span>
+            <button class="btn-3d-mini" data-launch-3d="${c.idx}">🌌 Launch 3D →</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    const MODE_STORAGE_KEY = "cosmic_runtime_lab_mode_v4";
+    function setPhysicistMode(isPhysicist) {
+      document.body.classList.toggle("physicist-mode", isPhysicist);
+      const label = isPhysicist ? "🔬 Physicist Mode: ON" : "🎓 Curious Explorer: ON";
+      for (const id of ["btn-mode-toggle", "btn-mode-toggle-embed"]) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = label;
+      }
+      try { localStorage.setItem(MODE_STORAGE_KEY, isPhysicist ? "physicist" : "explorer"); } catch (_) {}
+    }
+
+    // Listen for parent index.html scroll commands
+    window.addEventListener("message", (ev) => {
+      if (!ev.data || typeof ev.data !== "object") return;
+      if (ev.data.type === "scrollTo" && typeof ev.data.anchor === "string") {
+        const target = document.getElementById(ev.data.anchor);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+
     function wireControls() {
-      // Section 1 Presets & Sliders
+      // Curious Explorer <-> Physicist Mode Toggle
+      let savedPhys = false;
+      try { savedPhys = localStorage.getItem(MODE_STORAGE_KEY) === "physicist"; } catch (_) {}
+      setPhysicistMode(savedPhys);
+      for (const id of ["btn-mode-toggle", "btn-mode-toggle-embed"]) {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("click", () => setPhysicistMode(!document.body.classList.contains("physicist-mode")));
+      }
+
+      // Render All 20 Clues Grid + Filter + Global 3D Launch Buttons
+      render20Clues("all");
+      const filterRow = document.getElementById("clues20-filters");
+      if (filterRow) {
+        filterRow.addEventListener("click", (e) => {
+          const btn = e.target.closest("button[data-pillar]");
+          if (!btn) return;
+          filterRow.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          render20Clues(btn.dataset.pillar);
+        });
+      }
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-launch-3d]");
+        if (!btn) return;
+        const idx = Number(btn.getAttribute("data-launch-3d"));
+        if (Number.isInteger(idx)) launch3D(idx);
+      });
+
+      // Section 1 Presets, 2045 What-If Toggle & Sliders
+      const whatIfBtn = document.getElementById("btn-lab-whatif");
+      let labWhatIfOn = false;
+      function setLabWhatIf(on) {
+        labWhatIfOn = on;
+        if (whatIfBtn) {
+          whatIfBtn.classList.toggle("active", on);
+          whatIfBtn.textContent = on
+            ? "↩ Back to Today’s Real-Data Baseline"
+            : "🤖 What if humans build a conscious universe sim in 2045?";
+        }
+      }
+      if (whatIfBtn) {
+        whatIfBtn.addEventListener("click", () => {
+          document.querySelectorAll(".preset-btn[data-preset]").forEach(b => b.classList.remove("active"));
+          if (!labWhatIfOn) {
+            setLabWhatIf(true);
+            document.getElementById("p-fpost").value = 35;
+            document.getElementById("p-fint").value = 28;
+            document.getElementById("p-nsim").value = 2.4;
+            document.getElementById("p-lazy").value = 78;
+            document.getElementById("p-stealth").value = 62;
+            document.getElementById("p-kipping").checked = false;
+          } else {
+            setLabWhatIf(false);
+            const p = PRESETS[0];
+            document.querySelector('.preset-btn[data-preset="0"]').classList.add("active");
+            document.getElementById("p-fpost").value = p.fpost;
+            document.getElementById("p-fint").value = p.fint;
+            document.getElementById("p-nsim").value = p.nsim;
+            document.getElementById("p-lazy").value = p.lazy;
+            document.getElementById("p-stealth").value = p.stealth;
+            document.getElementById("p-kipping").checked = p.kipping;
+          }
+          runProbabilityEngine();
+        });
+      }
+
       document.querySelectorAll(".preset-btn[data-preset]").forEach(btn => {
         btn.addEventListener("click", () => {
+          setLabWhatIf(false);
           document.querySelectorAll(".preset-btn[data-preset]").forEach(b => b.classList.remove("active"));
           btn.classList.add("active");
           const p = PRESETS[Number(btn.dataset.preset)];
@@ -2080,7 +2480,10 @@
 
     async function boot() {
       wireControls();
-      const badge = document.getElementById("wasm-status");
+      const badges = [
+        document.getElementById("wasm-status"),
+        document.getElementById("embed-wasm-status"),
+      ].filter(Boolean);
       try {
         const resp = await fetch("wasm/cosmic_wasm.wasm");
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
@@ -2088,13 +2491,21 @@
         const kb = (buf.byteLength / 1024).toFixed(0);
         const inst = await WebAssembly.instantiate(buf, {});
         wasm = inst.instance;
-        badge.className = "pill status-ok";
-        badge.innerHTML = `<span class="dot"></span>RUST WASM v3 LIVE (${kb} KB)`;
+        badges.forEach((b) => {
+          b.className = "pill status-ok";
+          b.innerHTML = `<span class="dot"></span>RUST WASM v4 LIVE (${kb} KB)`;
+        });
         runAllReal();
         renderDetectorSuite();
+        if (location.hash && location.hash.length > 1) {
+          const t = document.getElementById(location.hash.slice(1));
+          if (t) setTimeout(() => t.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+        }
       } catch (err) {
-        badge.className = "pill status-err";
-        badge.textContent = `WASM error: ${err.message}`;
+        badges.forEach((b) => {
+          b.className = "pill status-err";
+          b.textContent = `WASM error: ${err.message}`;
+        });
       }
     }
 

@@ -1,9 +1,12 @@
-# Cosmic Runtime v3.0 — 3D Simulation Atlas & 7-Dataset Real-Science Rust/WASM Proof Lab
+# Cosmic Runtime v4.0 — Unified Simulation Investigation Hub (20 3D Clues + 7-Dataset Real-Science Rust/WASM Lab)
 
-A zero-dependency Rust + WebAssembly + Three.js monorepo connecting:
+A zero-dependency Rust + WebAssembly + Three.js monorepo built for **both curious teenagers and theoretical physicists** to investigate the Simulation Hypothesis directly:
 
-1. **[Live 20-Module AAA 3D Atlas](https://ogilthorp3.github.io/cosmic-runtime/)** (`docs/index.html`) — Touch-optimized Three.js 3D explorer for iPad Safari & desktop with 20 interactive modules, 10 custom GLSL shaders, multi-pass HDR bloom, procedural Web Audio synth, wormholes, Documentary Autopilot, and Global Runtime Profiler.
-2. **[Live 7-Dataset Real-Science Rust WASM Proof Lab](https://ogilthorp3.github.io/cosmic-runtime/lab.html)** (`docs/lab.html` + `docs/wasm/cosmic_wasm.wasm`) — Runs compiled **pure-Rust `cosmic-core v3.0` directly inside your browser** (zero backend server) across **7 genuine, primary-source open astrophysics & quantum datasets** + a **100,000-World Hierarchical Monte Carlo $P(\text{Simulation})$ Engine**.
+1. **[Unified Simulation Investigation Hub](https://ogilthorp3.github.io/cosmic-runtime/)** (`docs/index.html`) — Single seamless web app combining:
+   - **Live Rust WASM Reality Scoreboard** right on the homepage with an interactive *"🤖 What if humans build a conscious universe sim in 2045?"* toggle.
+   - **6 Gamified "Simulation Detective Missions"** (`localStorage`-persisted progress) pairing plain-English hooks with 3D clues and real scientific datasets.
+   - **20 Interactive 3D Modules** (Three.js, 10 custom GLSL shaders, HDR bloom, Web Audio synth, wormholes, Documentary Autopilot, and Global Runtime Profiler) plus an **in-page Real-Data Rust WASM Lab Drawer** (`lab.html?embed=1`) that pauses WebGL cleanly for 60 FPS on iPad Safari.
+2. **[Standalone 7-Dataset Real-Science Rust WASM Proof Lab](https://ogilthorp3.github.io/cosmic-runtime/lab.html)** (`docs/lab.html` + `docs/wasm/cosmic_wasm.wasm`) — Runs compiled **pure-Rust `cosmic-core` directly inside your browser** (zero backend server) across **7 genuine, primary-source open astrophysics & quantum datasets**, a **100,000-World Hierarchical Monte Carlo $P(\text{Simulation})$ Engine**, an interactive **Curious Explorer (Plain English) / Physicist Mode** toggle, and a **20-Clue 3D World Launcher**.
 3. **Native High-Speed Rust CLI (`crun`)** — Compiles offline with zero external crate dependencies; analyzes all 7 real datasets + 100,000 Monte Carlo worlds in ~70 ms natively.
 
 ---
