@@ -107,8 +107,11 @@ pub struct SandboxEngine {
     pub rays: Vec<CosmicRay>,
     pub epr_pairs: Vec<EprPair>,
     pub orbs: Vec<EnergyOrb>,
+    pub boss_name: String,
+    pub boss_ticks_left: u16,
+    pub bosses_cleared: u8,
     pub last_event: String,
-    pub last_sfx: &'static str, // "none"|"gc"|"bh"|"ray"|"epr"|"orb"|"era"|"breach"|"melt"
+    pub last_sfx: &'static str, // "none"|"gc"|"bh"|"ray"|"epr"|"orb"|"era"|"breach"|"melt"|"boss"
 }
 
 impl SandboxEngine {
@@ -143,6 +146,9 @@ impl SandboxEngine {
             rays: Vec::new(),
             epr_pairs: Vec::new(),
             orbs: Vec::new(),
+            boss_name: String::new(),
+            boss_ticks_left: 0,
+            bosses_cleared: 0,
             last_event: if mode == 0 {
                 "ERA 1: STARLIGHT — Keep Server Heat <100% & Human Suspicion <5.0σ!".to_string()
             } else {
@@ -426,6 +432,54 @@ impl SandboxEngine {
                 self.fire_cosmic_rays(rx, ry, 4);
                 self.last_sfx = "none";
             }
+            // V6.0 PLAYABLE BOSS WAVES!
+            match self.tick {
+                620 => {
+                    self.boss_name = "🌊 BOSS 1: LIGO 3-MERGER ECHO STACK".to_string();
+                    self.boss_ticks_left = 220;
+                    self.last_event = "🚨 BOSS WAVE: Humans stacked 3 LIGO black holes! Survive 10s for +1,000 pts!".to_string();
+                    self.last_sfx = "era";
+                }
+                1040 => {
+                    self.boss_name = "⚡ BOSS 2: FERMI GRB 090510 GAMMA STORM".to_string();
+                    self.boss_ticks_left = 240;
+                    self.last_event = "🚨 BOSS WAVE: 7.3-Billion-LY Gamma-Ray Burst! Keep Grid >= 10 bit for +1,500 pts!".to_string();
+                    self.last_sfx = "era";
+                }
+                1960 => {
+                    self.boss_name = "🤖 BOSS 3: 39m ELT + SINGULARITY AI AUDIT".to_string();
+                    self.boss_ticks_left = 280;
+                    self.last_event = "🚨 FINAL BOSS: Simultaneous Heat + Grid + Quantum RNG Audit! Survive for +2,500 pts!".to_string();
+                    self.last_sfx = "era";
+                }
+                _ => {}
+            }
+            if self.boss_ticks_left > 0 {
+                self.boss_ticks_left -= 1;
+                if self.boss_ticks_left.is_multiple_of(22) {
+                    let rx = if self.rng.next_f64() < 0.5 { 0.04 } else { 0.96 };
+                    let ry = 0.12 + 0.76 * self.rng.next_f64();
+                    self.fire_cosmic_rays(rx, ry, 6);
+                    self.last_sfx = "none";
+                }
+                self.server_heat_pct = (self.server_heat_pct + 0.06).min(100.0);
+                if self.grid_bits < 10 {
+                    self.suspicion_sigma = (self.suspicion_sigma + 0.015).min(6.0);
+                }
+                if self.boss_ticks_left == 0 {
+                    self.bosses_cleared = self.bosses_cleared.saturating_add(1);
+                    let bonus = 500 + 500 * self.bosses_cleared as u32;
+                    self.score = self.score.saturating_add(bonus);
+                    self.server_heat_pct = (self.server_heat_pct - 18.0).max(5.0);
+                    self.suspicion_sigma = (self.suspicion_sigma - 0.8).max(0.0);
+                    self.last_event = format!(
+                        "🏆 BOSS CLEARED ({})! +{} pts, -18% Heat & -0.8σ Suspicion!",
+                        self.boss_name, bonus
+                    );
+                    self.boss_name.clear();
+                    self.last_sfx = "orb";
+                }
+            }
         }
 
         // Decay orbs
@@ -648,6 +702,9 @@ impl SandboxEngine {
         s.push_str(&format!("\"gc_cooldown\":{},", self.gc_cooldown));
         s.push_str(&format!("\"gc_wave_radius\":{},", json_f64(self.gc_wave_radius)));
         s.push_str(&format!("\"gc_reclaimed_total\":{},", self.gc_reclaimed_total));
+        s.push_str(&format!("\"boss_name\":{},", json_str(&self.boss_name)));
+        s.push_str(&format!("\"boss_ticks_left\":{},", self.boss_ticks_left));
+        s.push_str(&format!("\"bosses_cleared\":{},", self.bosses_cleared));
         s.push_str(&format!("\"last_event\":{},", json_str(&self.last_event)));
         s.push_str(&format!("\"last_sfx\":{},", json_str(self.last_sfx)));
         s.push_str(&format!("\"grid_n\":{},", GRID_N));

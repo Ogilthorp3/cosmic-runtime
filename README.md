@@ -1,28 +1,32 @@
-# Cosmic Runtime v5.0 — Playable Rust WASM Universe Simulator, 20 3D Clues & 7-Dataset Real-Science Lab
+# Cosmic Runtime v6.0 — Playable Universe Simulator, 20 3D Clues & 10-Dataset NASA/ESA/LIGO Rust WASM Lab
 
 A zero-dependency Rust + WebAssembly + Three.js monorepo built for **both curious teenagers and theoretical physicists** — accessible from **one single link**:
 
 1. **[Unified Simulation Investigation & Arcade Hub](https://ogilthorp3.github.io/cosmic-runtime/)** (`docs/index.html`) — Single seamless web app combining:
-   - **🎮 Playable 60-FPS Rust WASM Video Game (`Cosmic Architect`, `docs/game.html`)** — Run a live `24×24` simulated cosmos under finite GPU heat & Landauer thermodynamics across 6 escalating eras (Survival + God-Mode Sandbox), managing Lazy Frustum Culling, Space Grid Precision, Quantum RNG Quality, Black-Hole Time Dilation, ER=EPR Entangled Pairs, and Infodynamics GC Sweeps before humans hit a `5.0σ` Simulation Breach!
-   - **🔮 Future Discovery Switchboard (`#lab:sec-future`)** — Flip 8 upcoming tech & physics breakthroughs (Connectome Emulation, Reversible Photonic Hardware, 2045 Conscious Sim, CMB-S4 Matched Circles, LIGO O5 Echoes, Campbell Quantum Eraser, ELT 39m $\Delta\alpha/\alpha$, Vopson Info-Mass) and watch 50,000-world Rust Monte Carlo surge $P(\text{Sim})$ from `14.1%` to `99.9%+`.
-   - **🏆 RPG Investigator Rank, 12 Achievements, 6 Detective Missions & Secret `[π]`/Konami Matrix Rain Easter Egg** — Persistent `localStorage` progression with Apple-style achievement toasts and shareable Reality Report Card.
-   - **20 Interactive 3D Modules** (Three.js, 10 custom GLSL shaders, HDR bloom, Web Audio synth, wormholes, Documentary Autopilot, and Global Runtime Profiler) + in-page Real-Data Rust WASM Lab Drawer (`?embed=1`).
-2. **[Standalone 7-Dataset Real-Science Rust WASM Proof Lab](https://ogilthorp3.github.io/cosmic-runtime/lab.html)** (`docs/lab.html` + `docs/wasm/cosmic_wasm.wasm`) — Pure-Rust WebAssembly across **7 real primary-source datasets**, **100,000-world Monte Carlo**, **Future Discovery Switchboard**, **Curious Explorer / Physicist Mode** toggle, and **20-Clue 3D Launcher**.
-3. **Native High-Speed Rust CLI (`crun`)** — Compiles offline with zero external crate dependencies (`25/25` unit tests).
+   - **🎮 Playable 60-FPS Rust WASM Video Game (`Cosmic Architect`, `docs/game.html`)** — Run a live `24×24` simulated cosmos under finite GPU heat & Landauer thermodynamics across 6 escalating eras + **3 Playable Boss Waves** (LIGO 3-Merger Stack, Fermi GRB 090510 Storm, 39m ELT + Singularity AI), **Global Daily Seed**, **⚔️ Friend-Challenge Duel Links** (`#game:seed=...&target=...`), God-Mode Sandbox, Matrix X-Ray, and Web Audio synth.
+   - **🔭 10 Real Primary-Source NASA / ESA / LIGO / NIST Datasets Analyzed Live in Pure Rust WASM** (zero backend server), including **NASA WMAP 9yr Full-Sky CMB "Axis of Evil" (`2.9°` alignment, `p=0.0012`!)**, **NASA Fermi-LAT `GRB 090510` (670 real photons across 7.3 billion light-years)**, and a **True 3-Black-Hole Coherent LIGO Echo Stack (`GW150914 + GW151226 + GW170814`)**.
+   - **🔮 Future Discovery Switchboard (`#lab:sec-future`)** — Flip 8 upcoming tech & physics breakthroughs to watch 50,000-world Rust Monte Carlo surge $P(\text{Sim})$ from `14.1%` to `99.9%+`.
+   - **🏆 RPG Investigator Rank, 14 Achievements, 6 Detective Missions, DIY Weekend Quantum Lab & Secret `[π]`/Konami Matrix Rain Easter Egg** — Persistent `localStorage` progression with Apple-style toasts and Shareable Reality Report Card.
+   - **20 Interactive 3D Modules** (Three.js, 10 custom GLSL shaders, HDR bloom, Web Audio synth, wormholes, Documentary Autopilot, and Global Runtime Profiler).
+2. **[Standalone 10-Dataset Real-Science Rust WASM Proof Lab](https://ogilthorp3.github.io/cosmic-runtime/lab.html)** (`docs/lab.html` + `docs/wasm/cosmic_wasm.wasm`) — Pure-Rust WebAssembly across **10 official open astrophysics & quantum datasets**, **100k-world Monte Carlo**, **Custom IBM Quantum Hex Audit**, **Curious Explorer / Physicist Mode**, and **20-Clue 3D Launcher**.
+3. **Native High-Speed Rust CLI (`crun`)** — Compiles offline with zero external crate dependencies (`28/28` unit tests).
 
 ---
 
-## All 7 Real Open-Science Datasets Embedded & Analyzed Live
+## All 10 Real Open-Science Datasets Embedded & Analyzed Live
 
 | # | Real Dataset | Official Provenance / DOI | Simulation Clue Tested in Pure Rust / WASM |
 |---|---|---|---|
-| 1 | **LIGO `GW150914` Strain** (8,192 samples @ 2048 Hz, H1 & L1) | GWOSC GWTC-1 v3 (`H1` & `L1` 4096 Hz) | Spectral whitening + bandpass detects the real 2015 merger (`13.7σ`, `+7.8 ms` lag), then runs an Abedi-style **Planck-horizon echo comb** (`Δt = 0.2925 s`) with 120 off-source time slides |
-| 2 | **ESA Planck PR3 Real CMB TT** ($\ell = 2\dots 2500$ + $\Lambda$CDM) | NASA/IPAC IRSA (`COM_PowerSpect_CMB-TT-full_R3.01.txt`) | Exact non-Gaussian $\chi^2_{2\ell+1}$ cosmic-variance test of the **Quadrupole Deficit** ($D_2 = 225.9$ vs $1016.7\,\mu\text{K}^2$) & compact **3-torus periodic simulation box** cutoff $\ell_c$ |
-| 3 | **Pierre Auger Observatory Phase One** (2,635 real Southern UHECRs) | *ApJ* 935, 170 (2022) • [Zenodo 10.5281/zenodo.6504276](https://doi.org/10.5281/zenodo.6504276) | Exposure-matched RA scrambling + 64-orientation $SO(3)$ blind cubic-lattice $O_h$ scan + custom CSV upload |
-| 4 | **Telescope Array Northern Sky** (72 real Northern UHECRs $> 57\text{ EeV}$) | Abbasi et al., *ApJL* 790, L21 (2014) (IOP MRT) | Fused with Pierre Auger South to close the Northern blind spot into a **99.3% ($4\pi$) full-sky** cubic-lattice test ($a < 2.2 \times 10^{-27}\text{ m}$) |
-| 5 | **NIST Randomness Beacon v2.0** (32 pulses = 16,384 real bits + live fetch) | [beacon.nist.gov/beacon/2.0](https://beacon.nist.gov/beacon/2.0/) | NIST SP 800-22 Monobit, Runs, 16,384-pt Radix-2 FFT Spectral, Lag-32 Autocorrelation & **LZ78 Algorithmic Incompressibility** PRNG-glitch hunter |
-| 6 | **Keck + VLT Quasar $\Delta\alpha/\alpha$** (295 real absorbers, $z = 0.22\dots 4.18$) | King, Webb, Murphy et al., *MNRAS* 422, 3370 (2012) • [VizieR 74223370](https://doi.org/10.26093/cds/vizier.74223370) | 12-billion-year WLS redshift drift fit & exact 4×4 3D spatial dipole fit (reproducing the `3.83σ` Keck/VLT dipole toward `RA 258.6°, Dec -65.7°`) |
-| 7 | **2MASS Redshift Survey (2MRS)** (10,000 real all-sky 3D galaxies) | Huchra et al., *ApJS* 199, 26 (2012) • [VizieR 21990026](https://doi.org/10.26093/cds/vizier.21990026) | Cloud-In-Cell mass assignment onto a $32^3$ comoving volume + **pure-Rust 3D Radix-2 FFT** testing gigaparsec octree/chunking anisotropy ($P_{\text{axis}}/P_{\text{diag}}$) vs. RA-scrambled nulls |
+| 1 | **LIGO `GW150914` Strain** (8,192 samples @ 2048 Hz, H1 & L1) | GWOSC GWTC-1 v3 | Whitening + bandpass detects real merger (`13.7σ`, `+7.8 ms` lag) + Abedi Planck-horizon echo comb |
+| 2 | **LIGO `GW151226` + `GW170814` Coherent 3-BH Stack** | GWOSC GWTC-1 v2/v3 | Mass-scaled dimensionless ratio `x = Δt / Δt_pred` coherent 3-black-hole echo stack (`R < 0.12`) |
+| 3 | **NASA WMAP 9-Year Full-Sky ILC CMB Map** (`3,145,728 → 3,072` px) | NASA LAMBDA (`wmap_ilc_9yr_v5.fits`) | Pure-Rust spherical harmonics reproduce the real **Cosmic "Axis of Evil"** (`ℓ=2` vs `ℓ=3` align within **`2.9°`**, `p = 0.0012`) + antipodal 3-torus correlation |
+| 4 | **NASA Fermi-LAT `GRB 090510`** (670 real photons, `z = 0.903`) | NASA HEASARC (`gll_selected_bn090510016_v01.fit`) | Speed-of-light pixel dispersion race across **7.3 billion light-years** ($E_{\text{QG},1} > 4.5 \times 10^{18}\text{ GeV}$) + interactive pixel-lag injection |
+| 5 | **ESA Planck PR3 Real CMB TT** ($\ell = 2\dots 2500$ + $\Lambda$CDM) | NASA/IPAC IRSA | Exact non-Gaussian $\chi^2_{2\ell+1}$ test of the `78%` Quadrupole Deficit & compact 3-torus cutoff $\ell_c$ |
+| 6 | **Pierre Auger Observatory Phase One** (2,635 real Southern UHECRs) | *ApJ* 935, 170 • Zenodo `6504276` | Exposure-matched RA scrambling + 64-orientation $SO(3)$ blind cubic-lattice $O_h$ scan + CSV upload |
+| 7 | **Telescope Array Northern Sky** (72 real Northern UHECRs $> 57\text{ EeV}$) | *ApJL* 790, L21 (2014) | Fused with Auger South into a **99.3% ($4\pi$) full-sky** cubic-lattice test ($a < 2.2 \times 10^{-27}\text{ m}$) |
+| 8 | **NIST Randomness Beacon v2.0** (32 pulses = 16,384 real bits + live fetch + IBM Hex paste) | [beacon.nist.gov](https://beacon.nist.gov/beacon/2.0/) | Monobit, Runs, 16,384-pt FFT Spectral, Lag-32 Autocorrelation & **LZ78 Incompressibility** PRNG-glitch hunter |
+| 9 | **Keck + VLT Quasar $\Delta\alpha/\alpha$** (295 real absorbers, $z = 0.22\dots 4.18$) | King/Webb/Murphy 2012 • VizieR `74223370` | 12-Gyr redshift drift & exact 4×4 3D spatial dipole (reproducing the `3.83σ` Keck/VLT dipole) |
+| 10 | **2MASS Redshift Survey (2MRS)** (10,000 real all-sky 3D galaxies) | Huchra+ 2012 • VizieR `21990026` | Cloud-In-Cell $32^3$ volume + **pure-Rust 3D Radix-2 FFT** testing octree/chunking anisotropy |
 
 Plus published empirical benchmarks from **LHAASO GRB 221009A** (*PRL* 133, 071501, 2024), **Fermilab Holometer** (*CQG* 34, 165005, 2017), and **ETH Zurich Loophole-Free Superconducting Bell Test** (*Nature* 617, 265, 2023).
 

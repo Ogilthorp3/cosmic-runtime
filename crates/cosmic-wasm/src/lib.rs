@@ -9,13 +9,16 @@ use std::sync::Mutex;
 use cosmic_core::experiments::alpha_drift::run_alpha_drift_test;
 use cosmic_core::experiments::bayesian::{run_full_proof_suite, SimulationMode};
 use cosmic_core::experiments::bell_chsh::run_bell_chsh_test;
+use cosmic_core::experiments::cmb_axis_evil::run_cmb_axis_evil_test;
 use cosmic_core::experiments::cosmic_web_fft::run_cosmic_web_fft_test;
+use cosmic_core::experiments::fermi_grb::run_fermi_grb_test;
 use cosmic_core::experiments::fullsky_uhecr::run_fullsky_uhecr_test;
 use cosmic_core::experiments::future_breakthroughs::run_future_breakthroughs;
 use cosmic_core::experiments::gzk_lattice::run_gzk_lattice_test;
 use cosmic_core::experiments::holometer::run_holometer_test;
 use cosmic_core::experiments::infodynamics::run_infodynamics_test;
 use cosmic_core::experiments::ligo_echoes::run_ligo_echo_test;
+use cosmic_core::experiments::ligo_stack::run_ligo_stack_test;
 use cosmic_core::experiments::planck_cmb::run_planck_cmb_test;
 use cosmic_core::experiments::qecc_adinkra::run_qecc_adinkra_test;
 use cosmic_core::experiments::quantum_rng::run_quantum_rng_test;
@@ -279,3 +282,22 @@ pub extern "C" fn sandbox_action(action: u32, x: f64, y: f64) -> u64 {
     };
     leak_json(out)
 }
+
+/// 12. Real NASA Fermi-LAT GRB 090510 Speed-of-Light / Lorentz-Invariance Dispersion Test.
+#[no_mangle]
+pub extern "C" fn run_fermi_grb(inject_liv_xi: f64, seed: u32) -> u64 {
+    leak_json(run_fermi_grb_test(inject_liv_xi, seed as u64).to_json())
+}
+
+/// 13. Real NASA WMAP 9-Year Full-Sky ILC CMB "Axis of Evil" & Antipodal Topology Scan.
+#[no_mangle]
+pub extern "C" fn run_cmb_axis_evil(seed: u32) -> u64 {
+    leak_json(run_cmb_axis_evil_test(seed as u64).to_json())
+}
+
+/// 14. Real 3-Black-Hole Coherent LIGO GWTC-1 Echo Stack (GW150914 + GW151226 + GW170814).
+#[no_mangle]
+pub extern "C" fn run_ligo_stack(inject_reflectivity: f64) -> u64 {
+    leak_json(run_ligo_stack_test(inject_reflectivity).to_json())
+}
+

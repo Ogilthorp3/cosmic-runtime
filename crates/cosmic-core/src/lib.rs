@@ -478,4 +478,49 @@ mod tests {
         assert!(eng.suspicion_sigma >= 5.0);
         assert!(eng.to_json().starts_with('{'));
     }
+
+    #[test]
+    fn fermi_grb090510_real_photons_constrain_speed_of_light_and_catch_injection() {
+        use crate::experiments::fermi_grb::run_fermi_grb_test;
+        let real = run_fermi_grb_test(0.0, 2026);
+        assert!(real.total_photons_catalog >= 600);
+        assert!(real.prompt_photons_used >= 200);
+        assert!(real.eqg1_lower_bound_gev > 1e17);
+        assert!(real.to_json().starts_with('{'));
+
+        let inj = run_fermi_grb_test(1.5, 2026);
+        assert!(inj.z_score > 4.0, "synthetic pixel dispersion must trigger >4σ");
+    }
+
+    #[test]
+    fn wmap9_real_fullsky_cmb_reproduces_axis_of_evil_quadrupole_octupole_alignment() {
+        use crate::experiments::cmb_axis_evil::run_cmb_axis_evil_test;
+        let cmb = run_cmb_axis_evil_test(2026);
+        assert_eq!(cmb.pixels_analyzed, 3072);
+        assert!(cmb.d2_quadrupole_uk2 > 150.0 && cmb.d2_quadrupole_uk2 < 400.0);
+        assert!(cmb.d3_octupole_uk2 > 700.0 && cmb.d3_octupole_uk2 < 1400.0);
+        assert!(
+            cmb.alignment_angle_deg < 25.0,
+            "Real WMAP 9yr Quadrupole & Octupole must show Axis of Evil alignment, got {:.1}°",
+            cmb.alignment_angle_deg
+        );
+        assert!(cmb.to_json().starts_with('{'));
+    }
+
+    #[test]
+    fn ligo_three_black_hole_coherent_stack_detects_real_mergers_and_faint_echo_injection() {
+        use crate::experiments::ligo_stack::run_ligo_stack_test;
+        let pure = run_ligo_stack_test(0.0);
+        assert_eq!(pure.events_stacked, 3);
+        assert!(pure.events[0].merger_snr > 8.0);
+        assert!(pure.reflectivity_upper_bound_95 < 0.16);
+        assert!(pure.to_json().starts_with('{'));
+
+        let inj = run_ligo_stack_test(0.18);
+        assert!(
+            inj.stacked_snr_at_x1 > 4.0,
+            "Coherent 3-event stack must amplify injected echoes above 4σ, got {:.2}σ",
+            inj.stacked_snr_at_x1
+        );
+    }
 }

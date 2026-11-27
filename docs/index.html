@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>COSMIC RUNTIME v5.0 — Playable Universe Simulator, 20 3D Clues &amp; 7-Dataset Rust Lab</title>
+  <title>COSMIC RUNTIME v6.0 — Playable Universe Simulator, 20 3D Clues &amp; 10-Dataset NASA/LIGO Rust Lab</title>
   <style>
     :root {
       --bg: #03060d;
@@ -1806,10 +1806,10 @@
       <div class="hero-spacer"></div>
 
       <section class="hero-card">
-        <div class="hero-eyebrow"><span class="pulse-dot"></span> Interactive Simulation Investigation Hub • 20 3D Clues + 7 Real Space &amp; Quantum Datasets</div>
+        <div class="hero-eyebrow"><span class="pulse-dot"></span> Interactive Simulation Investigation Hub • 20 3D Clues + 10 Real NASA/ESA/LIGO Datasets + Playable Simulator</div>
         <h1 class="hero-title">Are We Living in a Cosmic Video Game?</h1>
         <p class="hero-lead">
-          Don’t just debate the Simulation Hypothesis—<strong>investigate reality yourself</strong>. Whether you’re a curious teenager or a theoretical physicist, explore <strong>20 interactive 3D clues</strong> (Minecraft-style lazy rendering, black-hole lag, quantum entanglement, <em>The Matrix</em>, and causal diamonds) and run our live compiled Rust engine directly on <strong>real LIGO black-hole collisions, ESA Planck Big Bang maps, 2,707 real cosmic rays, 10,000 galaxies, and live NIST quantum bits</strong>.
+          Don’t just debate the Simulation Hypothesis—<strong>investigate reality yourself</strong>. Play our <strong>60-FPS Rust WASM Universe Simulator</strong> (with Daily Seeds, Boss Waves &amp; Friend Duels), explore <strong>20 interactive 3D clues</strong>, and run live compiled Rust directly on <strong>10 official space &amp; quantum datasets</strong>: NASA’s WMAP 9yr CMB “Axis of Evil” (2.9°!), NASA Fermi-LAT GRB 090510 across 7.3 billion light-years, a 3-Black-Hole LIGO Stack, ESA Planck, 2,707 cosmic rays, 10,000 galaxies, and live NIST quantum bits.
         </p>
 
         <!-- LIVE RUST WASM PROBABILITY SCOREBOARD RIGHT ON THE HOMEPAGE -->
@@ -1826,13 +1826,16 @@
             <div class="meter-whatif">
               <button class="whatif-btn" id="btn-home-whatif">🤖 What if humans build a conscious universe sim in 2045?</button>
               <button class="m-btn" style="flex:0 1 auto;border-color:rgba(167,139,250,0.6);background:rgba(167,139,250,0.16);color:#ddd6fe;" id="btn-meter-future">🔮 Augment Odds (8 Future Breakthroughs) →</button>
-              <button class="m-btn real" style="flex:0 1 auto;" id="btn-meter-open-lab">⚡ 100k Monte Carlo &amp; 7 Real Datasets →</button>
+              <button class="m-btn real" style="flex:0 1 auto;" id="btn-meter-open-lab">⚡ 100k Monte Carlo &amp; 10 Real Datasets →</button>
             </div>
             <div class="meter-chips">
-              <button class="meter-chip" data-lab-anchor="real-ligo">🌊 LIGO GW150914 (13.7σ)</button>
+              <button class="meter-chip" style="border-color:rgba(251,191,36,0.65);color:#fde68a;" data-lab-anchor="real-axis">🧭 WMAP Axis of Evil (2.9°!)</button>
+              <button class="meter-chip" style="border-color:rgba(56,189,248,0.6);color:#7dd3fc;" data-lab-anchor="real-fermi">⚡ Fermi GRB 090510 (7.3 Gly)</button>
+              <button class="meter-chip" style="border-color:rgba(167,139,250,0.6);color:#ddd6fe;" data-lab-anchor="real-ligostack">🌊 3-BH LIGO Echo Stack</button>
+              <button class="meter-chip" data-lab-anchor="real-ligo">🌊 GW150914 (13.7σ)</button>
               <button class="meter-chip" data-lab-anchor="real-cmb">🌌 Planck CMB (D₂ −78%)</button>
               <button class="meter-chip" data-lab-anchor="real-uhecr">☄️ 4π Sky (2,707 UHECRs)</button>
-              <button class="meter-chip" data-lab-anchor="real-qrng">⚛️ NIST Quantum Bits</button>
+              <button class="meter-chip" data-lab-anchor="real-qrng">⚛️ NIST / IBM Qubit Bits</button>
               <button class="meter-chip" data-lab-anchor="real-alpha">✨ 295 Quasars (Δα/α)</button>
               <button class="meter-chip" data-lab-anchor="real-web">🕸️ 10,000 Galaxies 3D FFT</button>
             </div>
@@ -1854,7 +1857,10 @@
               <span class="rpg-title" id="rpg-count-lbl">0 / 12 Reality Achievements Unlocked</span>
               <div class="rpg-xp-bar"><div class="rpg-xp-fill" id="rpg-xp-fill"></div></div>
             </div>
-            <button class="m-btn real" style="flex:0 0 auto;min-width:auto;padding:6px 12px;" id="btn-copy-report">📋 Copy My Reality Report Card</button>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;">
+              <button class="m-btn" style="flex:0 0 auto;min-width:auto;padding:6px 12px;border-color:rgba(251,191,36,0.65);background:rgba(251,191,36,0.14);color:#fde68a;" id="btn-hub-duel">⚔️ Challenge a Friend</button>
+              <button class="m-btn real" style="flex:0 0 auto;min-width:auto;padding:6px 12px;" id="btn-copy-report">📋 Copy My Reality Report Card</button>
+            </div>
           </div>
           <div class="rpg-badges" id="rpg-badges"></div>
         </div>
@@ -7289,11 +7295,12 @@
         }
       }
 
-      function openGameOverlay() {
+      function openGameOverlay(querySuffix = "") {
         stopTour();
         closeLabOverlay(false);
-        if (!gameIframeLoaded) {
-          gameIframe.src = "game.html?embed=1";
+        const targetSrc = `game.html?embed=1${querySuffix ? "&" + querySuffix : ""}`;
+        if (!gameIframeLoaded || querySuffix) {
+          gameIframe.src = targetSrc;
           gameIframeLoaded = true;
         } else if (gameIframe.contentWindow) {
           gameIframe.contentWindow.postMessage({ type: "setPaused", paused: false }, "*");
@@ -7305,7 +7312,7 @@
         gameOverlayEl.setAttribute("aria-hidden", "false");
         btnOpenGame.classList.add("active");
         btnOpenGame.textContent = "✕ Close Game";
-        history.replaceState(null, "", "#game");
+        history.replaceState(null, "", querySuffix ? `#game:${querySuffix}` : "#game");
         unlockAchievement("booted_simulator");
       }
 
@@ -7382,6 +7389,8 @@
         { id: "bell_broken", icon: "📐", name: "Quantum Glitcher", desc: "Quantized Bell-CHSH angles ≤ 4 bits" },
         { id: "red_pill_95", icon: "🔴", name: "Red-Pill Futurist", desc: "Augmented simulation odds past 95%" },
         { id: "all_missions", icon: "🕵️", name: "Master Detective", desc: "Investigated all 6 Real Simulation Clues" },
+        { id: "fermi_dispersion", icon: "⚡", name: "Photon Racer", desc: "Tested speed-of-light dispersion on NASA GRB 090510" },
+        { id: "boss_slayer", icon: "⚔️", name: "Boss Slayer", desc: "Survived a Cosmic Architect Boss Wave!" },
         { id: "matrix_hacker", icon: "🕶️", name: "Red Pill Hacker", desc: "Discovered the hidden [π] / Konami Matrix glitch!" },
       ];
       const RPG_RANKS = [
@@ -7438,6 +7447,18 @@
         showAchievementToast(def);
       }
       renderRpgUI();
+
+      document.getElementById("btn-hub-duel")?.addEventListener("click", (e) => {
+        const btn = e.currentTarget;
+        const d = new Date();
+        const dailySeed = d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
+        const best = Math.max(Number(localStorage.getItem("cosmic_architect_best_v5") || "0"), 1000);
+        const url = `https://ogilthorp3.github.io/cosmic-runtime/#game:seed=${dailySeed}&target=${best}`;
+        const msg = `🌌 Think we live in a simulation? Test 10 real NASA/LIGO datasets & try to beat my ${best.toLocaleString()} pts on Daily Universe Seed #${dailySeed} 👉 ${url}`;
+        navigator.clipboard?.writeText(msg).catch(() => {});
+        btn.textContent = "✓ Duel Link Copied!";
+        setTimeout(() => { btn.textContent = "⚔️ Challenge a Friend"; }, 2200);
+      });
 
       document.getElementById("btn-copy-report")?.addEventListener("click", (e) => {
         const btn = e.currentTarget;
@@ -7585,12 +7606,14 @@
         .then((inst) => { homeWasm = inst.instance; updateHomeMeter(); })
         .catch(() => {});
 
-      // Deep-link URL hash router (#game, #module-01..#module-20, #lab, #lab:real-ligo, etc.)
+      // Deep-link URL hash router (#game, #game:seed=...&target=..., #module-01..#module-20, #lab, #lab:real-ligo, etc.)
       function handleInitialHash() {
         const h = (location.hash || "").replace(/^#/, "");
         if (!h) return;
         if (h === "game") {
           openGameOverlay();
+        } else if (h.startsWith("game:")) {
+          openGameOverlay(h.slice(5));
         } else if (h === "lab") {
           openLabOverlay("sec-prob");
         } else if (h.startsWith("lab:")) {

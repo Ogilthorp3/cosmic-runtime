@@ -211,6 +211,48 @@
       white-space: nowrap;
     }
 
+    /* V6.0 Friend Duel Banner & Live Boss Wave Alert */
+    .duel-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(244, 114, 182, 0.16));
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fef3c7;
+    }
+    .duel-banner.visible { display: flex; }
+    .duel-banner.won {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(56, 189, 248, 0.2));
+      border-color: rgba(52, 211, 153, 0.85);
+      color: #a7f3d0;
+    }
+    .boss-bar {
+      position: absolute;
+      top: 54px;
+      left: 10px;
+      right: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(69, 10, 25, 0.86);
+      border: 1px solid rgba(251, 113, 133, 0.85);
+      box-shadow: 0 0 26px rgba(251, 113, 133, 0.32);
+      pointer-events: none;
+      z-index: 12;
+    }
+    .boss-bar.visible { display: flex; }
+    .boss-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; font-weight: 800; color: #fecdd3; }
+    .boss-track { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; }
+    .boss-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #fb7185, #fbbf24); transition: width 0.1s linear; }
+
     /* Bottom Tool Dock inside Stage */
     .tool-dock {
       display: flex;
@@ -425,10 +467,16 @@
       </div>
     </div>
 
+    <div class="duel-banner" id="duel-banner">
+      <span id="duel-text">⚔️ FRIEND CHALLENGE ACTIVE!</span>
+      <span style="font-family:var(--mono);font-size:11px;" id="duel-seed-lbl">SEED #—</span>
+    </div>
+
     <div class="hud-strip">
       <div class="mode-switch">
-        <button class="seg-btn active" id="btn-mode-survival">🎮 Architect Survival</button>
-        <button class="seg-btn" id="btn-mode-sandbox">🛠️ God-Mode Sandbox</button>
+        <button class="seg-btn active" id="btn-mode-survival">🎮 Survival</button>
+        <button class="seg-btn" id="btn-mode-daily">📅 Daily Seed</button>
+        <button class="seg-btn" id="btn-mode-sandbox">🛠️ God-Mode</button>
       </div>
 
       <div class="hud-stats">
@@ -440,6 +488,7 @@
       </div>
 
       <div class="hud-right">
+        <button class="chip-btn" id="btn-challenge-friend" style="border-color:rgba(251,191,36,0.65);color:#fde68a;">⚔️ Challenge Friend</button>
         <button class="chip-btn matrix" id="btn-matrix">🕶️ Matrix X-Ray</button>
         <button class="chip-btn active" id="btn-sfx">🔊 SFX: ON</button>
         <button class="chip-btn" id="btn-pause">⏸ Pause</button>
@@ -453,6 +502,11 @@
           <span class="era-badge" id="era-badge">ERA 1 • STARLIGHT</span>
           <span id="event-text" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Booting Pure-Rust WASM Universe Engine…</span>
           <span id="wasm-pill" style="font-family:var(--mono);font-size:10px;color:#6ee7b7;white-space:nowrap;">RUST WASM</span>
+        </div>
+
+        <div class="boss-bar" id="boss-bar">
+          <div class="boss-head"><span id="boss-name-lbl">🚨 BOSS WAVE</span><span id="boss-timer-lbl">10s</span></div>
+          <div class="boss-track"><div class="boss-fill" id="boss-fill"></div></div>
         </div>
 
         <canvas id="sim-canvas"></canvas>
@@ -480,7 +534,8 @@
             </div>
             <div class="go-actions">
               <button class="gc-btn" id="btn-go-retry">🔄 Play Again</button>
-              <button class="chip-btn" id="btn-go-sandbox">🛠️ Switch to God-Mode</button>
+              <button class="chip-btn" id="btn-go-duel" style="border-color:rgba(251,191,36,0.7);color:#fde68a;">⚔️ Send Duel Link to Friend</button>
+              <button class="chip-btn" id="btn-go-sandbox">🛠️ God-Mode</button>
               <button class="chip-btn" id="btn-go-copy">📋 Copy Score</button>
             </div>
           </div>
@@ -542,13 +597,25 @@
 
   <script>
   (() => {
-    const IS_EMBEDDED = new URLSearchParams(location.search).get("embed") === "1";
+    const urlParams = new URLSearchParams(location.search);
+    const IS_EMBEDDED = urlParams.get("embed") === "1";
     if (IS_EMBEDDED) document.body.classList.add("embedded");
+
+    function getDailySeed() {
+      const d = new Date();
+      return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
+    }
 
     const BEST_KEY = "cosmic_architect_best_v5";
     const dec = new TextDecoder("utf-8");
     let wasm = null;
     let mode = 0; // 0 = Survival, 1 = God-Mode Sandbox
+    let isDaily = false;
+    let activeSeed = getDailySeed();
+    let duelTarget = Number(urlParams.get("target") || "0") || 0;
+    let duelWon = false;
+    const urlSeed = Number(urlParams.get("seed") || "0") || 0;
+    if (urlSeed > 0) activeSeed = urlSeed;
     let tool = 0; // 0 = Auto, 1 = Obs, 2 = BH, 3 = Rays, 4 = EPR
     let paused = false;
     let matrixMode = false;
@@ -650,21 +717,61 @@
       snap = callWasm("sandbox_config", lazy, gb, rb, thr);
     }
 
-    function startNewRun(newMode = mode) {
+    function updateDuelBanner() {
+      const b = document.getElementById("duel-banner");
+      if (!b) return;
+      if (duelTarget > 0 && mode === 0) {
+        b.classList.add("visible");
+        b.classList.toggle("won", duelWon);
+        document.getElementById("duel-seed-lbl").textContent = `DUEL SEED #${activeSeed}`;
+        document.getElementById("duel-text").textContent = duelWon
+          ? `🏆 FRIEND CHALLENGE BEATEN! You crushed their ${duelTarget.toLocaleString()} pts!`
+          : `⚔️ FRIEND CHALLENGE: Beat ${duelTarget.toLocaleString()} pts on the EXACT same universe seed!`;
+      } else if (isDaily && mode === 0) {
+        b.classList.add("visible");
+        b.classList.remove("won");
+        document.getElementById("duel-seed-lbl").textContent = `DAILY SEED #${activeSeed}`;
+        document.getElementById("duel-text").textContent = `📅 GLOBAL DAILY CHALLENGE — Same cosmic storms & Boss Waves for everyone today!`;
+      } else {
+        b.classList.remove("visible");
+      }
+    }
+
+    function startNewRun(newMode = mode, opts = {}) {
       mode = newMode;
+      isDaily = Boolean(opts.daily);
+      duelWon = false;
+      if (opts.seed) activeSeed = opts.seed;
+      else if (isDaily) activeSeed = getDailySeed();
+      else if (urlSeed > 0 && opts.initial) activeSeed = urlSeed;
+      else activeSeed = (Date.now() & 0x7fffffff) >>> 0;
       paused = false;
       document.getElementById("btn-pause").textContent = "⏸ Pause";
-      document.getElementById("btn-mode-survival").classList.toggle("active", mode === 0);
+      document.getElementById("btn-mode-survival").classList.toggle("active", mode === 0 && !isDaily);
+      document.getElementById("btn-mode-daily").classList.toggle("active", mode === 0 && isDaily);
       document.getElementById("btn-mode-sandbox").classList.toggle("active", mode === 1);
       document.getElementById("gameover-veil").classList.remove("visible");
+      updateDuelBanner();
       if (!wasm) return;
-      snap = callWasm("sandbox_init", mode, (Date.now() & 0x7fffffff) >>> 0);
+      snap = callWasm("sandbox_init", mode, activeSeed);
       document.getElementById("d-lazy").checked = snap.lazy_culling;
       document.getElementById("d-grid").value = snap.grid_bits;
       document.getElementById("d-rng").value = snap.rng_bits;
       document.getElementById("d-thr").value = Math.round(snap.time_throttle * 100);
       pushConfig();
       syncHud();
+    }
+
+    function copyDuelLink(btnEl) {
+      const target = Math.max(snap ? snap.score : 0, bestScore, 500);
+      const url = `https://ogilthorp3.github.io/cosmic-runtime/#game:seed=${activeSeed}&target=${target}`;
+      const msg = `⚔️ I challenge you on Cosmic Architect! Beat ${target.toLocaleString()} pts on Universe Seed #${activeSeed} without triggering a 5σ Simulation Breach 👉 ${url}`;
+      navigator.clipboard?.writeText(msg).catch(() => {});
+      if (btnEl) {
+        const orig = btnEl.textContent;
+        btnEl.textContent = "✓ Duel Link Copied!";
+        setTimeout(() => { btnEl.textContent = orig; }, 2000);
+      }
     }
 
     const ERA_NAMES = [
@@ -722,11 +829,30 @@
 
       if (snap.last_sfx && snap.last_sfx !== "none") playSfx(snap.last_sfx, snap.combo);
 
+      // Boss Wave Live Bar
+      const bossBar = document.getElementById("boss-bar");
+      if (snap.boss_ticks_left > 0 && snap.boss_name) {
+        bossBar.classList.add("visible");
+        document.getElementById("boss-name-lbl").textContent = `🚨 ${snap.boss_name}`;
+        document.getElementById("boss-timer-lbl").textContent = `${Math.ceil(snap.boss_ticks_left / 22)}s LEFT`;
+        document.getElementById("boss-fill").style.width = `${Math.min(100, (snap.boss_ticks_left / 240) * 100)}%`;
+      } else {
+        bossBar.classList.remove("visible");
+      }
+
+      // Friend Duel Victory Check
+      if (duelTarget > 0 && !duelWon && snap.score > duelTarget) {
+        duelWon = true;
+        updateDuelBanner();
+        playSfx("era", 5);
+      }
+
       // Achievement hooks
       if (snap.gc_reclaimed_total >= 100) unlockBadge("architect_gc");
       if (snap.era >= 3 && mode === 0) unlockBadge("architect_era3");
       if (snap.score >= 3000 && mode === 0) unlockBadge("architect_high");
       if (snap.suspicion_sigma >= 5.0) unlockBadge("breach_5sigma");
+      if (snap.bosses_cleared >= 1) unlockBadge("boss_slayer");
 
       if (snap.game_over && !document.getElementById("gameover-veil").classList.contains("visible")) {
         document.getElementById("go-title").textContent =
@@ -983,11 +1109,14 @@
       syncHud();
     });
 
-    document.getElementById("btn-mode-survival").addEventListener("click", () => startNewRun(0));
+    document.getElementById("btn-mode-survival").addEventListener("click", () => { duelTarget = 0; startNewRun(0, { daily: false }); });
+    document.getElementById("btn-mode-daily").addEventListener("click", () => { duelTarget = 0; startNewRun(0, { daily: true }); });
     document.getElementById("btn-mode-sandbox").addEventListener("click", () => startNewRun(1));
-    document.getElementById("btn-reset").addEventListener("click", () => startNewRun(mode));
-    document.getElementById("btn-go-retry").addEventListener("click", () => startNewRun(0));
+    document.getElementById("btn-reset").addEventListener("click", () => startNewRun(mode, { daily: isDaily, seed: duelTarget > 0 ? activeSeed : undefined }));
+    document.getElementById("btn-go-retry").addEventListener("click", () => startNewRun(0, { daily: isDaily, seed: duelTarget > 0 ? activeSeed : undefined }));
     document.getElementById("btn-go-sandbox").addEventListener("click", () => startNewRun(1));
+    document.getElementById("btn-challenge-friend").addEventListener("click", (e) => copyDuelLink(e.currentTarget));
+    document.getElementById("btn-go-duel").addEventListener("click", (e) => copyDuelLink(e.currentTarget));
     document.getElementById("btn-go-copy").addEventListener("click", () => {
       const txt = `🌌 Cosmic Architect Score: ${snap ? snap.score.toLocaleString() : 0} (Era ${snap ? snap.era : 1}, ${snap ? snap.centuries.toFixed(1) : 0} centuries)! Can you beat my simulation? https://ogilthorp3.github.io/cosmic-runtime/#game`;
       navigator.clipboard?.writeText(txt).catch(() => {});
@@ -1033,8 +1162,8 @@
         const buf = await resp.arrayBuffer();
         const inst = await WebAssembly.instantiate(buf, {});
         wasm = inst.instance;
-        document.getElementById("wasm-pill").textContent = `RUST WASM v5 LIVE`;
-        startNewRun(0);
+        document.getElementById("wasm-pill").textContent = `RUST WASM v6 LIVE`;
+        startNewRun(0, { initial: true, daily: urlSeed === 0 });
         requestAnimationFrame(loop);
       } catch (err) {
         document.getElementById("event-text").textContent = `WASM Error: ${err.message}`;
