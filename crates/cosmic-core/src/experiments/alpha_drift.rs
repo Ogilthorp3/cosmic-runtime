@@ -11,7 +11,9 @@
 //!   of cosmic time (a "runtime parameter patch" or floating-point drift) or exhibits a spatial
 //!   dipole across the sky via exact Weighted Least Squares (WLS) normal equations.
 
-use crate::math::{json_f64, json_f64_sci, json_str, normal_two_sided_p};
+use crate::math::{
+    chi2_dof3_equiv_sigma, chi2_dof3_upper_p, json_f64, json_f64_sci, json_str, normal_two_sided_p,
+};
 
 pub const EMBEDDED_ALPHA_2012_CSV: &str = include_str!("../../data/king_webb_2012_alpha.csv");
 
@@ -46,6 +48,7 @@ pub struct AlphaDriftResult {
     pub dipole_pole_ra_deg: f64,
     pub dipole_pole_dec_deg: f64,
     pub dipole_delta_chi2: f64,
+    pub dipole_p_value: f64,
     pub dipole_sigma: f64,
     pub log_bayes_factor_drift: f64,
     pub verdict: String,
@@ -226,9 +229,9 @@ pub fn run_alpha_drift_test(
         chi2_dip += w * (r.da_1e5 - pred).powi(2);
     }
     let dipole_delta_chi2 = (chi2_null - chi2_dip).max(0.0);
-    // Approximate Gaussian-equivalent sigma for 3-dof chi2 improvement:
-    // BIC penalty for 3 extra dipole params = 3 * ln(N)
-    let dipole_sigma = dipole_delta_chi2.sqrt();
+    // Exact Wilks' theorem 3-DOF chi^2_3 survival probability & Gaussian-equivalent sigma for (dx, dy, dz):
+    let dipole_p_value = chi2_dof3_upper_p(dipole_delta_chi2);
+    let dipole_sigma = chi2_dof3_equiv_sigma(dipole_delta_chi2);
     let log_bf_drift = {
         let tau_sq = 0.5_f64.powi(2);
         let var_s = drift_slope_err_1e5 * drift_slope_err_1e5;
@@ -270,6 +273,7 @@ pub fn run_alpha_drift_test(
         dipole_pole_ra_deg,
         dipole_pole_dec_deg,
         dipole_delta_chi2,
+        dipole_p_value,
         dipole_sigma,
         log_bayes_factor_drift: log_bf_drift,
         verdict: verdict.to_string(),
@@ -294,7 +298,7 @@ impl AlphaDriftResult {
             })
             .collect();
         format!(
-            "{{\"dataset_name\":{},\"doi\":{},\"total_absorbers\":{},\"keck_count\":{},\"vlt_count\":{},\"weighted_mean_1e5\":{},\"weighted_mean_err_1e5\":{},\"keck_mean_1e5\":{},\"vlt_mean_1e5\":{},\"drift_slope_per_z_1e5\":{},\"drift_slope_err_1e5\":{},\"drift_z_score\":{},\"drift_p_value\":{},\"dipole_amp_1e5\":{},\"dipole_pole_ra_deg\":{},\"dipole_pole_dec_deg\":{},\"dipole_delta_chi2\":{},\"dipole_sigma\":{},\"log_bayes_factor_drift\":{},\"verdict\":{},\"points\":[{}]}}",
+            "{{\"dataset_name\":{},\"doi\":{},\"total_absorbers\":{},\"keck_count\":{},\"vlt_count\":{},\"weighted_mean_1e5\":{},\"weighted_mean_err_1e5\":{},\"keck_mean_1e5\":{},\"vlt_mean_1e5\":{},\"drift_slope_per_z_1e5\":{},\"drift_slope_err_1e5\":{},\"drift_z_score\":{},\"drift_p_value\":{},\"dipole_amp_1e5\":{},\"dipole_pole_ra_deg\":{},\"dipole_pole_dec_deg\":{},\"dipole_delta_chi2\":{},\"dipole_p_value\":{},\"dipole_sigma\":{},\"log_bayes_factor_drift\":{},\"verdict\":{},\"points\":[{}]}}",
             json_str(&self.dataset_name),
             json_str(&self.doi),
             self.total_absorbers,
@@ -312,6 +316,7 @@ impl AlphaDriftResult {
             json_f64(self.dipole_pole_ra_deg),
             json_f64(self.dipole_pole_dec_deg),
             json_f64(self.dipole_delta_chi2),
+            json_f64_sci(self.dipole_p_value),
             json_f64(self.dipole_sigma),
             json_f64(self.log_bayes_factor_drift),
             json_str(&self.verdict),

@@ -523,4 +523,106 @@ mod tests {
             inj.stacked_snr_at_x1
         );
     }
+
+    #[test]
+    fn carbon_kipping_theorem_strictly_respects_50pct_ceiling_across_all_worlds() {
+        use crate::experiments::sim_probability::{run_simulation_probability_mc, SimProbParams};
+        let mut p = SimProbParams::preset(1, -1.5);
+        p.worlds = 50_000;
+        p.log10_sims_median = 5.0; // even with 100,000 child sims per civ!
+        let rep = run_simulation_probability_mc(p, 2026);
+        assert!(
+            rep.max_prior_world < 0.50,
+            "Exact Kipping non-spawner prior must NEVER reach 50%, got {:.6}",
+            rep.max_prior_world
+        );
+        assert!(
+            rep.prior_median > 0.45 && rep.prior_median < 0.50,
+            "Kipping indifference asymptote must approach 50% from below, got {:.4}",
+            rep.prior_median
+        );
+    }
+
+    #[test]
+    fn carbon_wilks_3dof_chi2_prevents_alpha_dipole_significance_inflation() {
+        use crate::experiments::alpha_drift::run_alpha_drift_test;
+        use crate::math::chi2_dof3_equiv_sigma;
+        let z22 = chi2_dof3_equiv_sigma(22.0);
+        assert!(
+            (z22 - 3.993).abs() < 0.02,
+            "Delta-chi2=22 with 3 DOF must equal 3.99σ (not sqrt(22)=4.69σ), got {:.3}σ",
+            z22
+        );
+        let a = run_alpha_drift_test(true, true);
+        assert!(
+            a.dipole_sigma < a.dipole_delta_chi2.sqrt() - 0.5,
+            "3-DOF dipole sigma ({:.2}) must be strictly below 1-DOF sqrt(Δχ²) ({:.2})",
+            a.dipole_sigma,
+            a.dipole_delta_chi2.sqrt()
+        );
+    }
+
+    #[test]
+    fn carbon_ten_dataset_waterfall_responds_to_stealth_and_naive_channels() {
+        use crate::experiments::sim_probability::{
+            run_simulation_probability_mc_with_channels, SimProbParams, TenDatasetEvidence,
+        };
+        let mut p = SimProbParams::preset(0, -1.4);
+        p.worlds = 20_000;
+        let base_ev = TenDatasetEvidence::from_totals(-14.0, 0.0);
+        let boost_ev = TenDatasetEvidence {
+            wmap_axis_evil: 2.0,
+            planck_cmb_box: 1.5,
+            ..base_ev
+        };
+        let r0 = run_simulation_probability_mc_with_channels(p, base_ev, 99);
+        let r1 = run_simulation_probability_mc_with_channels(p, boost_ev, 99);
+        assert_eq!(r0.waterfall.len(), 12);
+        assert!(
+            r1.posterior_median > r0.posterior_median + 0.15,
+            "Positive stealth/topology evidence must raise posterior: r0={:.3}, r1={:.3}",
+            r0.posterior_median,
+            r1.posterior_median
+        );
+    }
+
+    #[test]
+    fn carbon_sandbox_resets_combo_on_expired_orb_and_tracks_landauer_heat() {
+        use crate::experiments::reality_sandbox::{EnergyOrb, SandboxEngine};
+        let mut eng = SandboxEngine::new(0, 777);
+        eng.orbs.push(EnergyOrb { x: 0.5, y: 0.5, ttl: 20 });
+        assert!(eng.collect_orb_at(0.5, 0.5));
+        assert!(eng.combo >= 2);
+        // Spawn an orb that expires in 1 tick without collection -> combo must reset to 1!
+        eng.orbs.push(EnergyOrb { x: 0.2, y: 0.2, ttl: 1 });
+        eng.step();
+        assert_eq!(eng.combo, 1, "Missed coolant orb must reset combo streak to 1x");
+
+        // Without black-hole horizon sinks, classical observer records emit positive Landauer heat
+        eng.black_holes.clear();
+        eng.trigger_gc_sweep();
+        assert!(eng.landauer_heat_total > 0.0, "Irreversible erasure without BH sink must emit Landauer kT ln 2 heat");
+        assert!(eng.to_json().contains("\"landauer_heat_kt\":"));
+    }
+
+    #[test]
+    fn carbon_healpix_equal_area_antipode_pairing_is_exact_without_polar_bias() {
+        use crate::experiments::cmb_axis_evil::build_healpix_antipode_map;
+        use crate::math::Rng;
+        let mut rng = Rng::from_seed(12345);
+        // Generate 1,000 uniform S^2 vectors paired with exact negatives -> dot must be -1.0
+        let mut pts = Vec::with_capacity(2000);
+        for _ in 0..1000 {
+            let v = rng.next_unit_vec3();
+            pts.push((v[0], v[1], v[2]));
+            pts.push((-v[0], -v[1], -v[2]));
+        }
+        let anti = build_healpix_antipode_map(&pts);
+        for (i, &j) in anti.iter().enumerate() {
+            let (ax, ay, az) = pts[i];
+            let (bx, by, bz) = pts[j];
+            let dot = ax * bx + ay * by + az * bz;
+            assert!(dot < -0.999999, "Antipode must point opposite on S^2, got dot={}", dot);
+        }
+    }
 }

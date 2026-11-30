@@ -341,26 +341,55 @@ impl SandboxEngine {
 
     pub fn trigger_gc_sweep(&mut self) {
         if self.mode == 0 && self.gc_cooldown > 0 {
-            self.last_event = format!("Infodynamics GC recharging ({} ticks)...", self.gc_cooldown);
+            self.last_event = format!("Reversible Uncompute recharging ({} ticks)...", self.gc_cooldown);
             return;
         }
-        let mut reclaimed = 0u64;
+        let mut uncomputed_reversible = 0u64;
         for st in &mut self.shard_state {
             if *st == 1 {
                 *st = 0;
-                reclaimed += 16;
+                uncomputed_reversible += 16;
             }
         }
-        self.gc_reclaimed_total += reclaimed;
-        self.landauer_heat_total += reclaimed as f64 * std::f64::consts::LN_2;
-        self.server_heat_pct = (self.server_heat_pct - 24.0).max(4.0);
+        // Physical Landauer (1961) + Bennett (1973) + Bekenstein (1973) accounting:
+        // 1. Unmeasured coherent shards are reclaimed via unitary Reversible Uncomputation (U†U = I, Q = 0),
+        //    slashing active GPU load so cryogenic radiators vent excess heat (-24%).
+        // 2. Irreversible classical observer records generate Q = N k_B T ln(2) Landauer heat, unless
+        //    piped into Bekenstein Black-Hole Event Horizons as holographic area-entropy sinks!
+        let decohered_bits = (self.observers.len() as u64) * 12;
+        let horizon_sinks = self.black_holes.len() as u64;
+        let absorbed_by_bh = decohered_bits.min(horizon_sinks * 36);
+        let irreversible_erased = decohered_bits.saturating_sub(absorbed_by_bh);
+        if !self.black_holes.is_empty() && absorbed_by_bh > 0 {
+            let per_bh = ((absorbed_by_bh / horizon_sinks.max(1)) as u32).max(1);
+            for bh in &mut self.black_holes {
+                bh.bits = bh.bits.saturating_add(per_bh);
+            }
+        }
+        let landauer_kt = (irreversible_erased as f64) * std::f64::consts::LN_2;
+        self.landauer_heat_total += landauer_kt;
+        let landauer_heat_penalty = (landauer_kt * 0.12).min(8.0);
+
+        let total_reclaimed = uncomputed_reversible + decohered_bits;
+        self.gc_reclaimed_total += total_reclaimed;
+        let net_cooling = (25.0 - landauer_heat_penalty).max(10.0);
+        self.server_heat_pct = (self.server_heat_pct - net_cooling).max(4.0);
         self.gc_wave_radius = 0.04;
         self.gc_cooldown = if self.mode == 0 { 90 } else { 15 };
-        self.score = self.score.saturating_add((reclaimed as u32 / 4).max(40) * self.combo);
-        self.last_event = format!(
-            "🧹 INFODYNAMICS GC SWEEP! Reclaimed {} bits & cooled Server Heat -24%!",
-            reclaimed
-        );
+        self.score = self
+            .score
+            .saturating_add((total_reclaimed as u32 / 4).max(40) * self.combo);
+        self.last_event = if irreversible_erased == 0 {
+            format!(
+                "🧹 BENNETT UNCOMPUTE + BH SINK! {}b uncomputed (0 kT Landauer leak), -{:.0}% Heat!",
+                total_reclaimed, net_cooling
+            )
+        } else {
+            format!(
+                "🧹 UNCOMPUTE SWEEP! {}b freed (+{:.1} kT Landauer heat on {}b classical), -{:.0}% net Heat!",
+                total_reclaimed, landauer_kt, irreversible_erased, net_cooling
+            )
+        };
         self.last_sfx = "gc";
     }
 
@@ -482,11 +511,15 @@ impl SandboxEngine {
             }
         }
 
-        // Decay orbs
+        // Decay orbs — letting a Quantum Coolant Orb expire uncollected breaks active combo streak!
+        let orbs_before = self.orbs.len();
         for orb in &mut self.orbs {
             orb.ttl = orb.ttl.saturating_sub(1);
         }
         self.orbs.retain(|o| o.ttl > 0);
+        if self.orbs.len() < orbs_before && self.combo > 1 {
+            self.combo = 1;
+        }
 
         // Update black hole pulses
         for bh in &mut self.black_holes {
@@ -702,6 +735,7 @@ impl SandboxEngine {
         s.push_str(&format!("\"gc_cooldown\":{},", self.gc_cooldown));
         s.push_str(&format!("\"gc_wave_radius\":{},", json_f64(self.gc_wave_radius)));
         s.push_str(&format!("\"gc_reclaimed_total\":{},", self.gc_reclaimed_total));
+        s.push_str(&format!("\"landauer_heat_kt\":{},", json_f64(self.landauer_heat_total)));
         s.push_str(&format!("\"boss_name\":{},", json_str(&self.boss_name)));
         s.push_str(&format!("\"boss_ticks_left\":{},", self.boss_ticks_left));
         s.push_str(&format!("\"bosses_cleared\":{},", self.bosses_cleared));

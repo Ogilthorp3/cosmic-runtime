@@ -140,10 +140,20 @@ pub fn run_future_breakthroughs(
     base_real_naive_log_bf: f64,
     seed: u64,
 ) -> FutureBreakthroughReport {
+    run_future_breakthroughs_dual(mask, worlds, base_real_naive_log_bf, 0.28, seed)
+}
+
+pub fn run_future_breakthroughs_dual(
+    mask: u32,
+    worlds: usize,
+    base_real_naive_log_bf: f64,
+    base_real_stealth_log_bf: f64,
+    seed: u64,
+) -> FutureBreakthroughReport {
     let n = worlds.clamp(2_000, 100_000);
     let mut rng = Rng::from_seed(seed ^ 0x4655_5455_5245_3236);
 
-    // Baseline Balanced Scientific Consensus parameters (today's 7 real datasets)
+    // Baseline Balanced Scientific Consensus parameters (today's all 10 real datasets)
     let mut f_post = 0.35_f64;
     let mut f_int = 0.28_f64;
     let mut log10_n_med = 1.4_f64;
@@ -176,34 +186,31 @@ pub fn run_future_breakthroughs(
     }
 
     let bf_naive = base_real_naive_log_bf.clamp(-25.0, 25.0).exp();
-    // Positive discoveries in stealth/holographic/lazy channels boost stealth likelihood directly
-    let bf_stealth_center = (0.92_f64.ln() + pos_stealth_log_bf).clamp(-20.0, 40.0);
+    let base_stealth_clamped = base_real_stealth_log_bf.clamp(-10.0, 20.0);
+    let bf_stealth_base = 0.92_f64 * (0.82 + 0.18 * base_stealth_clamped.exp());
+    let bf_stealth_center = (bf_stealth_base.ln() + pos_stealth_log_bf).clamp(-20.0, 40.0);
 
     let bins = 30usize;
     let mut hist = vec![0usize; bins];
     let mut posts = Vec::with_capacity(n);
+    let mut base_posts = Vec::with_capacity((n / 8).max(500));
     let mut post_sum = 0.0;
 
-    for _ in 0..n {
+    for i in 0..n {
         let fp = sample_beta(f_post, 4.5, &mut rng);
         let fi = sample_beta(f_int, 4.5, &mut rng);
         let pl = sample_beta(phi_lazy, 5.0, &mut rng);
         let l10n = (log10_n_med + 1.15 * rng.next_normal()).clamp(-1.0, 9.0);
         let n_sims = 10.0_f64.powf(l10n);
 
-        let ratio = fp * fi * pl * n_sims;
-        let mut p_prior = ratio / (1.0 + ratio);
-
-        if apply_kipping {
-            let p_hs_exists = (fp * fi * pl).clamp(0.01, 0.99);
-            let p_sim_given_hs = n_sims / (1.0 + n_sims);
-            let terminal_fraction = (1.0 - 0.5 * p_hs_exists).clamp(0.45, 0.98);
-            let kipping_num = 0.5 * p_sim_given_hs * terminal_fraction * p_hs_exists.sqrt();
-            let kipping_den = 0.5 * (1.0 - 0.5 * p_hs_exists)
-                + 0.5 * p_hs_exists.sqrt() * (1.0 - p_sim_given_hs * (1.0 - terminal_fraction));
-            let p_kipping = (kipping_num / (kipping_num + kipping_den).max(1e-9)).clamp(1e-5, 0.95);
-            p_prior = 0.45 * p_prior + 0.55 * p_kipping;
-        }
+        let f_spawner = (fp * fi * pl).clamp(1e-6, 1.0 - 1e-6);
+        let ratio = f_spawner * n_sims;
+        // Exact Kipping (2020) Bayes update over H_P (1/2) vs H_S (1/2) given D_no_child
+        let p_prior = if apply_kipping {
+            ratio / (2.0 - f_spawner + 2.0 * ratio)
+        } else {
+            ratio / (1.0 + ratio)
+        };
 
         let w_stealth = sample_beta(stealth_frac, 6.0, &mut rng);
         // Epistemic replication uncertainty around future empirical discoveries
@@ -222,18 +229,44 @@ pub fn run_future_breakthroughs(
         post_sum += p_post;
         let b = ((p_post * bins as f64) as usize).min(bins - 1);
         hist[b] += 1;
+
+        if i % 8 == 0 {
+            // Also sample exact mask=0 baseline on same draws when mask == 0, or compute reference
+            if mask == 0 {
+                base_posts.push(p_post);
+            } else {
+                let fp0 = sample_beta(0.35, 4.5, &mut rng);
+                let fi0 = sample_beta(0.28, 4.5, &mut rng);
+                let pl0 = sample_beta(0.48, 5.0, &mut rng);
+                let n0 = 10.0_f64.powf((1.4 + 1.15 * rng.next_normal()).clamp(-1.0, 9.0));
+                let fs0 = (fp0 * fi0 * pl0).clamp(1e-6, 1.0 - 1e-6);
+                let r0 = fs0 * n0;
+                let pp0 = r0 / (2.0 - fs0 + 2.0 * r0);
+                let ws0 = sample_beta(0.62, 6.0, &mut rng);
+                let bm0 = (1.0 - ws0) * bf_naive + ws0 * bf_stealth_base;
+                base_posts.push((pp0 * bm0) / (pp0 * bm0 + (1.0 - pp0)).max(1e-12));
+            }
+        }
     }
 
     posts.sort_by(|a, b| a.total_cmp(b));
+    base_posts.sort_by(|a, b| a.total_cmp(b));
     let q = |frac: f64| posts[((posts.len() - 1) as f64 * frac) as usize];
     let median = q(0.50);
     let mean = post_sum / n as f64;
     let ci95_low = q(0.025);
     let ci95_high = q(0.975);
 
-    // Reference today's baseline median (balanced consensus with 7 real datasets)
-    let baseline_median = 0.141;
-    let delta_pp = (median - baseline_median) * 100.0;
+    let baseline_median = if mask == 0 {
+        median
+    } else {
+        base_posts[(base_posts.len() - 1) / 2]
+    };
+    let delta_pp = if mask == 0 {
+        0.0
+    } else {
+        (median - baseline_median) * 100.0
+    };
     let eq_sigma = if pos_stealth_log_bf > 0.0 {
         (2.0 * pos_stealth_log_bf).sqrt()
     } else {
@@ -254,7 +287,10 @@ pub fn run_future_breakthroughs(
 
     let active_count = (mask & 0xff).count_ones();
     let verdict = if active_count == 0 {
-        "2026 Real-Data Baseline: 7 real datasets disfavor cheap voxel grids while Kipping's non-spawner penalty caps odds near 14%.".to_string()
+        format!(
+            "2026 10-Dataset Real-Data Baseline: 8 null grid/LIV/PRNG tests crush voxel runtimes while Kipping's <50% theorem & WMAP/Planck yield {:.1}%.",
+            median * 100.0
+        )
     } else if median >= 0.98 {
         format!(
             "SIMULATION BREACH: {} active breakthrough(s) (+{:.1} nats, ~{:.1}σ) drive median P(Sim) to {:.2}%!",
@@ -262,13 +298,13 @@ pub fn run_future_breakthroughs(
         )
     } else if !apply_kipping {
         format!(
-            "Kipping Penalty Broken! Proving conscious world-sims work surges P(Sim) to {:.1}% ({:+.1} pp vs 2026).",
+            "Kipping Non-Spawner Bound Broken! Proving conscious world-sims work surges P(Sim) to {:.1}% ({:+.1} pp vs 2026).",
             median * 100.0, delta_pp
         )
     } else {
         format!(
-            "{} future breakthrough(s) shift P(Sim) to {:.1}% ({:+.1} pp vs today's 14.1% real-data baseline).",
-            active_count, median * 100.0, delta_pp
+            "{} future breakthrough(s) shift P(Sim) to {:.1}% ({:+.1} pp vs today's {:.1}% 10-dataset baseline).",
+            active_count, median * 100.0, delta_pp, baseline_median * 100.0
         )
     };
 

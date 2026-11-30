@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Cosmic Runtime v6.0 // 10-Dataset Real-Science Rust WASM Proof Lab</title>
+  <title>Cosmic Runtime v7.0 // 10-Dataset Real-Science Rust WASM Proof Lab</title>
   <style>
     :root {
       --bg: #040712;
@@ -666,8 +666,8 @@
 <body class="ive-lab">
   <header class="topbar">
     <div class="brand">
-      <div class="brand-title">Cosmic Runtime v6.0 // 10-Dataset Real-Science Rust WASM Lab</div>
-      <div class="brand-sub">10 Real NASA/LIGO/ESA Datasets • Future Switchboard • 20 3D Clues • 100k-World Monte Carlo</div>
+      <div class="brand-title">Cosmic Runtime v7.0 // 10-Dataset Real-Science Rust WASM Lab</div>
+      <div class="brand-sub">All 10 Real NASA/LIGO/ESA Datasets Live-Wired • Bayesian Waterfall • Kipping &lt;50% Theorem</div>
     </div>
     <div class="top-links">
       <span id="wasm-status" class="pill status-ok"><span class="dot"></span>Loading Rust WASM…</span>
@@ -705,7 +705,7 @@
       <div class="eyebrow"><span class="dot"></span> LIVE 100,000-WORLD MULTI-MESSENGER MONTE CARLO • COMPILED RUST WASM</div>
       <h1>What Is the Real Probability We Live in a Simulation?</h1>
       <p class="lead">
-        Computed live across <strong>100,000 sampled cosmic histories</strong> inside your browser by compiled <strong>Rust WebAssembly</strong> (<code>cosmic-core v6.0</code>, zero external crates). Fuses <strong>Bostrom (2003)</strong>, <strong>Kipping (2020)</strong> Bayesian non-spawner conditioning, <strong>Lazy/Holographic Thermodynamic Bounds</strong>, and live empirical likelihoods from <strong>all 10 real NASA, ESA, LIGO &amp; NIST datasets analyzed below</strong>.
+        Computed live across <strong>100,000 sampled cosmic histories</strong> inside your browser by compiled <strong>Rust WebAssembly</strong> (<code>cosmic-core v7.0</code>, zero external crates). Fuses <strong>Bostrom (2003)</strong>, <strong>Kipping’s (2020) exact &lt;50% non-spawner theorem</strong>, <strong>Lazy/Holographic Thermodynamic Bounds</strong>, and a dual-channel Bayesian update wired live to <strong>all 10 real NASA, ESA, LIGO &amp; NIST datasets below</strong>.
       </p>
 
       <div class="explorer-box">
@@ -727,7 +727,7 @@
 
       <div class="prob-hero-grid">
         <div class="prob-dial-card">
-          <div class="big-prob-sub">Posterior Median P(Sim | 7 Real Datasets)</div>
+          <div class="big-prob-sub" id="mc-kicker">Posterior Median P(Sim | All 10 Real Datasets)</div>
           <div class="big-prob" id="mc-median">—%</div>
           <div style="font-family:var(--mono);font-size:12px;color:#94a3b8;" id="mc-mean-line">Mean: —% • 100,000 worlds in — ms</div>
           <div class="ci-badge" id="mc-ci">95% Credible Interval: [—% – —%]<br/>IQR (25%–75%): [—% – —%]</div>
@@ -771,6 +771,18 @@
         </div>
       </div>
 
+      <div style="margin-top:16px;padding:16px 18px;border-radius:20px;background:rgba(0,0,0,0.38);border:1px solid rgba(244,240,232,0.11);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div style="font-size:12.5px;font-weight:600;color:#f4f0e8;letter-spacing:-0.01em;">
+            📊 Live 10-Dataset Sequential Bayesian Evidence Waterfall — How Every Telescope &amp; Detector Moves P(Simulation)
+          </div>
+          <div id="wf-mode-pill" style="font-family:var(--mono);font-size:10.5px;color:#a5a39e;">
+            100% Pure Real NASA / ESA / LIGO / NIST Data • Drag any detector slider below to test live!
+          </div>
+        </div>
+        <canvas id="cv-prob-waterfall" class="plot" style="height:316px;width:100%;"></canvas>
+      </div>
+
       <div class="constraints-grid" id="real-constraints-grid"></div>
     </section>
 
@@ -781,7 +793,7 @@
       <div class="eyebrow violet">🔮 FUTURE DISCOVERY SWITCHBOARD • LIVE 50,000-WORLD RUST WASM FORECAST</div>
       <h2>How Could Future Breakthroughs Augment the Odds of a Simulation?</h2>
       <p class="lead">
-        Our 7 real datasets already rule out cheap voxel grids, keeping today’s consensus at <strong>14.1%</strong>. Flip any combination of <strong>8 real upcoming tech &amp; physics discoveries</strong> below and watch compiled Rust recompute the exact Bayesian shift from <strong>14.1% → 99.9%+</strong>!
+        All 10 real datasets crush cheap voxel grids while Kipping’s theorem &amp; WMAP/Planck hold today’s consensus near <strong>17.8%</strong>. Flip any combination of <strong>8 upcoming tech &amp; physics discoveries</strong> below and watch compiled Rust recompute the exact Bayesian shift from <strong>17.8% → 99.9%+</strong>!
       </p>
 
       <div class="explorer-box">
@@ -794,10 +806,10 @@
       </div>
 
       <div class="btn-row">
-        <button class="preset-btn active" data-fmask="0">📍 Today (2026: 14.1%)</button>
+        <button class="preset-btn active" data-fmask="0">📍 Today (2026: 17.8%)</button>
         <button class="preset-btn" data-fmask="3">🧪 2035 Tech Surge (Brain + Photonic)</button>
-        <button class="preset-btn" data-fmask="4">🤖 2045 Conscious Sim (91.6%)</button>
-        <button class="preset-btn" data-fmask="20">🌊 2045 Sim + LIGO O5 Echoes (99.7%)</button>
+        <button class="preset-btn" data-fmask="4">🤖 2045 Conscious Sim (~96%)</button>
+        <button class="preset-btn" data-fmask="20">🌊 2045 Sim + LIGO O5 Echoes (99.8%)</button>
         <button class="whatif-pill" data-fmask="255">🔴 Full Red-Pill Breach (All 8)</button>
       </div>
 
@@ -1527,7 +1539,7 @@
     </section>
 
     <footer>
-      <strong>Cosmic Runtime v4.0</strong> — Pure-stdlib Rust + WebAssembly + Three.js + 7 Official Open-Science Datasets + 20 3D Simulation Clues.<br/>
+      <strong>Cosmic Runtime v7.0 Carbon Edition</strong> — Pure-stdlib Rust + WebAssembly + Three.js + All 10 Official NASA/ESA/LIGO/NIST Datasets + 20 3D Simulation Clues.<br/>
       Native CLI: <code>cargo run --release --bin crun -- real-all</code> &nbsp;•&nbsp;
       <a href="https://github.com/Ogilthorp3/cosmic-runtime" target="_blank" rel="noopener">github.com/Ogilthorp3/cosmic-runtime</a>
     </footer>
@@ -1541,7 +1553,7 @@
 
     const PRESETS = [
       { fpost: 35, fint: 28, nsim: 1.4, lazy: 48, stealth: 62, kipping: true },
-      { fpost: 50, fint: 45, nsim: 1.0, lazy: 55, stealth: 78, kipping: true },
+      { fpost: 85, fint: 80, nsim: 2.0, lazy: 85, stealth: 78, kipping: true },
       { fpost: 15, fint: 15, nsim: 0.7, lazy: 25, stealth: 40, kipping: true },
       { fpost: 62, fint: 50, nsim: 2.6, lazy: 80, stealth: 82, kipping: false },
     ];
@@ -1551,7 +1563,18 @@
       samples: 10000,
       seed: 20261126,
       customCsvText: null,
-      liveLogBf: { fullsky: -1.0, ligo: 0.0, qrng: -1.0, alpha: 0.0, web: 0.0 },
+      syntheticActive: false,
+      liveLogBf: {
+        fullsky: -1.018,
+        ligo: -0.952,
+        lstack: -0.841,
+        fermi: -1.442,
+        qrng: -0.983,
+        alpha: 0.792,
+        web: 0.805,
+        cmb: 0.140,
+        axis: 1.497,
+      },
     };
 
     function callWasmJson(fnName, ...args) {
@@ -1659,7 +1682,7 @@
         ctx.fillStyle = "#94a3b8"; ctx.font = "10px ui-monospace, Menlo, monospace";
         for (const t of [0, 25, 50, 75, 100]) ctx.fillText(`${t}%`, pad.l + (t / 100) * pw - 10, h - 22);
         ctx.fillStyle = "#e2e8f0";
-        ctx.fillText("Filled = Posterior (7 Real Datasets) • Gold Dashed = Prior • White = Median", pad.l, 15);
+        ctx.fillText("Filled = Posterior (All 10 Real Datasets) • Gold Dashed = Kipping Prior • White = Median", pad.l, 15);
       }
       {
         const { ctx, w, h } = setupCanvas("cv-prob-drivers");
@@ -1681,6 +1704,79 @@
           ctx.fillRect(14, y + 18, Math.max(3, (Math.min(100, d.variance_share_pct) / 100) * barMaxW), 11);
         });
       }
+      if (rep.waterfall && document.getElementById("cv-prob-waterfall")) {
+        const { ctx, w, h } = setupCanvas("cv-prob-waterfall");
+        const steps = rep.waterfall;
+        const labelW = Math.min(258, Math.max(170, w * 0.28));
+        const rightW = 148;
+        const padT = 24, padB = 22;
+        const barX0 = labelW + 10;
+        const barW = Math.max(80, w - barX0 - rightW);
+        const rowH = (h - padT - padB) / steps.length;
+        const maxProb = Math.max(0.55, ...steps.map(s => s.median_prob * 1.08));
+        const xOf = (p) => barX0 + (Math.max(0, Math.min(1, p)) / Math.min(1, maxProb)) * barW;
+
+        // Grid ticks + Kipping 50% Analytical Ceiling Line
+        ctx.font = "10px ui-monospace, Menlo, monospace";
+        for (const pct of [0, 0.15, 0.30, 0.50, 0.75, 1.0]) {
+          if (pct > maxProb + 0.02) continue;
+          const gx = xOf(pct);
+          ctx.strokeStyle = pct === 0.50 ? "rgba(229, 163, 77, 0.42)" : "rgba(244, 240, 232, 0.08)";
+          ctx.setLineDash(pct === 0.50 ? [4, 3] : []);
+          ctx.beginPath(); ctx.moveTo(gx, padT - 4); ctx.lineTo(gx, h - padB + 2); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = pct === 0.50 ? "#e5a34d" : "#706f6c";
+          ctx.fillText(pct === 0.50 ? "50% Kipping Bound" : `${Math.round(pct * 100)}%`, gx - 10, padT - 8);
+        }
+
+        steps.forEach((st, i) => {
+          const y = padT + i * rowH;
+          const cy = y + rowH * 0.5;
+          const prevP = i === 0 ? 0 : steps[i - 1].median_prob;
+          const curP = st.median_prob;
+
+          // Subtle alternating row guide
+          if (i % 2 === 1) {
+            ctx.fillStyle = "rgba(244, 240, 232, 0.022)";
+            ctx.fillRect(6, y + 1, w - 12, rowH - 2);
+          }
+
+          // Label
+          ctx.fillStyle = i === steps.length - 1 ? "#f4f0e8" : "#cbd5e1";
+          ctx.font = `${i === steps.length - 1 ? "600" : "400"} 11px -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.fillText(st.label, 10, cy + 3.5);
+
+          // Floating bridge / solid bar
+          const xStart = i <= 1 ? xOf(0) : xOf(Math.min(prevP, curP));
+          const xEnd = i <= 1 ? xOf(curP) : xOf(Math.max(prevP, curP));
+          const bw = Math.max(2.5, xEnd - xStart);
+          let col = "rgba(244, 240, 232, 0.52)";
+          if (st.channel === "kipping") col = "#e5a34d";
+          else if (st.channel === "stealth") col = st.delta_pp >= 0 ? "#30d158" : "#e05336";
+          else if (st.channel === "naive") col = st.delta_pp > 0.05 ? "#30d158" : "#2e8cff";
+
+          // Faint cumulative track + active delta segment
+          ctx.fillStyle = "rgba(244, 240, 232, 0.09)";
+          ctx.fillRect(xOf(0), cy - 5, Math.max(1, xOf(curP) - xOf(0)), 10);
+          ctx.fillStyle = col;
+          ctx.fillRect(xStart, cy - 5.5, bw, 11);
+
+          // Marker dot at running median
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(xOf(curP), cy, 2.8, 0, Math.PI * 2); ctx.fill();
+
+          // Right-hand tabular telemetry: running P(Sim) + Δpp / ln B
+          ctx.font = "10.5px ui-monospace, Menlo, monospace";
+          const medStr = `${(curP * 100).toFixed(1)}%`;
+          ctx.fillStyle = "#f4f0e8";
+          ctx.fillText(medStr, w - rightW + 8, cy + 3.5);
+          if (i > 0) {
+            const dStr = `${st.delta_pp >= 0 ? "+" : ""}${st.delta_pp.toFixed(1)}pp`;
+            ctx.fillStyle = st.delta_pp > 0.05 ? "#30d158" : st.delta_pp < -0.05 ? "#e5a34d" : "#706f6c";
+            ctx.fillText(dStr, w - rightW + 62, cy + 3.5);
+          }
+        });
+      }
     }
 
     function runProbabilityEngine() {
@@ -1698,12 +1794,30 @@
       document.getElementById("p-lazy-lbl").textContent = `${Math.round(lazy * 100)}%`;
       document.getElementById("p-stealth-lbl").textContent = `${Math.round(stealth * 100)}%`;
 
-      // Combine LIVE computed real-data naive-artifact log Bayes factors + LHAASO (-4.5) + Holometer (-5.0)
+      // Fuse ALL 10 LIVE real-data channels without double-counting GW150914 inside the 3-BH stack!
       const lb = state.liveLogBf;
-      const combinedNaiveLogBf = (lb.fullsky + lb.ligo + lb.qrng + lb.alpha + lb.web) - 4.5 - 5.0;
+      const stackInc = Math.max(-3.0, Math.min(25.0, lb.lstack - 0.5 * lb.ligo));
+
+      const injOn =
+        Number(document.getElementById("ligo-r")?.value || 0) > 0 ||
+        Number(document.getElementById("ls-r")?.value || 0) > 0 ||
+        Number(document.getElementById("fermi-xi")?.value || 0) !== 0 ||
+        document.getElementById("qrng-glitch-btn")?.classList.contains("active");
+      const wfPill = document.getElementById("wf-mode-pill");
+      if (wfPill) {
+        wfPill.textContent = injOn
+          ? "⚡ Synthetic Anomaly Injection Active — Click 'Pure Real' on modified panel to restore baseline"
+          : "100% Pure Real NASA / ESA / LIGO / NIST Data • Drag any detector slider below to test live!";
+        wfPill.style.color = injOn ? "#e5a34d" : "#a5a39e";
+      }
 
       const t0 = performance.now();
-      const rep = callWasmJson("run_sim_probability", 100000, fpost, fint, nsim, lazy, stealth, kipping, combinedNaiveLogBf, state.seed);
+      const rep = callWasmJson(
+        "run_sim_probability_v7",
+        100000, fpost, fint, nsim, lazy, stealth, kipping,
+        lb.fullsky, lb.ligo, stackInc, lb.fermi, lb.qrng, lb.alpha, lb.web, -9.50, lb.cmb, lb.axis,
+        state.seed
+      );
       const dt = performance.now() - t0;
 
       document.getElementById("mc-median").textContent = `${(rep.posterior_median * 100).toFixed(1)}%`;
@@ -1715,7 +1829,7 @@
       document.getElementById("mc-shift").textContent =
         `Real-Data Shift: ${rep.real_data_shift_pp >= 0 ? '+' : ''}${rep.real_data_shift_pp.toFixed(1)} pp (Prior ${(rep.prior_median * 100).toFixed(1)}% → Posterior ${(rep.posterior_median * 100).toFixed(1)}%)`;
       document.getElementById("mc-above50").textContent =
-        `${(rep.prob_above_50pct * 100).toFixed(1)}% of sampled worlds give P(Sim | Real Data) > 50% (7-Dataset Naive-Grid ln B₁₀ = ${rep.real_naive_log_bf.toFixed(2)}).`;
+        `${(rep.prob_above_50pct * 100).toFixed(1)}% of worlds > 50% • Max Kipping Prior = ${(Math.floor(rep.max_prior_world * 10000) / 100).toFixed(2)}% (<50%) • Naive ln B₁₀ = ${rep.real_naive_log_bf.toFixed(2)} | Stealth ln B₁₀ = ${rep.real_stealth_log_bf >= 0 ? '+' : ''}${rep.real_stealth_log_bf.toFixed(2)}.`;
 
       drawProbCharts(rep);
       document.getElementById("real-constraints-grid").innerHTML = rep.real_constraints.map(c => `
@@ -1741,7 +1855,7 @@
       document.getElementById("ligo-ms").textContent = `${dt.toFixed(1)} ms (WASM)`;
       document.getElementById("ligo-verdict").textContent = d.verdict;
       document.getElementById("sum-ligo").textContent = `${d.merger_peak_snr.toFixed(1)}σ Merger | R<${d.reflectivity_upper_bound_95.toFixed(2)}`;
-      if (refl === 0) state.liveLogBf.ligo = d.log_bayes_factor;
+      state.liveLogBf.ligo = d.log_bayes_factor;
 
       // Left: Merger Waveform H1 & Aligned -L1
       {
@@ -1814,7 +1928,7 @@
     // =========================================================================
     // REAL MODULE 2: ESA PLANCK PR3 CMB BOOT-FRAME
     // =========================================================================
-    function runCmbPanel() {
+    function runCmbPanel(updateProb = false) {
       const ec = Number(document.getElementById("cmb-ec").value);
       document.getElementById("cmb-ec-lbl").textContent = ec <= 0.05 ? "Auto Best-Fit" : `ℓ_c = ${ec.toFixed(1)}`;
       const t0 = performance.now();
@@ -1824,6 +1938,7 @@
       document.getElementById("cmb-ms").textContent = `${dt.toFixed(1)} ms (WASM)`;
       document.getElementById("cmb-verdict").textContent = d.verdict;
       document.getElementById("sum-cmb").textContent = `D₂=${d.quadrupole_obs_uk2.toFixed(0)} μK² (p=${d.low_ell_deficit_p_value.toFixed(3)})`;
+      state.liveLogBf.cmb = Math.max(-2.0, Math.min(6.0, d.log_bayes_factor_compact_box - 0.15));
 
       // Left: Full Acoustic Spectrum (log ell)
       {
@@ -1888,6 +2003,7 @@
         ["Min Box Size L", `≈ ${d.min_box_size_gpc.toFixed(1)} Gpc`, "neg"],
         ["High-ℓ χ²/dof", d.high_ell_reduced_chi2.toFixed(2), "pos"],
       ]);
+      if (updateProb) runProbabilityEngine();
     }
 
     // =========================================================================
@@ -2087,8 +2203,8 @@
       const t0 = performance.now();
       const d = callWasmJson("run_quantum_rng", glitch ? 1 : 0);
       const dt = performance.now() - t0;
+      state.liveLogBf.qrng = d.log_bayes_factor_prng_glitch;
       if (!glitch) {
-        state.liveLogBf.qrng = d.log_bayes_factor_prng_glitch;
         document.getElementById("sum-qrng").textContent = `PASS (${d.total_bits.toLocaleString()} bits)`;
       }
       renderQrng(d, dt);
@@ -2711,10 +2827,10 @@
         document.getElementById("ligo-r").value = 0.25;
         document.getElementById("ligo-inj-btn").classList.add("active");
         document.getElementById("ligo-pure-btn").classList.remove("active");
-        runLigoPanel(false);
+        runLigoPanel(true);
       });
 
-      document.getElementById("cmb-ec").addEventListener("input", runCmbPanel);
+      document.getElementById("cmb-ec").addEventListener("input", () => runCmbPanel(true));
 
       document.getElementById("fs-emin").addEventListener("change", () => runFullSkyPanel(true));
       document.getElementById("fs-emin").addEventListener("input", (e) => {
@@ -2750,7 +2866,7 @@
       document.getElementById("qrng-glitch-btn").addEventListener("click", () => {
         document.getElementById("qrng-glitch-btn").classList.add("active");
         document.getElementById("qrng-real-btn").classList.remove("active");
-        runQrngPanel(true, false);
+        runQrngPanel(true, true);
       });
       document.getElementById("qrng-live-btn").addEventListener("click", fetchLiveNistPulses);
 
@@ -2822,13 +2938,14 @@
       });
     }
 
-    function runAxisPanel() {
+    function runAxisPanel(updateProb = false) {
       const t0 = performance.now();
       const d = callWasmJson("run_cmb_axis_evil", state.seed);
       const dt = performance.now() - t0;
       document.getElementById("axis-ms").textContent = `${dt.toFixed(1)} ms (WASM)`;
       document.getElementById("axis-verdict").textContent = d.verdict;
       document.getElementById("sum-axis").textContent = `${d.alignment_angle_deg.toFixed(1)}° Align (p=${d.alignment_p_value.toFixed(4)})`;
+      state.liveLogBf.axis = d.log_bayes_factor;
 
       // Left: Real Full-Sky Galactic Mollweide Temperature Map + Quadrupole & Octupole Axes!
       {
@@ -2904,11 +3021,12 @@
         ["D₂ / D₃ Power", `${d.d2_quadrupole_uk2.toFixed(0)} / ${d.d3_octupole_uk2.toFixed(0)} μK²`, "warn"],
         ["ℓ=2 vs ℓ=3 Angle", `${d.alignment_angle_deg.toFixed(1)}° (vs 57.3° null)`, "warn"],
         ["Alignment p-val", d.alignment_p_value.toFixed(4), "warn"],
-        ["Antipodal C(π)", `${d.antipodal_corr_r >= 0 ? "+" : ""}${d.antipodal_corr_r.toFixed(3)} (p=${d.antipodal_p_value.toFixed(2)})`, "neg"],
+        ["Equal-Area C(π)", `${d.antipodal_corr_r >= 0 ? "+" : ""}${d.antipodal_corr_r.toFixed(3)} (${d.antipodal_z_score >= 0 ? "+" : ""}${d.antipodal_z_score.toFixed(2)}σ)`, "warn"],
       ]);
+      if (updateProb) runProbabilityEngine();
     }
 
-    function runFermiPanel() {
+    function runFermiPanel(updateProb = false) {
       const xi = Number(document.getElementById("fermi-xi").value);
       document.getElementById("fermi-xi-lbl").textContent = xi === 0 ? "0.00 (Pure Real)" : `${xi.toFixed(1)} (Injected Pixel Lag)`;
       const t0 = performance.now();
@@ -2918,6 +3036,7 @@
       document.getElementById("fermi-verdict").textContent = d.verdict;
       const isAlert = Math.abs(d.z_score) >= 3.5;
       document.getElementById("fermi-banner").className = "verdict-banner " + (isAlert ? "strong" : "real-ok");
+      state.liveLogBf.fermi = d.log_bayes_factor;
       if (xi === 0) {
         document.getElementById("sum-fermi").textContent = `Z=${d.z_score >= 0 ? "+" : ""}${d.z_score.toFixed(2)}σ | E_QG>${d.eqg1_lower_bound_gev.toExponential(1)}`;
       }
@@ -2974,9 +3093,10 @@
         ["95% E_QG,1", `> ${d.eqg1_lower_bound_gev.toExponential(2)} GeV`, "warn"],
         ["Planck Ratio", `${(d.eqg1_planck_ratio * 100).toFixed(1)}% E_Planck`, "neg"],
       ]);
+      if (updateProb) runProbabilityEngine();
     }
 
-    function runLigoStackPanel() {
+    function runLigoStackPanel(updateProb = false) {
       const refl = Number(document.getElementById("ls-r").value);
       document.getElementById("ls-r-lbl").textContent = refl === 0 ? "0.00 (Pure Real)" : `${refl.toFixed(2)} (Stacked Inject)`;
       const t0 = performance.now();
@@ -2986,6 +3106,7 @@
       document.getElementById("ls-verdict").textContent = d.verdict;
       const isAlert = d.stacked_snr_at_x1 >= 3.8;
       document.getElementById("ls-banner").className = "verdict-banner " + (isAlert ? "strong" : "real-ok");
+      state.liveLogBf.lstack = d.log_bayes_factor;
       if (refl === 0) {
         document.getElementById("sum-lstack").textContent = `3 BHs | R<${d.reflectivity_upper_bound_95.toFixed(2)}`;
       }
@@ -3052,6 +3173,7 @@
         ["Best Stack (Post-p)", `${d.best_stacked_snr.toFixed(2)}σ (p=${d.post_trial_p_value.toFixed(3)})`, "pos"],
         ["95% CL Horizon R", `< ${d.reflectivity_upper_bound_95.toFixed(2)}`, "warn"],
       ]);
+      if (updateProb) runProbabilityEngine();
     }
 
     function runAllReal() {
@@ -3101,9 +3223,11 @@
       if (!wasm) return;
       syncFutureSwitchCards();
       const lb = state.liveLogBf;
-      const baseNaive = (lb.fullsky + lb.ligo + lb.qrng + lb.alpha + lb.web) - 4.5 - 5.0;
+      const stackInc = Math.max(-3.0, Math.min(25.0, lb.lstack - 0.5 * lb.ligo));
+      const baseNaive = (lb.fullsky + lb.ligo + stackInc + lb.fermi + lb.qrng + lb.alpha + lb.web) - 9.50;
+      const baseStealth = lb.cmb + lb.axis;
       const t0 = performance.now();
-      const rep = callWasmJson("run_future_switchboard", futureMask, 40000, baseNaive, state.seed);
+      const rep = callWasmJson("run_future_switchboard_v7", futureMask, 40000, baseNaive, baseStealth, state.seed);
       const dt = performance.now() - t0;
 
       document.getElementById("fut-median").textContent = `${(rep.posterior_median * 100).toFixed(1)}%`;
@@ -3144,15 +3268,15 @@
         const bh = (d / maxD) * ph * 0.92;
         ctx.fillRect(pad.l + i * bw + 1, h - pad.b - bh, Math.max(2, bw - 2), bh);
       });
-      // Today's 14.1% baseline line vs new median line
-      const xBase = pad.l + 0.141 * pw;
+      // Today's baseline line vs new median line
+      const xBase = pad.l + rep.baseline_median * pw;
       ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.moveTo(xBase, pad.t); ctx.lineTo(xBase, h - pad.b); ctx.stroke(); ctx.restore();
       const xMed = pad.l + rep.posterior_median * pw;
       ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.moveTo(xMed, pad.t); ctx.lineTo(xMed, h - pad.b); ctx.stroke();
       ctx.fillStyle = "#e2e8f0"; ctx.font = "10px ui-monospace, Menlo, monospace";
-      ctx.fillText("Gold Dashed = Today (14.1%) • White Line = Forecast Median", pad.l, 14);
+      ctx.fillText(`Gold Dashed = Today (${(rep.baseline_median * 100).toFixed(1)}%) • White Line = Forecast Median`, pad.l, 14);
     }
 
     function wireFutureAndBadges() {
@@ -3197,23 +3321,24 @@
       });
 
       // Fermi GRB 090510 Controls
-      document.getElementById("fermi-xi")?.addEventListener("input", () => runFermiPanel());
+      document.getElementById("fermi-xi")?.addEventListener("change", () => runFermiPanel(true));
+      document.getElementById("fermi-xi")?.addEventListener("input", () => runFermiPanel(false));
       document.getElementById("fermi-pure-btn")?.addEventListener("click", () => {
         document.getElementById("fermi-xi").value = 0;
         document.getElementById("fermi-pure-btn").classList.add("active");
         document.getElementById("fermi-inj-btn").classList.remove("active");
-        runFermiPanel();
+        runFermiPanel(true);
       });
       document.getElementById("fermi-inj-btn")?.addEventListener("click", () => {
         document.getElementById("fermi-xi").value = 1.5;
         document.getElementById("fermi-inj-btn").classList.add("active");
         document.getElementById("fermi-pure-btn").classList.remove("active");
-        runFermiPanel();
+        runFermiPanel(true);
         notifyBadge("fermi_dispersion");
       });
 
       // 3-BH LIGO Stack Controls
-      document.getElementById("ls-r")?.addEventListener("change", () => runLigoStackPanel());
+      document.getElementById("ls-r")?.addEventListener("change", () => runLigoStackPanel(true));
       document.getElementById("ls-r")?.addEventListener("input", (e) => {
         const v = Number(e.target.value);
         document.getElementById("ls-r-lbl").textContent = v === 0 ? "0.00 (Pure Real)" : `${v.toFixed(2)} (Stacked Inject)`;
@@ -3222,13 +3347,13 @@
         document.getElementById("ls-r").value = 0;
         document.getElementById("ls-pure-btn").classList.add("active");
         document.getElementById("ls-inj-btn").classList.remove("active");
-        runLigoStackPanel();
+        runLigoStackPanel(true);
       });
       document.getElementById("ls-inj-btn")?.addEventListener("click", () => {
         document.getElementById("ls-r").value = 0.16;
         document.getElementById("ls-inj-btn").classList.add("active");
         document.getElementById("ls-pure-btn").classList.remove("active");
-        runLigoStackPanel();
+        runLigoStackPanel(true);
       });
     }
 
@@ -3248,7 +3373,7 @@
         wasm = inst.instance;
         badges.forEach((b) => {
           b.className = "pill status-ok";
-          b.innerHTML = `<span class="dot"></span>RUST WASM v6 LIVE (${kb} KB)`;
+          b.innerHTML = `<span class="dot"></span>RUST WASM v7 CARBON (${kb} KB)`;
         });
         runAllReal();
         renderDetectorSuite();

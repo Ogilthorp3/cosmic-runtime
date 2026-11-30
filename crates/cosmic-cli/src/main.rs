@@ -8,17 +8,23 @@ use std::time::Instant;
 use cosmic_core::experiments::alpha_drift::run_alpha_drift_test;
 use cosmic_core::experiments::bayesian::{run_full_proof_suite, SimulationMode};
 use cosmic_core::experiments::bell_chsh::run_bell_chsh_test;
+use cosmic_core::experiments::cmb_axis_evil::run_cmb_axis_evil_test;
 use cosmic_core::experiments::cosmic_web_fft::run_cosmic_web_fft_test;
+use cosmic_core::experiments::fermi_grb::run_fermi_grb_test;
 use cosmic_core::experiments::fullsky_uhecr::run_fullsky_uhecr_test;
 use cosmic_core::experiments::gzk_lattice::run_gzk_lattice_test;
 use cosmic_core::experiments::holometer::run_holometer_test;
 use cosmic_core::experiments::infodynamics::run_infodynamics_test;
 use cosmic_core::experiments::ligo_echoes::run_ligo_echo_test;
+use cosmic_core::experiments::ligo_stack::run_ligo_stack_test;
 use cosmic_core::experiments::planck_cmb::run_planck_cmb_test;
 use cosmic_core::experiments::qecc_adinkra::run_qecc_adinkra_test;
 use cosmic_core::experiments::quantum_rng::run_quantum_rng_test;
 use cosmic_core::experiments::real_auger::analyze_real_auger;
-use cosmic_core::experiments::sim_probability::{run_simulation_probability_mc, SimProbParams};
+use cosmic_core::experiments::sim_probability::{
+    run_simulation_probability_mc, run_simulation_probability_mc_with_channels, SimProbParams,
+    TenDatasetEvidence,
+};
 use cosmic_core::null_cone::{
     analyze_null_cone, er_epr_null_residual, graviton_pair_amplitude, CausalDiamond,
     SEN_ONE_LOOP_COEFF,
@@ -88,28 +94,53 @@ fn run_real_all_cmd() {
     println!("      Drift ln(B_10) = {:+.3} | {}", alpha.log_bayes_factor_drift, alpha.verdict);
 
     let web = run_cosmic_web_fft_test(220.0, 20, 2026_1126);
-    println!("\n[6/6] 2MRS 10,000-Galaxy Real 32³ 3D Cosmic Web FFT ({} galaxies in {:.0} Mpc/h box)",
+    println!("\n[6/9] 2MRS 10,000-Galaxy Real 32³ 3D Cosmic Web FFT ({} galaxies in {:.0} Mpc/h box)",
         web.galaxies_in_box, web.box_size_mpch);
     println!("      P_axis/P_diag = {:.3} vs null {:.3}±{:.3} (Z={:+.2}σ, p={:.3})",
         web.observed_axis_diag_ratio, web.null_axis_diag_mean, web.null_axis_diag_std, web.anisotropy_z_score, web.p_value);
     println!("      ln(B_10) = {:+.3} | {}", web.log_bayes_factor, web.verdict);
 
-    // Combine all real naive-artifact log Bayes factors into 100k Monte Carlo
-    let combined_real_naive = fs.log_bayes_factor
-        + ligo.log_bayes_factor
-        + qrng.log_bayes_factor_prng_glitch
-        + alpha.log_bayes_factor_drift
-        + web.log_bayes_factor;
-    let mut params = SimProbParams::preset(0, combined_real_naive);
+    let lstack = run_ligo_stack_test(0.0);
+    println!("\n[7/9] Coherent 3-Black-Hole LIGO Stack (GW150914 + GW151226 + GW170814)");
+    println!("      SNR@x=1.00 = {:+.2}σ | R_95 < {:.2} | ln(B_10) = {:+.3}",
+        lstack.stacked_snr_at_x1, lstack.reflectivity_upper_bound_95, lstack.log_bayes_factor);
+
+    let fermi = run_fermi_grb_test(0.0, 2026_1126);
+    println!("\n[8/9] NASA Fermi-LAT GRB 090510 ({} prompt photons, z=0.903, 7.34 Gly)", fermi.prompt_photons_used);
+    println!("      Dispersion Z = {:+.2}σ | E_QG,1 > {:.2e} GeV | ln(B_10) = {:+.3}",
+        fermi.z_score, fermi.eqg1_lower_bound_gev, fermi.log_bayes_factor);
+
+    let wmap = run_cmb_axis_evil_test(2026_1126);
+    println!("\n[9/9] NASA WMAP 9yr Full-Sky CMB Axis of Evil (3,072 equal-area HEALPix pixels)");
+    println!("      ℓ=2 vs ℓ=3 angle = {:.1}° (p={:.4}) | Equal-Area C(π) = {:+.3} (Z={:+.2}σ) | ln(B_10) = {:+.3}",
+        wmap.alignment_angle_deg, wmap.alignment_p_value, wmap.antipodal_corr_r, wmap.antipodal_z_score, wmap.log_bayes_factor);
+
+    // Fuse ALL 10 real evidence channels (incremental 3-BH stack adds GW151226 + GW170814 without double-counting GW150914)
+    let stack_inc = (lstack.log_bayes_factor - 0.5 * ligo.log_bayes_factor).clamp(-3.0, 20.0);
+    let planck_net = (cmb.log_bayes_factor_compact_box - 0.15).clamp(-2.0, 6.0);
+    let channels = TenDatasetEvidence {
+        uhecr_fullsky: fs.log_bayes_factor,
+        ligo_gw150914: ligo.log_bayes_factor,
+        ligo_stack_inc: stack_inc,
+        fermi_grb090510: fermi.log_bayes_factor,
+        nist_beacon_qrng: qrng.log_bayes_factor_prng_glitch,
+        alpha_quasars: alpha.log_bayes_factor_drift,
+        twomrs_web_fft: web.log_bayes_factor,
+        lit_bounds: -9.5,
+        planck_cmb_box: planck_net,
+        wmap_axis_evil: wmap.log_bayes_factor,
+    };
+    let mut params = SimProbParams::preset(0, fs.log_bayes_factor);
     params.worlds = 100_000;
-    let mc = run_simulation_probability_mc(params, 2026_1126);
+    let mc = run_simulation_probability_mc_with_channels(params, channels, 2026_1126);
     println!("\n================================================================================");
-    println!("  MULTI-MESSENGER 100,000-WORLD P(SIMULATION | ALL 7 REAL DATASETS) ({:.0} ms total)",
+    println!("  MULTI-MESSENGER 100,000-WORLD P(SIMULATION | ALL 10 REAL CHANNELS) ({:.0} ms total)",
         t0.elapsed().as_secs_f64() * 1000.0);
-    println!("  Combined Real-Data Naive-Artifact ln(B_10) : {:+.2}", mc.real_naive_log_bf);
+    println!("  Naive-Grid ln(B_10) = {:+.2} | Stealth-Topology ln(B_10) = {:+.2}",
+        mc.real_naive_log_bf, mc.real_stealth_log_bf);
     println!("  POSTERIOR MEDIAN : {:.1}%  (Mean {:.1}%, 95% CI [{:.1}% – {:.1}%])",
         mc.posterior_median * 100.0, mc.posterior_mean * 100.0, mc.ci95_low * 100.0, mc.ci95_high * 100.0);
-    println!("  REAL-DATA SHIFT  : {:+.2} pp", mc.real_data_shift_pp);
+    println!("  REAL-DATA SHIFT  : {:+.2} pp (vs Kipping Prior {:.1}%)", mc.real_data_shift_pp, mc.prior_median * 100.0);
     println!("================================================================================");
 }
 

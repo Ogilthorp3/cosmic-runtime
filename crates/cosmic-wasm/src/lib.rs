@@ -13,7 +13,9 @@ use cosmic_core::experiments::cmb_axis_evil::run_cmb_axis_evil_test;
 use cosmic_core::experiments::cosmic_web_fft::run_cosmic_web_fft_test;
 use cosmic_core::experiments::fermi_grb::run_fermi_grb_test;
 use cosmic_core::experiments::fullsky_uhecr::run_fullsky_uhecr_test;
-use cosmic_core::experiments::future_breakthroughs::run_future_breakthroughs;
+use cosmic_core::experiments::future_breakthroughs::{
+    run_future_breakthroughs, run_future_breakthroughs_dual,
+};
 use cosmic_core::experiments::gzk_lattice::run_gzk_lattice_test;
 use cosmic_core::experiments::holometer::run_holometer_test;
 use cosmic_core::experiments::infodynamics::run_infodynamics_test;
@@ -24,7 +26,10 @@ use cosmic_core::experiments::qecc_adinkra::run_qecc_adinkra_test;
 use cosmic_core::experiments::quantum_rng::run_quantum_rng_test;
 use cosmic_core::experiments::real_auger::analyze_real_auger;
 use cosmic_core::experiments::reality_sandbox::SandboxEngine;
-use cosmic_core::experiments::sim_probability::{run_simulation_probability_mc, SimProbParams};
+use cosmic_core::experiments::sim_probability::{
+    run_simulation_probability_mc, run_simulation_probability_mc_with_channels, SimProbParams,
+    TenDatasetEvidence,
+};
 use cosmic_core::null_cone::analyze_null_cone;
 
 static SANDBOX: Mutex<Option<SandboxEngine>> = Mutex::new(None);
@@ -80,8 +85,59 @@ pub extern "C" fn run_sim_probability(
         stealth_architecture_frac: stealth_frac,
         apply_kipping_penalty: apply_kipping != 0,
         real_naive_log_bf,
+        real_stealth_log_bf: 0.28,
     };
     leak_json(run_simulation_probability_mc(params, seed as u64).to_json())
+}
+
+/// 1b. v7.0 Full 10-Dataset Dual-Channel Hierarchical Monte Carlo + Exact Sequential Waterfall.
+#[no_mangle]
+#[allow(clippy::too_many_arguments)]
+pub extern "C" fn run_sim_probability_v7(
+    worlds: u32,
+    f_posthuman: f64,
+    f_interest: f64,
+    log10_sims_median: f64,
+    lazy_feasibility: f64,
+    stealth_frac: f64,
+    apply_kipping: u32,
+    bf_uhecr: f64,
+    bf_ligo_gw150914: f64,
+    bf_ligo_stack_inc: f64,
+    bf_fermi_grb: f64,
+    bf_nist_qrng: f64,
+    bf_alpha_quasars: f64,
+    bf_twomrs_web: f64,
+    bf_lit_bounds: f64,
+    bf_planck_cmb: f64,
+    bf_wmap_axis: f64,
+    seed: u32,
+) -> u64 {
+    let channels = TenDatasetEvidence {
+        uhecr_fullsky: bf_uhecr,
+        ligo_gw150914: bf_ligo_gw150914,
+        ligo_stack_inc: bf_ligo_stack_inc,
+        fermi_grb090510: bf_fermi_grb,
+        nist_beacon_qrng: bf_nist_qrng,
+        alpha_quasars: bf_alpha_quasars,
+        twomrs_web_fft: bf_twomrs_web,
+        lit_bounds: bf_lit_bounds,
+        planck_cmb_box: bf_planck_cmb,
+        wmap_axis_evil: bf_wmap_axis,
+    };
+    let params = SimProbParams {
+        preset_name: "interactive-10-dataset",
+        worlds: worlds as usize,
+        f_posthuman,
+        f_interest,
+        log10_sims_median,
+        lazy_feasibility,
+        stealth_architecture_frac: stealth_frac,
+        apply_kipping_penalty: apply_kipping != 0,
+        real_naive_log_bf: channels.naive_sum(),
+        real_stealth_log_bf: channels.stealth_sum(),
+    };
+    leak_json(run_simulation_probability_mc_with_channels(params, channels, seed as u64).to_json())
 }
 
 /// 2. Real LIGO GW150914 H1×L1 Black Hole Merger & Horizon Echo Comb Detector.
@@ -211,6 +267,26 @@ pub extern "C" fn run_future_switchboard(
     leak_json(
         run_future_breakthroughs(mask, worlds as usize, base_real_naive_log_bf, seed as u64)
             .to_json(),
+    )
+}
+
+#[no_mangle]
+pub extern "C" fn run_future_switchboard_v7(
+    mask: u32,
+    worlds: u32,
+    base_real_naive_log_bf: f64,
+    base_real_stealth_log_bf: f64,
+    seed: u32,
+) -> u64 {
+    leak_json(
+        run_future_breakthroughs_dual(
+            mask,
+            worlds as usize,
+            base_real_naive_log_bf,
+            base_real_stealth_log_bf,
+            seed as u64,
+        )
+        .to_json(),
     )
 }
 

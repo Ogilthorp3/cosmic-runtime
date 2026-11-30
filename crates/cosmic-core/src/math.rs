@@ -233,6 +233,48 @@ pub fn normal_upper_p(z: f64) -> f64 {
     (0.5 * erfc(z / std::f64::consts::SQRT_2)).clamp(0.0, 1.0)
 }
 
+/// Exact analytical upper-tail survival probability P(Chi^2_3 >= x) for 3 degrees of freedom:
+/// P(Chi^2_3 >= x) = erfc(sqrt(x / 2)) + sqrt(2 x / pi) * exp(-x / 2).
+pub fn chi2_dof3_upper_p(x: f64) -> f64 {
+    if x <= 0.0 {
+        return 1.0;
+    }
+    let half_x = 0.5 * x;
+    let term1 = erfc(half_x.sqrt());
+    let term2 = (2.0 * x / PI).sqrt() * (-half_x).exp();
+    (term1 + term2).clamp(0.0, 1.0)
+}
+
+/// Inverse two-sided standard normal Z >= 0 from two-sided p-value `p = erfc(Z / sqrt(2))`.
+/// Uses 54-step monotonic bisection on `[0.0, 38.5]`, guaranteeing unconditional convergence
+/// without derivative underflow or tail overshoot.
+pub fn normal_two_sided_z_from_p(p: f64) -> f64 {
+    let pc = p.clamp(1e-300, 1.0);
+    if pc >= 1.0 {
+        return 0.0;
+    }
+    let mut lo = 0.0_f64;
+    let mut hi = 38.5_f64;
+    for _ in 0..54 {
+        let mid = 0.5 * (lo + hi);
+        if erfc(mid / std::f64::consts::SQRT_2) > pc {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    0.5 * (lo + hi)
+}
+
+/// Converts a 3-DOF Delta-Chi^2 improvement (e.g., 3D spatial dipole dx, dy, dz) into its exact
+/// two-sided Gaussian-equivalent sigma significance under Wilks' theorem.
+pub fn chi2_dof3_equiv_sigma(delta_chi2: f64) -> f64 {
+    if delta_chi2 <= 0.0 {
+        return 0.0;
+    }
+    normal_two_sided_z_from_p(chi2_dof3_upper_p(delta_chi2))
+}
+
 /// Formats an `f64` safely for JSON (mapping non-finite values to `0.0`).
 pub fn json_f64(v: f64) -> String {
     if v.is_finite() {

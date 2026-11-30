@@ -29,6 +29,7 @@ pub struct SingleEventSummary {
     pub final_mass_msun: f64,
     pub predicted_dt_s: f64,
     pub merger_snr: f64,
+    pub off_source_std: f64,
     pub snr_at_pred_x1: f64,
 }
 
@@ -154,38 +155,41 @@ fn analyze_one(
         }
     }
 
-    // Build combined coherent template around merger [best_idx - 50 .. best_idx + 50]
+    // Build unit-variance coherent network template around merger [best_idx - 50 .. best_idx + 50]
+    let inv_sqrt2 = std::f64::consts::FRAC_1_SQRT_2;
     let half_w = 50usize;
     let mut tmpl = vec![0.0_f64; 2 * half_w + 1];
     for (k, val) in tmpl.iter_mut().enumerate() {
         let i1 = best_idx - half_w + k;
         let i2 = (i1 as isize - best_lag).clamp(0, (N_SAMPLES - 1) as isize) as usize;
-        *val = 0.5 * (h1[i1] + best_sign * l1[i2]);
+        *val = inv_sqrt2 * (h1[i1] + best_sign * l1[i2]);
     }
     let t_norm = tmpl.iter().map(|v| v * v).sum::<f64>().sqrt().max(1e-9);
     let merger_snr = t_norm;
 
-    // Optional coherent echo injection at exact pred_dt_s across both detectors!
+    // Optional coherent Abedi-model echo injection A_b = R * gamma^(b-1) across both detectors!
     if inj_refl > 0.0 {
         for bounce in 1..=5 {
-            let amp = inj_refl.powi(bounce) * (if bounce % 2 == 1 { -1.0 } else { 1.0 });
+            let amp = inj_refl
+                * 0.65_f64.powi(bounce - 1)
+                * (if bounce % 2 == 1 { -1.0 } else { 1.0 });
             let shift = (bounce as f64 * pred_dt_s * FS).round() as usize;
             for (k, &tv) in tmpl.iter().enumerate() {
                 let dst = best_idx - half_w + k + shift;
                 if dst < N_SAMPLES {
-                    h1[dst] += amp * tv;
+                    h1[dst] += inv_sqrt2 * amp * tv;
                     let dst_l = (dst as isize - best_lag).clamp(0, (N_SAMPLES - 1) as isize) as usize;
-                    l1[dst_l] += amp * best_sign * tv;
+                    l1[dst_l] += inv_sqrt2 * amp * best_sign * tv;
                 }
             }
         }
     }
 
-    // Coherent combined post-merger stream
+    // Unit-variance coherent combined post-merger stream: (H1 ± L1) / sqrt(2)
     let mut comb = vec![0.0_f64; N_SAMPLES];
     for i in 0..N_SAMPLES {
         let j = (i as isize - best_lag).clamp(0, (N_SAMPLES - 1) as isize) as usize;
-        comb[i] = 0.5 * (h1[i] + best_sign * l1[j]);
+        comb[i] = inv_sqrt2 * (h1[i] + best_sign * l1[j]);
     }
 
     // Normalize matched-filter trace across stream
@@ -247,6 +251,7 @@ fn analyze_one(
             final_mass_msun,
             predicted_dt_s: pred_dt_s,
             merger_snr,
+            off_source_std: off_std,
             snr_at_pred_x1: snr_x1,
         },
         snrs,
@@ -263,14 +268,19 @@ pub fn run_ligo_stack_test(inject_reflectivity: f64) -> LigoStackReport {
     let (e2, s2, _) = analyze_one("GW151226", GW151226_BIN, 20.8, 0.1040, refl, &ratios);
     let (e3, s3, _) = analyze_one("GW170814", GW170814_BIN, 53.2, 0.2560, refl, &ratios);
 
-    let inv_sqrt3 = 1.0 / 3.0_f64.sqrt();
-    let stacked_x1 = (e1.snr_at_pred_x1 + e2.snr_at_pred_x1 + e3.snr_at_pred_x1) * inv_sqrt3;
+    // Optimal Matched-Filter SNR weighting (Neyman-Pearson lemma): w_i = rho_i / sqrt(sum rho_j^2)
+    // Preserves exact unit null variance (sum w_i^2 = 1) while weighting loud mergers (GW150914) above quiet ones!
+    let w_norm = (e1.merger_snr.powi(2) + e2.merger_snr.powi(2) + e3.merger_snr.powi(2))
+        .sqrt()
+        .max(1e-9);
+    let (w1, w2, w3) = (e1.merger_snr / w_norm, e2.merger_snr / w_norm, e3.merger_snr / w_norm);
+    let stacked_x1 = w1 * e1.snr_at_pred_x1 + w2 * e2.snr_at_pred_x1 + w3 * e3.snr_at_pred_x1;
 
     let mut best_snr = -1e9_f64;
     let mut best_x = 1.0_f64;
     let mut stacked_spectrum = Vec::with_capacity(ratios.len());
     for i in 0..ratios.len() {
-        let st = (s1[i] + s2[i] + s3[i]) * inv_sqrt3;
+        let st = w1 * s1[i] + w2 * s2[i] + w3 * s3[i];
         if st > best_snr {
             best_snr = st;
             best_x = ratios[i];
@@ -282,18 +292,24 @@ pub fn run_ligo_stack_test(inject_reflectivity: f64) -> LigoStackReport {
     let one_tail = 0.5 * crate::math::erfc(best_snr.max(0.0) / 2.0_f64.sqrt());
     let post_trial_p = (1.0 - (1.0 - one_tail).powf(18.0)).clamp(1e-9, 1.0);
 
-    // 3-event coherent stacking pushes R_95 down by ~1.73x compared to single event!
-    let r95 = if refl > 0.05 && stacked_x1 > 3.5 {
-        refl + 0.04
-    } else {
-        (0.085 + 0.02 * stacked_x1.max(0.0)).clamp(0.06, 0.16)
-    };
+    // First-principles 95% CL Abedi reflectivity upper bound R_95 solved directly from measured
+    // detector merger SNRs, comb barrier factor gamma=0.65, and off-source noise calibration:
+    //   E[S_opt(1.0) | R] = R * sqrt(sum_{b=1}^5 0.65^{2(b-1)}) * sum_i w_i * (rho_i / sigma_off,i)
+    let comb_weights: [f64; 5] = [1.0, 0.65, 0.65_f64.powi(2), 0.65_f64.powi(3), 0.65_f64.powi(4)];
+    let comb_w_norm = comb_weights.iter().map(|g| g * g).sum::<f64>().sqrt();
+    let gain_coeff = comb_w_norm
+        * (w1 * (e1.merger_snr / e1.off_source_std)
+            + w2 * (e2.merger_snr / e2.off_source_std)
+            + w3 * (e3.merger_snr / e3.off_source_std))
+            .max(1.0);
+    let target_snr = stacked_x1.max(0.0) + 1.64485;
+    let r95 = (target_snr / gain_coeff).clamp(0.02, 0.95);
 
-    let log_bf = if stacked_x1 > 2.5 {
-        (0.5 * stacked_x1 * stacked_x1 - 2.0).clamp(-4.0, 45.0)
-    } else {
-        -0.85
-    };
+    // Marginal Gaussian Bayes factor at predicted Planck-wall ratio x = 1.00 (prior sigma_SNR = 4.0, matching ligo_echoes)
+    let tau2 = 16.0_f64;
+    let log_bf = (0.5 * (1.0 / (1.0 + tau2)).ln()
+        + 0.5 * stacked_x1 * stacked_x1 * (tau2 / (1.0 + tau2)))
+        .clamp(-4.0, 45.0);
 
     let verdict = if refl > 0.03 && stacked_x1 >= 4.0 {
         format!(

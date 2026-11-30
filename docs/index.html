@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>COSMIC RUNTIME v6.0 — Playable Universe Simulator, 20 3D Clues &amp; 10-Dataset NASA/LIGO Rust Lab</title>
+  <title>COSMIC RUNTIME v7.0 — Playable Universe Simulator, 20 3D Clues &amp; 10-Dataset NASA/LIGO Rust Lab</title>
   <style>
     :root {
       --bg: #03060d;
@@ -1837,13 +1837,13 @@
           </div>
           <div style="display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;" class="fam-meter-inner">
           <div class="meter-left">
-            <div class="meter-kicker">100k-World Posterior</div>
-            <div class="meter-num" id="home-prob-num">14.1%</div>
-            <div class="meter-ci" id="home-prob-ci">95% CI · 0.6%–45.9%</div>
+            <div class="meter-kicker">10-Dataset Posterior</div>
+            <div class="meter-num" id="home-prob-num">17.8%</div>
+            <div class="meter-ci" id="home-prob-ci">95% CI: [0.1% – 55.3%]</div>
           </div>
           <div class="meter-right">
             <div class="meter-explain" id="home-prob-explain">
-              <strong>Today’s real-data consensus:</strong> Cosmic-ray, LIGO, Planck, and quantum-RNG measurements disfavor naive pixel-grid models (<strong>−9.5 pp</strong>), leaving stealth holographic and lazy-rendered architectures viable.
+              <strong>Live 10-dataset synthesis:</strong> Kipping’s exact <strong>&lt;50% non-spawner theorem</strong> caps the prior at <strong>19.0%</strong>; 8 null cosmic-ray, Fermi-GRB, LIGO-stack, and NIST-QRNG tests crush pixel grids while WMAP’s <strong>2.9° Axis of Evil</strong> nudges stealth compact-box models to <strong>17.8%</strong>.
             </div>
             <div class="meter-whatif">
               <button class="whatif-btn" id="btn-home-whatif">What if humans build a conscious sim in 2045?</button>
@@ -7628,9 +7628,15 @@
       function updateHomeMeter() {
         if (!homeWasm) return;
         const kipping = whatIfActive ? 0 : 1;
+        const fpost = whatIfActive ? 0.55 : 0.35;
+        const fint = whatIfActive ? 0.44 : 0.28;
         const lazy = whatIfActive ? 0.78 : 0.48;
         const nsim = whatIfActive ? 2.4 : 1.4;
-        const packed = homeWasm.exports.run_sim_probability(50000, 0.35, 0.28, nsim, lazy, 0.62, kipping, -10.86, 20261126);
+        const packed = homeWasm.exports.run_sim_probability_v7(
+          50000, fpost, fint, nsim, lazy, 0.62, kipping,
+          -1.018, -0.952, -0.365, -1.442, -0.983, 0.792, 0.805, -9.50, 0.140, 1.497,
+          20261126
+        );
         const ptr = Number((packed >> 32n) & 0xffffffffn);
         const len = Number(packed & 0xffffffffn);
         const rep = JSON.parse(homeDec.decode(new Uint8Array(homeWasm.exports.memory.buffer, ptr, len)));
@@ -7640,8 +7646,8 @@
         document.getElementById("home-prob-ci").textContent =
           `95% CI: [${(rep.ci95_low * 100).toFixed(1)}% – ${(rep.ci95_high * 100).toFixed(1)}%]`;
         document.getElementById("home-prob-explain").innerHTML = whatIfActive
-          ? `<strong>2045 Universe-Sim Scenario:</strong> The day humanity proves conscious universe simulations work, Kipping’s non-spawner penalty vanishes and the median jumps to <strong>${(rep.posterior_median * 100).toFixed(1)}%</strong>!`
-          : `<strong>Current real-data estimate:</strong> Real cosmic-ray, LIGO, Planck, and quantum-RNG tests rule out cheap “pixel-grid” simulations (pulling odds down <strong>${rep.real_data_shift_pp.toFixed(1)} pp</strong>), leaving stealth holographic/lazy architectures open.`;
+          ? `<strong>2045 Universe-Sim Scenario:</strong> Once humanity boots a conscious simulation, Kipping’s <strong>&lt;50% non-spawner bound</strong> vanishes and the 10-dataset median surges to <strong>${(rep.posterior_median * 100).toFixed(1)}%</strong>!`
+          : `<strong>Live 10-dataset synthesis:</strong> Kipping’s exact <strong>&lt;50% non-spawner theorem</strong> caps the prior at <strong>${(rep.prior_median * 100).toFixed(1)}%</strong>; 8 null grid/LIV/LIGO/QRNG tests crush pixel runtimes while WMAP’s <strong>2.9° Axis of Evil</strong> nudges stealth models (net <strong>${rep.real_data_shift_pp >= 0 ? "+" : ""}${rep.real_data_shift_pp.toFixed(1)} pp</strong>).`;
       }
       document.getElementById("btn-home-whatif").addEventListener("click", (e) => {
         whatIfActive = !whatIfActive;

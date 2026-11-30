@@ -590,7 +590,7 @@
         </div>
 
         <div class="tip-box">
-          <strong>🕹️ How to Beat the Cosmos:</strong> Tap glowing <strong>⚡ Coolant Orbs</strong> for heat relief + combos, tap <strong>⚛️ EPR Twins</strong> for instant quantum collapse points, drop <strong>🕳️ Black Holes</strong> to slow curious observers, and hit <strong>🧹 GC Sweep</strong> whenever Server Heat climbs!
+          <strong>🕹️ How to Beat the Cosmos:</strong> Tap glowing <strong>⚡ Coolant Orbs</strong> before they expire (missing one resets your <strong>Combo</strong>!), tap <strong>⚛️ EPR Twins</strong> for quantum collapse, drop <strong>🕳️ Black Holes</strong> as Bekenstein entropy sinks so <strong>🧹 Uncompute GC</strong> avoids Landauer heat penalties!
         </div>
       </aside>
     </div>
@@ -822,10 +822,10 @@
       const gcBtn = document.getElementById("btn-gc");
       if (snap.gc_cooldown > 0 && mode === 0) {
         gcBtn.disabled = true;
-        gcBtn.textContent = `GC Sweep (${Math.ceil(snap.gc_cooldown / 20)}s)`;
+        gcBtn.textContent = `Uncompute (${Math.ceil(snap.gc_cooldown / 20)}s)`;
       } else {
         gcBtn.disabled = false;
-        gcBtn.textContent = "GC Sweep";
+        gcBtn.textContent = "Uncompute GC";
       }
 
       if (snap.last_sfx && snap.last_sfx !== "none") playSfx(snap.last_sfx, snap.combo);
