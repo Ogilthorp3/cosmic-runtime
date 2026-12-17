@@ -377,3 +377,19 @@ pub extern "C" fn run_ligo_stack(inject_reflectivity: f64) -> u64 {
     leak_json(run_ligo_stack_test(inject_reflectivity).to_json())
 }
 
+/// 15. Experimental spectral-integer toy.
+///
+/// Unverified source: https://x.com/app0zai/status/2132949789365166278
+/// Not wired into the P(Simulation) waterfall. `n` is an integer, `temperature_h`
+/// damps prime tones, and `q >= 2` is the log-circle / base-q modulus.
+#[no_mangle]
+pub extern "C" fn run_spectral_integers(n: u32, temperature_h: f64, q: u32) -> u64 {
+    use cosmic_core::experiments::spectral_integers::analyze_spectral_integer;
+    let h = if temperature_h.is_finite() {
+        temperature_h
+    } else {
+        1.0
+    };
+    leak_json(analyze_spectral_integer(u64::from(n), h, u64::from(q)).to_json())
+}
+

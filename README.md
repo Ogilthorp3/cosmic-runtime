@@ -57,4 +57,23 @@ cargo run --release --bin crun -- prob --preset bostrom
 
 # Serve the 3D Atlas + Real-Data Rust WASM Proof Lab locally (and to iPad Safari over Wi-Fi)
 cargo run --release --bin crun -- serve 8080
+
+# Experimental spectral-integer toy (JSON). Not P(Simulation) evidence.
+cargo run --release --bin crun -- spectral 36 1 7
 ```
+
+---
+
+## Experimental: Spectral Integers
+
+`crun spectral <N> [TEMPERATURE] [Q]` is an **experimental, speculative** toy. It is not a measurement, and it is **not** an input to the Bayesian P(Simulation) waterfall.
+
+The pictures follow an unverified X post, [https://x.com/app0zai/status/2132949789365166278](https://x.com/app0zai/status/2132949789365166278), which claims an OpenAI result called "Arithmetic Tensor Geometry" extended to a spectral framework for the integers. This repository does not treat that claim as established. The module only implements well-defined toys:
+
+- each integer as thermally damped prime-frequency tones (`r = ln p`, amplitude `a p^{-h}`), read back through an FFT frequency window
+- a logarithmic circle of period `ln q`, where one full period of the base-`q` axis recovers a residue digit, plus a direct check of `x^q ≡ x (mod q)` (true for primes, and also for some composites such as 561)
+- Bose–Einstein `1/(e^z − 1)` versus Fermi–Dirac `1/(e^z + 1)` occupations, as the sum of damped powers versus a single exterior slot
+- the arithmetic derivative (`(p^m)' = m p^{m-1}`) and the squarefree / powerful split it detects
+- the order-1 jet product `(z + ξ y)` that carries a value and its derivative together
+
+The lab panel is `docs/lab.html#sec-spectral` (from the hub, `#lab:sec-spectral`).

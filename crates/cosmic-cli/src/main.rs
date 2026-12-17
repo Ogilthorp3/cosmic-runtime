@@ -25,6 +25,9 @@ use cosmic_core::experiments::sim_probability::{
     run_simulation_probability_mc, run_simulation_probability_mc_with_channels, SimProbParams,
     TenDatasetEvidence,
 };
+use cosmic_core::experiments::spectral_integers::{
+    analyze_derivative, analyze_spectral_integer, SOURCE_URL,
+};
 use cosmic_core::null_cone::{
     analyze_null_cone, er_epr_null_residual, graviton_pair_amplitude, CausalDiamond,
     SEN_ONE_LOOP_COEFF,
@@ -47,6 +50,7 @@ fn print_help() {
          \x20 crun auger [--emin 32] [--scrambles 400] [--csv FILE] [--json]\n\
          \x20 crun prob  [--preset consensus|kipping|skeptic|bostrom] [--worlds 100000] [--json]\n\
          \x20 crun prove [--mode baseline|lattice|holo] [--samples N] [--prior P] [--seed S] [--json]\n\
+         \x20 crun spectral [N] [H] [Q]  Experimental spectral-integer toy (NOT P(Sim) evidence)\n\
          \x20 crun bench | demo | repl | serve [PORT]\n"
     );
 }
@@ -726,6 +730,35 @@ fn run_serve(port: u16) {
     }
 }
 
+fn run_spectral(args: &[String]) {
+    if args.is_empty() {
+        println!("crun spectral <N> [TEMPERATURE] [Q]");
+        println!("Experimental/speculative toy. Not P(Simulation) evidence.");
+        println!("Source (unverified): {SOURCE_URL}");
+        for n in [30u64, 36u64] {
+            let report = analyze_derivative(n);
+            println!(
+                "  n={n} class={} n'={} lit={:?}",
+                report.class.as_str(),
+                report.derivative,
+                report.lit_primes
+            );
+        }
+        println!("Pass N to print the full JSON report. Example: crun spectral 36 1 7");
+        return;
+    }
+    let n: u64 = match args[0].parse() {
+        Ok(v) => v,
+        Err(_) => {
+            eprintln!("spectral: N must be a non-negative integer");
+            return;
+        }
+    };
+    let temperature: f64 = args.get(1).and_then(|s| s.parse().ok()).unwrap_or(1.0);
+    let q: u64 = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(7);
+    println!("{}", analyze_spectral_integer(n, temperature, q).to_json());
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     match args.get(1).map(String::as_str) {
@@ -764,6 +797,7 @@ fn main() {
             let port = args.get(2).and_then(|p| p.parse().ok()).unwrap_or(8080);
             run_serve(port);
         }
+        Some("spectral") => run_spectral(&args[2..]),
         _ => print_help(),
     }
 }
