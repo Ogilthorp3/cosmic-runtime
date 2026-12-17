@@ -660,6 +660,32 @@
     .sw-card.on .sw-pill { background: rgba(52, 211, 153, 0.28); color: #a7f3d0; }
     .sw-title { font-size: 13.5px; font-weight: 800; color: #f8fafc; line-height: 1.3; }
     .sw-desc { font-size: 11.5px; color: var(--muted); line-height: 1.42; }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 980px) { .spec-grid { grid-template-columns: 1fr; } }
+    .spec-card {
+      background: rgba(5, 9, 22, 0.78);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .spec-card h3 { font-size: 14px; margin: 2px 0 8px; }
+    .spec-note { margin-top: 10px; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+    .spec-banner {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.08);
+      color: #fde68a;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
   </style>
   <link rel="stylesheet" href="cupertinoui.css" />
 </head>
@@ -677,6 +703,7 @@
       <a class="pill" href="#sec-real">🔭 10 Real Datasets</a>
       <a class="pill" href="#sec-20clues">🌀 20 3D Clues</a>
       <a class="pill" href="#sec-diy">🏠 DIY Lab</a>
+      <a class="pill" href="#sec-spectral" style="border-color:rgba(251,191,36,0.55);color:#fde68a;">Σ Spectral</a>
       <a class="pill" href="game.html" style="border-color:rgba(251,191,36,0.55);color:#fde68a;">🎮 Play Simulator</a>
       <a class="pill primary" href="index.html">🌌 3D Hub</a>
     </div>
@@ -694,6 +721,7 @@
       <a class="pill" href="#sec-20clues">20 Clues</a>
       <a class="pill" href="#sec-diy">DIY Lab</a>
       <a class="pill" href="#sec-bench">Workbenches</a>
+      <a class="pill" href="#sec-spectral">Spectral</a>
     </div>
   </div>
 
@@ -1536,6 +1564,48 @@
         <canvas id="cv-info" class="plot"></canvas>
         <div class="metrics-strip" id="m-info"></div>
       </article>
+    </section>
+
+    <section id="sec-spectral" class="section-block" style="border-color:rgba(251,191,36,0.4);">
+      <div class="eyebrow gold">EXPERIMENTAL • SPECULATIVE TOY • NOT EVIDENCE</div>
+      <h2>Spectral Integers</h2>
+      <p class="lead">
+        A mathematically honest toy of an <strong>unverified</strong> social-media claim: an X post describing a supposed OpenAI result, “Arithmetic Tensor Geometry,” extended to a spectral picture of the integers.
+        Source: <a href="https://x.com/app0zai/status/2132949789365166278" target="_blank" rel="noopener">x.com/app0zai/status/2132949789365166278</a>.
+        This panel does <strong>not</strong> update P(Simulation). The curves below are closed forms and finite checks, not observations.
+      </p>
+      <div class="spec-banner" id="spec-summary">Loading the Rust toy…</div>
+      <div class="card-controls" style="margin-top:12px;">
+        <div class="ctrl"><label>Integer n <span id="spec-n-lbl">36</span></label><input id="spec-n" type="number" min="0" max="100000000" step="1" value="36" /></div>
+        <div class="ctrl"><label>Temperature h <span id="spec-h-lbl">1.00</span></label><input id="spec-h" type="range" min="0" max="3" step="0.05" value="1" /></div>
+        <div class="ctrl"><label>Fold modulus q <span id="spec-q-lbl">7</span></label><input id="spec-q" type="range" min="2" max="30" step="1" value="7" /></div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="preset-btn" data-spec="30">Squarefree 30</button>
+        <button type="button" class="preset-btn" data-spec="36">Powerful 36</button>
+        <button type="button" class="preset-btn" data-spec="12">Mixed 12</button>
+        <button type="button" class="preset-btn" data-spec="11">Prime 11</button>
+        <button type="button" class="preset-btn" data-spec="8">8 next to 9</button>
+        <button type="button" class="preset-btn" data-spec="9">Powerful 9</button>
+      </div>
+      <div class="spec-grid">
+        <article class="spec-card">
+          <h3>Prime-tone spectrum</h3>
+          <canvas id="cv-spec-power" class="plot"></canvas>
+          <p class="spec-note">Vertical frequency r = ln p. Bar height is FFT power of the tone a·p<sup>−h</sup>, plus a unit carrier at r = 0.</p>
+        </article>
+        <article class="spec-card">
+          <h3>Bose–Einstein vs Fermi–Dirac</h3>
+          <canvas id="cv-spec-stat" class="plot"></canvas>
+          <p class="spec-note">Gold: 1/(e<sup>z</sup>−1), the unlimited damped tower. Cyan: 1/(e<sup>z</sup>+1), one exterior slot. Dots mark this integer’s primes at z = h ln p.</p>
+        </article>
+        <article class="spec-card">
+          <h3>Log-circle fold</h3>
+          <canvas id="cv-spec-circle" class="plot"></canvas>
+          <p class="spec-note">Frequencies that differ by a factor of q land on the same point of a circle of circumference ln q. Digits are separated only before the fold, one period per place.</p>
+        </article>
+      </div>
+      <div class="metrics-strip" id="spec-metrics"></div>
     </section>
 
     <footer>
@@ -2725,6 +2795,152 @@
       }
     });
 
+    function specMetric(k, v) {
+      return `<div class="metric"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+    }
+
+    function drawSpectral(report) {
+      const power = report.power || [];
+      const specPad = { l: 42, r: 12, t: 16, b: 28 };
+      const spec = setupCanvas("cv-spec-power");
+      drawAxes(spec.ctx, specPad, spec.w, spec.h, "vertical frequency r", "power");
+      const maxP = Math.max(0.001, ...power);
+      const plotW = spec.w - specPad.l - specPad.r;
+      const plotH = spec.h - specPad.t - specPad.b;
+      const nBars = Math.max(1, power.length);
+      power.forEach((value, i) => {
+        const x = specPad.l + (i + 0.15) * (plotW / nBars);
+        const h = (value / maxP) * plotH;
+        spec.ctx.fillStyle = i === 0 ? "rgba(167,139,250,0.85)" : "rgba(251,191,36,0.9)";
+        spec.ctx.fillRect(x, specPad.t + plotH - h, Math.max(1, plotW / nBars - 1.5), h);
+      });
+      const factors = report.factors || [];
+      spec.ctx.fillStyle = "#e2e8f0";
+      spec.ctx.font = "10px ui-monospace, Menlo, monospace";
+      factors.forEach((factor) => {
+        const r = factor.vertical_frequency_r;
+        const x = specPad.l + (r / (report.nyquist_r || 1)) * plotW;
+        spec.ctx.fillText("p" + factor.prime, x - 8, specPad.t + 10);
+      });
+
+      const curve = report.statistics_curve || [];
+      const st = setupCanvas("cv-spec-stat");
+      drawAxes(st.ctx, specPad, st.w, st.h, "z = h ln p", "occupation");
+      if (curve.length > 1) {
+        const z0 = curve[0].z;
+        const z1 = curve[curve.length - 1].z;
+        const plotWs = st.w - specPad.l - specPad.r;
+        const plotHs = st.h - specPad.t - specPad.b;
+        const yMax = Math.max(1, ...curve.map((row) => Math.max(row.bose_einstein || 0, row.fermi_dirac || 0)));
+        const xOf = (z) => specPad.l + ((z - z0) / (z1 - z0 || 1)) * plotWs;
+        const yOf = (y) => specPad.t + plotHs - (y / yMax) * plotHs;
+        const stroke = (key, color) => {
+          st.ctx.beginPath();
+          st.ctx.strokeStyle = color;
+          st.ctx.lineWidth = 2;
+          curve.forEach((row, i) => {
+            const x = xOf(row.z);
+            const y = yOf(row[key] || 0);
+            if (i === 0) st.ctx.moveTo(x, y);
+            else st.ctx.lineTo(x, y);
+          });
+          st.ctx.stroke();
+        };
+        stroke("bose_einstein", "#fbbf24");
+        stroke("fermi_dirac", "#38bdf8");
+        factors.forEach((factor) => {
+          if (factor.z == null || factor.z < z0 || factor.z > z1) return;
+          const x = xOf(factor.z);
+          st.ctx.fillStyle = "#fb7185";
+          st.ctx.beginPath();
+          st.ctx.arc(x, yOf(factor.fermionic || 0), 3.5, 0, Math.PI * 2);
+          st.ctx.fill();
+          if (factor.bosonic != null) {
+            st.ctx.fillStyle = "#fde68a";
+            st.ctx.beginPath();
+            st.ctx.arc(x, yOf(factor.bosonic), 3.5, 0, Math.PI * 2);
+            st.ctx.fill();
+          }
+          st.ctx.fillStyle = "#e2e8f0";
+          st.ctx.fillText("p" + factor.prime, x + 4, specPad.t + 12);
+        });
+      }
+
+      const circle = setupCanvas("cv-spec-circle");
+      const cx = circle.w / 2;
+      const cy = circle.h / 2 + 4;
+      const radius = Math.min(circle.w, circle.h) * 0.34;
+      circle.ctx.strokeStyle = "rgba(148,163,184,0.55)";
+      circle.ctx.lineWidth = 1.4;
+      circle.ctx.beginPath();
+      circle.ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      circle.ctx.stroke();
+      circle.ctx.fillStyle = "#94a3b8";
+      circle.ctx.font = "11px ui-monospace, Menlo, monospace";
+      circle.ctx.fillText("period ln " + report.fold_modulus_q, cx - radius, cy - radius - 8);
+      const seam = -Math.PI / 2;
+      circle.ctx.beginPath();
+      circle.ctx.moveTo(cx, cy);
+      circle.ctx.lineTo(cx + radius * Math.cos(seam), cy + radius * Math.sin(seam));
+      circle.ctx.stroke();
+      (report.log_circle || []).forEach((point) => {
+        const angle = point.angle_rad - Math.PI / 2;
+        const x = cx + radius * Math.cos(angle);
+        const y = cy + radius * Math.sin(angle);
+        circle.ctx.fillStyle = "#fbbf24";
+        circle.ctx.beginPath();
+        circle.ctx.arc(x, y, 5, 0, Math.PI * 2);
+        circle.ctx.fill();
+        circle.ctx.fillStyle = "#f8fafc";
+        circle.ctx.fillText(String(point.prime), x + 7, y - 6);
+      });
+    }
+
+    function renderSpectral() {
+      const summary = document.getElementById("spec-summary");
+      const metrics = document.getElementById("spec-metrics");
+      if (!summary || !metrics) return;
+      const n = Math.max(0, Math.round(Number(document.getElementById("spec-n").value) || 0));
+      const h = Number(document.getElementById("spec-h").value);
+      const q = Math.round(Number(document.getElementById("spec-q").value));
+      document.getElementById("spec-n-lbl").textContent = String(n);
+      document.getElementById("spec-h-lbl").textContent = h.toFixed(2);
+      document.getElementById("spec-q-lbl").textContent = String(q);
+      if (!wasm || !wasm.exports.run_spectral_integers) {
+        summary.textContent = "Rust WASM with run_spectral_integers is not loaded yet.";
+        return;
+      }
+      let report;
+      try {
+        report = callWasmJson("run_spectral_integers", n >>> 0, h, q >>> 0);
+      } catch (err) {
+        summary.textContent = "Spectral toy failed: " + err.message;
+        return;
+      }
+      summary.textContent = report.summary || "Speculative toy.";
+      const jet = report.jet || {};
+      const digits = (report.base_q_digits_least_first || []).join(" ");
+      const lit = (report.lit_primes || []).join(", ") || "none";
+      const pairs = (report.powerful_pairs_to_limit || []).map((pair) => pair.join("–")).join(", ") || "none";
+      const fermat = report.fermat_identity_holds === null ? "not checked" : String(report.fermat_identity_holds);
+      metrics.innerHTML = [
+        specMetric("Class", report.arithmetic_class),
+        specMetric("n'", report.arithmetic_derivative),
+        specMetric("Lit primes", lit),
+        specMetric("Max layer", report.max_layer),
+        specMetric("gcd(n, n')", report.gcd_with_derivative),
+        specMetric("Fermat x^q=x", fermat),
+        specMetric("q prime?", String(report.q_is_prime)),
+        specMetric("Digits base q", digits || "—"),
+        specMetric("Place-0 digit", report.residue_digit_place0),
+        specMetric("Jet ξ", jet.xi),
+        specMetric("Jet ξ²", jet.xi2),
+        specMetric("Second layer", String(jet.second_layer_lit)),
+        specMetric("Powerful pairs ≤300", pairs),
+      ].join("");
+      drawSpectral(report);
+    }
+
     function wireControls() {
       // Curious Explorer <-> Physicist Mode Toggle
       let savedPhys = false;
@@ -3355,6 +3571,19 @@
         document.getElementById("ls-pure-btn").classList.remove("active");
         runLigoStackPanel(true);
       });
+
+      const specN = document.getElementById("spec-n");
+      const specH = document.getElementById("spec-h");
+      const specQ = document.getElementById("spec-q");
+      specN?.addEventListener("input", renderSpectral);
+      specH?.addEventListener("input", renderSpectral);
+      specQ?.addEventListener("input", renderSpectral);
+      document.querySelectorAll("button[data-spec]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (specN) specN.value = btn.dataset.spec;
+          renderSpectral();
+        });
+      });
     }
 
     async function boot() {
@@ -3377,6 +3606,7 @@
         });
         runAllReal();
         renderDetectorSuite();
+        renderSpectral();
         if (location.hash && location.hash.length > 1) {
           const t = document.getElementById(location.hash.slice(1));
           if (t) setTimeout(() => t.scrollIntoView({ behavior: "smooth", block: "start" }), 60);

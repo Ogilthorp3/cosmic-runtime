@@ -17,3 +17,4 @@ pub mod quantum_rng;
 pub mod real_auger;
 pub mod reality_sandbox;
 pub mod sim_probability;
+pub mod spectral_integers;

@@ -2022,6 +2022,21 @@
         </div>
       </section>
 
+      <section class="pillar-section" id="spectral-callout">
+        <div class="pillar-head">
+          <div>
+            <div class="pillar-badge" style="color:#fbbf24">Experimental • Not evidence</div>
+            <h2 class="pillar-title">Spectral Integers (speculative toy)</h2>
+          </div>
+          <div class="pillar-sub">Unverified picture from an X post. Not wired into P(Simulation).</div>
+        </div>
+        <p class="mission-desc" style="max-width:860px;margin:8px 0 12px;">
+          Integers as thermally damped prime-frequency tones, a log-circle Fermat fold, Bose–Einstein versus Fermi–Dirac tails, and an arithmetic-derivative jet that separates squarefree primes from powerful numbers.
+          Source (unverified): <a href="https://x.com/app0zai/status/2132949789365166278" target="_blank" rel="noopener">@app0zai</a>.
+        </p>
+        <button class="m-btn real" id="btn-open-spectral" type="button">Open spectral toy in the lab</button>
+      </section>
+
       <!-- PILLAR I -->
       <section class="pillar-section">
         <div class="pillar-head">
@@ -7411,6 +7426,7 @@
         else openGameOverlay();
       });
       document.getElementById("btn-hero-play-game").addEventListener("click", () => openGameOverlay());
+      document.getElementById("btn-open-spectral")?.addEventListener("click", () => openLabOverlay("sec-spectral"));
       document.getElementById("btn-hero-open-lab").addEventListener("click", () => openLabOverlay("sec-prob"));
       document.getElementById("btn-meter-open-lab").addEventListener("click", () => openLabOverlay("sec-prob"));
       document.getElementById("btn-meter-future").addEventListener("click", () => openLabOverlay("sec-future"));
